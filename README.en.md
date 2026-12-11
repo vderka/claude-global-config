@@ -144,7 +144,7 @@ The uninstallers remove only skills listed in this package's manifest, create a 
 ## Available skills
 
 - `backend` - PHP 8+, HTTP endpoints and APIs, business logic, validation, authentication, authorization and server-side security;
-- `frontend` - semantic HTML, vanilla JavaScript, Bootstrap 5, CSS, accessibility, forms and asynchronous browser interactions;
+- `frontend` - semantic HTML, vanilla JavaScript, the latest stable Bootstrap release, CSS, accessibility, forms and asynchronous browser interactions;
 - `database` - MariaDB, MySQL, Microsoft SQL Server and PDO, SQL safety, transactions, migrations, indexing and performance;
 - `end-session` - verifies work state, updates `PROJECT_CONTEXT.md`, maintains open tasks and generates a session-resumption prompt;
 - `start-session` - reads `PROJECT_CONTEXT.md`, verifies current project state and identifies or performs the next safe step;
