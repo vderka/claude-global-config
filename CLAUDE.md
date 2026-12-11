@@ -80,3 +80,26 @@ Nie zakladaj, ze te komendy istnieja jako aliasy lub skrypty. Sprawdz ich defini
 - Na wyrazne polecenie uzytkownika uruchom skill `/end-session`.
 - Aktualizuj `PROJECT_CONTEXT.md` w katalogu wlasciwego projektu i przygotuj prompt wznowieniowy.
 - Nigdy nie zapisuj kontekstu projektu w globalnym repozytorium konfiguracji.
+
+## Architektura i utrzymanie
+- Przed implementacja rozpoznaj granice modulow, odpowiedzialnosci warstw i istniejace wzorce. Umieszczaj logike w warstwie zgodnej z jej odpowiedzialnoscia.
+- Zachowuj istniejaca architekture i publiczne kontrakty. Refaktoryzacje wykonuj tylko wtedy, gdy sa niezbedne do realizacji zadania lub wyraznie zlecone.
+- Nie tworz nadmiarowych abstrakcji, frameworkow, warstw ani zaleznosci. Preferuj najprostsze rozwiazanie zgodne z projektem.
+- Ograniczaj zakres zmian do wymaganego celu. Nie formatuj ani nie przebudowuj niezaleznych fragmentow kodu.
+- Uwzgledniaj kompatybilnosc wsteczna, istniejace integracje i sposob uruchamiania aplikacji. Zmiany kontraktow lub zachowania opisz przed ich wprowadzeniem.
+
+## Konfiguracja i srodowiska
+- Rozdzielaj konfiguracje DEV, TEST i PROD. Nie zakladaj, ze wartosci lub uslugi z jednego srodowiska sa poprawne dla innego.
+- Parametry srodowiskowe przechowuj w mechanizmie konfiguracyjnym przyjetym w projekcie; nie koduj na stale adresow uslug, sciezek ani ustawien, ktore powinny byc konfigurowalne.
+- Przy dodawaniu nowych ustawien aktualizuj przyklad konfiguracji i dokumentacje uruchomienia, bez umieszczania rzeczywistych wartosci poufnych.
+
+## API i integracje
+- Projektuj API i integracje na podstawie jawnych kontraktow: wejscia, wyjscia, kody bledow, walidacja i wymagane pola.
+- Nie zmieniaj istniejacego kontraktu API ani formatu danych bez sprawdzenia konsumentow i opisania wplywu. Jesli zmiana nie jest kompatybilna wstecz, zaproponuj wersjonowanie lub okres przejsciowy.
+- Dokumentuj nowe lub zmienione endpointy i integracje w formacie stosowanym w projekcie, np. OpenAPI, jesli projekt go uzywa.
+
+## Obsluga bledow i diagnostyka
+- Obsluga bledow powinna byc przewidywalna i spojna z reszta aplikacji. Nie ukrywaj bledow przez puste bloki catch, ciche zwracanie sukcesu ani ignorowanie niepowodzen.
+- Loguj informacje potrzebne do diagnozy, z zachowaniem istniejacych standardow projektu. Nie zapisuj w logach danych wrazliwych ani sekretow.
+- Dla operacji dlugotrwalych i integracji uwzgledniaj timeouty, kontrolowane ponawianie oraz jednoznaczne stany powodzenia i niepowodzenia, gdy ma to zastosowanie.
+
