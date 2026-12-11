@@ -1,12 +1,12 @@
 # Claude Code — global config i skille
 
-Prywatne repozytorium jest jedynym źródłem prawdy dla globalnych instrukcji i skillów Claude Code. Instalatory synchronizują jego zawartość z lokalnym katalogiem konfiguracji.
+Prywatne repozytorium jest źródłem prawdy dla globalnych instrukcji i skillów Claude Code. Instalatory kopiują skille zarządzane przez repozytorium do lokalnej konfiguracji, pozostawiając pozostałe lokalne skille bez zmian.
 
 ## Zawartość
 - CLAUDE.md — globalne zasady pracy;
 - .claude/skills/ — skille zarządzane centralnie;
-- install.sh / install.ps1 — instalacja, audyt i synchronizacja;
-- update.sh / update.ps1 — fast-forward z Git i pełna synchronizacja;
+- install.sh / install.ps1 — instalacja i audyt;
+- update.sh / update.ps1 — fast-forward z Git i bezpieczna instalacja;
 - INSTRUKCJA.md — instrukcja instalacji.
 
 ## Skille
@@ -31,12 +31,19 @@ Prywatne repozytorium jest jedynym źródłem prawdy dla globalnych instrukcji i
     .\install.ps1 -Audit
     .\install.ps1
 
-## Synchronizacja
-- install.sh --audit / install.ps1 -Audit — tylko raport, bez zmian.
-- install.sh --sync / install.ps1 -Sync — synchronizacja; po pokazaniu listy i potwierdzeniu usuwa dodatkowe katalogi skillów.
-- update.sh / update.ps1 — pobiera zmiany przez git pull --ff-only i uruchamia pełną synchronizację.
+## Aktualizacja
+- Linux/macOS/WSL: ./update.sh
+- Windows: .\update.ps1
 
-Przed modyfikacją instalator tworzy backup katalogu skills i pliku CLAUDE.md. Zarządzane są wyłącznie CLAUDE.md oraz katalogi skillów bezpośrednio w ~/.claude/skills/ (lub CLAUDE_CONFIG_DIR). Synchronizacja nie usuwa pluginów, ustawień, uprawnień, historii ani innych danych Claude Code.
+Aktualizatory wykonują git pull --ff-only, a następnie uruchamiają instalator. W razie konfliktu lub braku możliwości fast-forward aktualizacja zatrzymuje się.
+
+## Audyt i synchronizacja
+- install.sh --audit / install.ps1 -Audit — raport bez tworzenia katalogów i bez zapisu.
+- install.sh / install.ps1 — kopiuje lub aktualizuje skille zarządzane przez repozytorium oraz CLAUDE.md.
+- --sync / -Sync pozostaje aliasem zgodnościowym bezpiecznej instalacji; nie usuwa dodatkowych lokalnych skillów.
+- Dodatkowe katalogi skillów, których nie ma w repozytorium, pozostają bez zmian.
+
+Przed nadpisaniem istniejącej konfiguracji instalator tworzy kopię zapasową. Jeśli nie ma różnic, nie tworzy backupu ani nie wykonuje zapisów. Zakres zarządzania obejmuje CLAUDE.md i katalogi skillów o nazwach występujących w repozytorium. Instalator nie usuwa pluginów, ustawień, uprawnień, historii ani lokalnych skillów spoza repo.
 
 ## Bezpieczeństwo
-Audyt jest tylko do odczytu. Instalatory nie czyszczą systemu ani nie usuwają pakietów. Zmiany systemowe i globalne wymagają osobnej zgody. Nie zapisuj sekretów w repozytorium.
+Audyt jest tylko do odczytu. Instalatory nie instalują pakietów systemowych i nie wykonują operacji na serwerach. Nie zapisuj sekretów, tokenów ani kluczy prywatnych w repozytorium.
