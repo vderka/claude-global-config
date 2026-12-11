@@ -162,7 +162,11 @@ The uninstaller removes only skills listed in the package manifest. It creates a
 - `test-runner` - test discovery and execution;
 - `project-environment-provisioning` - technical assessment and controlled project-environment provisioning.
 
-## 10. Model selection
+## 10. Specialist agents
+
+The installer copies subagent definitions from `.claude/agents/` to `~/.claude/agents/` (or `CLAUDE_CONFIG_DIR/agents`). Available agents: `technical-advisor` (Opus), `code-reviewer` (Sonnet), `database-reviewer` (Sonnet), `security-reviewer` (Sonnet), and `performance-analyst` (Sonnet). Their tools are restricted to reading, and `permissionMode: plan` prevents them from carrying out changes. Other local agent definitions are preserved. See [MODEL_ROUTING.md](MODEL_ROUTING.md) for routing details.
+
+## 11. Model selection
 
 The main session defaults to Opus. Haiku handles routine operations, Sonnet handles independent reviews and technical analysis, and Opus handles complex decisions and architecture advice. The technical advisor should run on Opus. See [MODEL_ROUTING.md](MODEL_ROUTING.md) for the full policy.
 
