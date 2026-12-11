@@ -2,32 +2,33 @@
 
 Repozytorium jest źródłem prawdy dla globalnych instrukcji i skillów Claude Code. Skille instalowane są w katalogu użytkownika Claude Code, więc są dostępne w każdym projekcie.
 
-## Instalacja przez npm (zalecana)
+## Instalacja (Linux / WSL)
 
-Wymagany Node.js 18 lub nowszy oraz npm.
+Nie wymaga Node.js, npm ani klonowania repozytorium. Wymagane są Bash, curl i tar.
 
 ```bash
-npm install --global claude-global-config
-claude-global install
+curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/install.sh | bash
 ```
 
-Możesz też używać aliasu `claude-global-config` zamiast `claude-global`.
+Instalator pobiera aktualne repozytorium do katalogu tymczasowego, a następnie uruchamia interaktywny instalator. Pokazuje plan zmian i wymaga potwierdzenia przed modyfikacją plików.
 
-## Komendy
+Podgląd zmian bez instalowania:
 
-| Komenda | Działanie |
-|---|---|
-| `claude-global install` | Interaktywnie instaluje lub aktualizuje globalne skille |
-| `claude-global audit` | Pokazuje plan zmian bez modyfikowania plików |
-| `claude-global update` | Aktualizuje pakiet npm, a następnie uruchamia instalator |
-| `claude-global list` | Pokazuje skille dołączone do pakietu i zainstalowane lokalnie |
-| `claude-global version` | Wyświetla wersję pakietu |
+```bash
+curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/install.sh | bash -s -- --audit
+```
 
-Instalator zachowuje dotychczasowe mechanizmy: manifest zarządzanych skilli, osobne pytania o usuwanie starych skilli, potwierdzenie planu, backup i staging. Skille spoza manifestu pozostają nietknięte.
+## Aktualizacja
+
+Aby zaktualizować skille do najnowszej wersji, uruchom ponownie to samo polecenie instalacyjne:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/install.sh | bash
+```
 
 ## Dostępność w każdym projekcie
 
-Instalacja jest globalna. Nie trzeba kopiować katalogu `.claude/skills` do poszczególnych repozytoriów ani uruchamiać instalatora ponownie.
+Instalacja jest globalna. Nie trzeba kopiować katalogu `.claude/skills` do poszczególnych repozytoriów ani uruchamiać instalatora w każdym projekcie.
 
 ```bash
 cd ~/projekty/moj-projekt
@@ -67,6 +68,6 @@ cd "$HOME\claude-global-config"
 - `test-runner` - rozpoznawanie i uruchamianie testów;
 - `project-bootstrap` - przygotowanie środowiska projektu.
 
-## Wymagania platformowe
+## Mechanizm instalacji
 
-Instalator npm uruchamia Bash na Linux/WSL oraz Windows PowerShell 5.1+ na Windows. Aktualizacja pakietu wymaga dostępu do npm registry. Instalacja ze źródeł pozostaje dostępna niezależnie od npm.
+Instalator zachowuje manifest zarządzanych skilli, osobne pytania o usuwanie starych skilli, potwierdzenie planu, backup i staging. Skille spoza manifestu pozostają nietknięte.

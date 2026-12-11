@@ -1,4 +1,18 @@
 #!/usr/bin/env bash
+# Supports both direct execution from a checkout and: curl .../install.sh | bash
+if [[ ! -f "${BASH_SOURCE[0]:-}" ]]; then
+  set -Eeuo pipefail
+  command -v curl >/dev/null 2>&1 || { echo "Wymagany jest curl." >&2; exit 1; }
+  command -v tar >/dev/null 2>&1 || { echo "Wymagany jest tar." >&2; exit 1; }
+  TMP_DIR="$(mktemp -d)"
+  cleanup_download() { rm -rf -- "$TMP_DIR"; }
+  trap cleanup_download EXIT
+  ARCHIVE_URL="https://github.com/vderka/claude-global-config/archive/refs/heads/main.tar.gz"
+  echo "Pobieranie Claude Global Config z GitHuba..."
+  curl -fsSL "$ARCHIVE_URL" | tar -xz --strip-components=1 -C "$TMP_DIR"
+  bash "$TMP_DIR/install.sh" "$@"
+  exit $?
+fi
 set -Eeuo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
