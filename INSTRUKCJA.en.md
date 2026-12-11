@@ -149,6 +149,7 @@ The uninstaller removes only skills listed in the package manifest. It creates a
 
 ## 9. Available skills
 
+- `design-system` - reusable design tokens, UI components, templates, visual consistency and role-aware interface patterns;
 - `backend` - PHP 8+, HTTP endpoints and APIs, business logic, validation, authentication, authorization and server-side security;
 - `frontend` - semantic HTML, vanilla JavaScript, the latest stable Bootstrap release, CSS, accessibility, forms and asynchronous browser interactions;
 - `database` - MariaDB, MySQL, Microsoft SQL Server and PDO, SQL safety, transactions, migrations, indexing and performance;
