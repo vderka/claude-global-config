@@ -78,15 +78,15 @@ try {
         $Path = Join-Path $Target $Name
         if (Test-Path -LiteralPath $Path -PathType Container) {
             Copy-Item -LiteralPath $Path -Destination (Join-Path $Backup $Name) -Recurse -Force
-            Remove-Item -LiteralPath $Path -Recurse -Force
             $RemovedSkills += $Name
+            Remove-Item -LiteralPath $Path -Recurse -Force
         }
     }
     foreach ($Name in $ManagedAgents) {
         $Path = Join-Path $TargetAgents $Name
         Copy-Item -LiteralPath $Path -Destination (Join-Path $Backup $Name) -Force
-        Remove-Item -LiteralPath $Path -Force
         $RemovedAgents += $Name
+        Remove-Item -LiteralPath $Path -Force
     }
     Copy-Item -LiteralPath $Manifest -Destination (Join-Path $Backup 'managed-skills-manifest') -Force
     Remove-Item -LiteralPath $Manifest -Force
