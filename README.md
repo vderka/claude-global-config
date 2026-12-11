@@ -32,7 +32,7 @@ Prywatne repozytorium jest źródłem prawdy dla globalnych instrukcji i skilló
     .\install.ps1
 
 ## Aktualizacja
-- Linux/macOS/WSL: ./update.sh
+- Linux / WSL: ./update.sh
 - Windows: .\update.ps1
 
 Aktualizatory wykonują git pull --ff-only, a następnie uruchamiają instalator. W razie konfliktu lub braku możliwości fast-forward aktualizacja zatrzymuje się.
