@@ -21,7 +21,7 @@ Wymagane są Bash, curl i tar. Instalacja nie wymaga Node.js, npm ani klonowania
 curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/install.sh | bash
 ```
 
-Instalator pobiera aktualne repozytorium do katalogu tymczasowego, prezentuje plan zmian i wymaga potwierdzenia przed modyfikacją plików.
+Instalator pobiera aktualne repozytorium do katalogu tymczasowego, prezentuje plan zmian i wymaga potwierdzenia przed modyfikacją plików. Polecenie działa bez ręcznej zmiany `ExecutionPolicy`.
 
 Podgląd planowanych zmian bez instalowania:
 
@@ -42,9 +42,9 @@ Instalator pobiera aktualne repozytorium do katalogu tymczasowego, prezentuje pl
 Podgląd planowanych zmian bez instalowania:
 
 ```powershell
-$script = Join-Path $env:TEMP 'claude-global-config-install.ps1'
-Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1' -OutFile $script
-& $script -Audit
+$source = (irm https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1) -join "`n"
+$source = $source -replace '(?m)\A#requires[^\r\n]*\r?\n', ''
+& ([scriptblock]::Create($source)) -Audit
 ```
 
 ## Aktualizacja
@@ -88,9 +88,9 @@ Windows PowerShell: `./update.ps1 -Audit`
 Audyt lokalnego klona dotyczy wersji, która jest już pobrana w tym klonie. Aby sprawdzić najnowszą wersję z GitHuba bez instalowania, użyj zdalnego polecenia instalatora z parametrem audytu:
 
 ```powershell
-$script = Join-Path $env:TEMP 'claude-global-config-install.ps1'
-Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1' -OutFile $script
-& $script -Audit
+$source = (irm https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1) -join "`n"
+$source = $source -replace '(?m)\A#requires[^\r\n]*\r?\n', ''
+& ([scriptblock]::Create($source)) -Audit
 ```
 
 ## Używanie w innych projektach
