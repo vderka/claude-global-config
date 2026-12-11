@@ -1,6 +1,6 @@
 # Claude Code Operational Commands
 
-This document is the single source of truth for command patterns used in conversations with Claude Code. Commands express user intent and select a workflow; they are not shell aliases and do not grant automatic permission.
+This document is the complete operational reference for command patterns used in conversations with Claude Code. The self-contained runtime rules are also included in CLAUDE.md so installed global instructions do not depend on this file. Commands express user intent and select a workflow; they are not shell aliases and do not grant automatic permission.
 
 ## Available commands
 
