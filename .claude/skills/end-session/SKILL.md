@@ -3,6 +3,9 @@ name: end-session
 description: Captures the verified state of the current project, updates its handover context, identifies outstanding work and generates a concise session-resumption prompt. Run explicitly with /end-session.
 argument-hint: "[project] | [next-session objective]"
 disable-model-invocation: true
+metadata:
+  owner: CGC
+  package: claude-global-config
 ---
 
 # End Session
