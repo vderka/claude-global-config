@@ -81,6 +81,15 @@ Nie zakladaj, ze te komendy istnieja jako aliasy lub skrypty. Sprawdz ich defini
 - Aktualizuj `PROJECT_CONTEXT.md` w katalogu wlasciwego projektu i przygotuj prompt wznowieniowy.
 - Nigdy nie zapisuj kontekstu projektu w globalnym repozytorium konfiguracji.
 
+## Ochrona istniejacej funkcjonalnosci i minimalizacja zmian
+- Przed rozpoczeciem prac rozpoznaj architekture projektu, granice modulow, zaleznosci, przeplyw danych, punkty integracji oraz istniejace mechanizmy realizujace wymagane zachowanie. Nie rozpoczynaj implementacji na podstawie zalozen, ktorych nie sprawdziles.
+- Nie przepisuj ani nie wymieniaj dzialajacych modulow, komponentow lub mechanizmow, jezeli mozna osiagnac cel przez mala, lokalna zmiane. Szersza przebudowe uzasadnij konkretnym problemem technicznym lub wymaganiem.
+- Przed dodaniem biblioteki, frameworka lub narzedzia sprawdz, czy projekt ma juz rozwiazanie, ktore mozna bezpiecznie ponownie wykorzystac. Nowa zaleznosc dodawaj tylko wtedy, gdy istnieje uzasadniona potrzeba, a obecne rozwiazania jej nie pokrywaja; opisz koszt, ryzyko i wplyw na utrzymanie.
+- Nie zmieniaj schematu bazy danych tylko dla wygody implementacji ani bez wykazania, ze zmiana jest konieczna. Najpierw sprawdz, czy cel mozna osiagnac z uzyciem obecnego schematu. Kazda proponowana zmiane uzasadnij, opisz jej wplyw na dane, kompatybilnosc, aplikacje i integracje oraz przedstaw plan migracji i ewentualnego wycofania. Wykonanie nadal wymaga zgody zgodnie z sekcja „Bazy danych i migracje”.
+- Refaktoryzuj bez zmiany obserwowalnego zachowania i bez usuwania istniejacych funkcji, endpointow, pol, uprawnien, walidacji, integracji ani obslugi przypadkow brzegowych. Jesli usuniecie lub zmiana funkcji jest rzeczywiscie wymagana, najpierw wskaz zaleznosci i skutki oraz uzyskaj wyrazne polecenie uzytkownika.
+- Przed zmiana ustal, jakie istniejace zachowania trzeba zachowac. Po zmianie sprawdz je odpowiednimi testami regresji lub innymi dostepnymi kontrolami. Nie uznawaj braku zgloszonych bledow za dowod zachowania kompatybilnosci.
+- Nie deklaruj, ze funkcja, test, integracja lub wdrozenie dziala, jezeli nie zostalo to faktycznie sprawdzone. W raporcie oddziel wykonane kontrole, ich wyniki, kontrole pominiete oraz ograniczenia srodowiska. Gdy testow nie mozna uruchomic, powiedz to wprost i nie przedstawiaj wyniku jako potwierdzonego.
+
 ## Architektura i utrzymanie
 - Przed implementacja rozpoznaj granice modulow, odpowiedzialnosci warstw i istniejace wzorce. Umieszczaj logike w warstwie zgodnej z jej odpowiedzialnoscia.
 - Zachowuj istniejaca architekture i publiczne kontrakty. Refaktoryzacje wykonuj tylko wtedy, gdy sa niezbedne do realizacji zadania lub wyraznie zlecone.
