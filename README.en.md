@@ -2,12 +2,13 @@
 
 This repository provides global instructions and reusable skills for Claude Code. Skills are installed in the user's Claude configuration directory and are available across projects.
 
-Technical guidance is split into three focused skills: backend (PHP and APIs), frontend (HTML, JavaScript and Bootstrap), and database (MariaDB, MySQL and SQL Server).
+Skills cover backend, frontend, design systems, databases, DevOps and testing. The Haiku/Sonnet/Opus task split is documented in the [model routing policy](MODEL_ROUTING.md).
 
 Documentation:
 - [Polish documentation](README.md)
 - [Detailed instructions - PL](INSTRUKCJA.md)
 - [Detailed instructions - EN](INSTRUKCJA.en.md)
+- [Claude model routing policy](MODEL_ROUTING.md)
 
 ## Installation (Linux / WSL)
 
@@ -147,11 +148,17 @@ The uninstallers remove only skills listed in this package's manifest, create a 
 - `backend` - PHP 8+, HTTP endpoints and APIs, business logic, validation, authentication, authorization and server-side security;
 - `frontend` - semantic HTML, vanilla JavaScript, the latest stable Bootstrap release, CSS, accessibility, forms and asynchronous browser interactions;
 - `database` - MariaDB, MySQL, Microsoft SQL Server and PDO, SQL safety, transactions, migrations, indexing and performance;
+- `devops` - Linux, SSH, networking, DNS, TLS, Docker, CI/CD, deployments, monitoring, backups and infrastructure reliability;
+- `testing` - proportional unit, integration, API, E2E and regression testing without unnecessary test-suite growth;
 - `end-session` - verifies work state, updates `PROJECT_CONTEXT.md`, maintains open tasks and generates a session-resumption prompt;
 - `start-session` - reads `PROJECT_CONTEXT.md`, verifies current project state and identifies or performs the next safe step;
 - `environment-manager` - audits environments, runtime versions, libraries, packages and services;
 - `test-runner` - discovers test configuration and selects and runs relevant tests;
 - `project-environment-provisioning` - technical assessment and controlled project-environment provisioning.
+
+## Model selection
+
+The main session defaults to Opus. Haiku handles routine operations, Sonnet handles independent reviews and technical analysis, and Opus handles complex decisions and architecture advice. The technical advisor should run on Opus. See [MODEL_ROUTING.md](MODEL_ROUTING.md) for the full policy and escalation rules.
 
 ## Managing Claude Code context
 
