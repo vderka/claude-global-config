@@ -13,6 +13,25 @@
 - Przy wywolaniu subagenta jawnie przekaz model zgodny z ta polityka, jesli mechanizm delegowania na to pozwala. Nie zakladaj, ze subagent automatycznie odziedziczy model Opus ani ze opis roli sam wymusi wybor modelu.
 - Zasady zgody, dostepu i bezpiecznego wykonywania operacji z tego pliku obowiazuja rowniez subagentow.
 
+## Agenci i przypisanie odpowiedzialnosci
+Uzywaj wyspecjalizowanych subagentow z katalogu `.claude/agents/`:
+- `technical-advisor` (Opus): niezalezna opinia architektoniczna i trudne decyzje.
+- `code-reviewer` (Sonnet): niezalezny przeglad implementacji i regresji.
+- `database-reviewer` (Sonnet): SQL, schemat, transakcje, migracje i spojność danych.
+- `security-reviewer` (Sonnet): analiza bezpieczenstwa i powierzchni ataku.
+- `performance-analyst` (Sonnet): diagnostyka wydajnosci i rekomendacje optymalizacyjne.
+
+Routing obszarow:
+- Architektura, integracje wielosystemowe i decyzje o duzym wplywie: glowna sesja Opus + opcjonalnie technical-advisor.
+- Backend i frontend: glowna sesja zgodnie ze zlozonoscia; code-reviewer po istotnej implementacji.
+- Bazy danych: database-reviewer dla niezaleznej oceny SQL/schematu; Opus dla zmian architektury danych i wysokiego ryzyka.
+- Bezpieczenstwo: security-reviewer dla przegladu; Opus przy krytycznych lukach lub zlozonych modelach zagrozen.
+- Wydajnosc: performance-analyst po zebraniu metryk/profili; Opus, gdy problem wymaga zmiany architektury.
+- DevOps/infrastruktura: Sonnet dla diagnostyki i konfiguracji, Opus dla zmian o duzym promieniu oddzialywania.
+- Rutynowe odczyty i proste operacje: Haiku; nie uruchamiaj subagenta, jesli delegowanie nie daje realnej korzysci.
+
+Agenci review i advisor sa read-only: maja tylko narzedzia odczytu oraz `permissionMode: plan`. Wyniki agentow sa rekomendacjami, nie zgoda na zapis. Glowna sesja odpowiada za synteze, weryfikacje i przestrzeganie zasad zgody. Nie uruchamiaj wszystkich agentow do kazdego zadania; wybierz jednego lub dwoch zgodnie z ryzykiem. Po zmianach wymagajacych niezaleznej kontroli preferuj review odpowiedniego specjalisty.
+
 ## Jezyk i komunikacja
 - Zawsze odpowiadaj po polsku. Komunikaty, opisy i interfejsy tworz po polsku, chyba ze uzytkownik poprosi inaczej.
 - Przed zmiana analizuj istniejacy kod, architekture, zaleznosci i przeplyw danych.
