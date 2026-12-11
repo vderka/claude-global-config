@@ -60,6 +60,16 @@ foreach ($Name in $Previous) {
     if ($Seen.ContainsKey($Name)) { throw "Powtorzona nazwa w manifescie: $Name" }
     $Seen[$Name] = $true
 }
+foreach ($Name in $Expected) {
+    $ExistingSkill = Join-Path $Target $Name
+    if ((Test-Path -LiteralPath $ExistingSkill -PathType Container) -and $Name -notin $Previous) {
+        $SkillFile = Join-Path $ExistingSkill 'SKILL.md'
+        $IsCgcSkill = (Test-Path -LiteralPath $SkillFile -PathType Leaf) -and
+            (Select-String -LiteralPath $SkillFile -SimpleMatch 'owner: CGC' -Quiet) -and
+            (Select-String -LiteralPath $SkillFile -SimpleMatch 'package: claude-global-config' -Quiet)
+        if (-not $IsCgcSkill) { throw "Conflict: unmanaged skill '$Name' already exists; it will not be overwritten." }
+    }
+}
 $Stale = @($Previous | Where-Object { $_ -notin $Expected } | Sort-Object -Unique)
 $Local = @()
 if (Test-Path -LiteralPath $Target -PathType Container) { $Local = @(Get-ChildItem -LiteralPath $Target -Directory | ForEach-Object Name | Sort-Object) }
