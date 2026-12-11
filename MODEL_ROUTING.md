@@ -59,13 +59,21 @@ Nie eskaluj kazdego zadania. Rutynowe poprawki, proste CRUD, formatowanie, odczy
 
 Repozytorium zawiera gotowe definicje subagentow w `.claude/agents/`. Instalator kopiuje je do `~/.claude/agents/` (albo do katalogu wskazanego przez `CLAUDE_CONFIG_DIR`), zachowujac pozostale lokalne definicje agentow.
 
-| Obszar / potrzeba | Agent | Model | Kiedy uruchamiac |
-|---|---|---|---|
-| Architektura i niezalezna opinia | `technical-advisor` | Opus | Decyzje wielowarstwowe, istotne ryzyko, trudny problem, druga opinia |
-| Code review | `code-reviewer` | Sonnet | Po istotnej implementacji, przed scaleniem lub przy diagnozie regresji |
-| Baza danych | `database-reviewer` | Sonnet | SQL, indeksy, transakcje, migracje, wspolbieznosc i integralnosc |
-| Bezpieczenstwo | `security-reviewer` | Sonnet | Uwierzytelnianie, autoryzacja, dane, API, integracje i powierzchnia ataku |
-| Wydajnosc | `performance-analyst` | Sonnet | Spowolnienia, kosztowne zapytania, API, renderowanie i zuzycie zasobow |
+| Obszar / potrzeba | Agent | Model | Preloaded skills | Kiedy uruchamiac |
+|---|---|---|---|---|
+| Architektura i niezalezna opinia | `technical-advisor` | Opus | None by default | Decyzje wielowarstwowe, istotne ryzyko, trudny problem, druga opinia |
+| Code review | `code-reviewer` | Sonnet | `testing`, `backend`, `frontend` | Po istotnej implementacji, przed scaleniem lub przy diagnozie regresji |
+| Baza danych | `database-reviewer` | Sonnet | `database`, `backend`, `testing` | SQL, indeksy, transakcje, migracje, wspolbieznosc i integralnosc |
+| Bezpieczenstwo | `security-reviewer` | Sonnet | `backend`, `database`, `devops` | Uwierzytelnianie, autoryzacja, dane, API, integracje i powierzchnia ataku |
+| Wydajnosc | `performance-analyst` | Sonnet | `backend`, `frontend`, `database`, `devops` | Spowolnienia, kosztowne zapytania, API, renderowanie i zuzycie zasobow |
+
+### Powiazanie agentow ze skillami
+
+- Agenci wyspecjalizowani pre-loaduja tylko skille potrzebne do swojej roli przez pole `skills:` w YAML frontmatter.
+- `description` sluzy do wyboru i automatycznego routingu agenta; `skills:` dolacza instrukcje domenowe do kontekstu agenta po jego uruchomieniu. Te pola pelnia rozne funkcje.
+- `technical-advisor` celowo nie pre-loaduje skilli, aby zachowac neutralny, lekki kontekst. Moze analizowac dostepne materialy i prosic glowna sesje o brakujace informacje.
+- Nie dodawaj agentowi wszystkich skilli. Nadmierny preload zwieksza zuzycie kontekstu i tokenow, a nie gwarantuje lepszej analizy.
+- Nazwy w `skills:` musza odpowiadac katalogom skilli dostepnym w globalnej konfiguracji.
 
 ### Granice agentow
 
@@ -73,15 +81,17 @@ Wszyscy powyzsi agenci maja ograniczony zestaw narzedzi `Read, Grep, Glob` oraz 
 
 Nie ma osobnego stalego agenta Haiku. Rutynowe operacje wykonuj bez delegowania, gdy to najtansze, albo deleguj do lekkiego agenta tylko wtedy, gdy dana konfiguracja i zadanie rzeczywiscie na tym zyskuja. Haiku pozostaje wyborem dla prostych zadan delegowanych, ale nie jest automatycznie wymuszany przez plik CLAUDE.md.
 
-### Reguly wyboru agenta
+### Reguly automatycznego wyboru i delegowania
 
-- Backend/frontend: glowna sesja realizuje zadanie; `code-reviewer` wykonuje niezalezny przeglad istotnych zmian.
-- Architektura, integracje i decyzje o duzym wplywie: Opus; `technical-advisor` jako niezalezna kontrola, nie przy kazdym zadaniu.
-- SQL i zmiany danych: `database-reviewer`; eskalacja do Opus przy zmianie architektury danych, wysokim ryzyku lub zlozonej wspolbieznosci.
-- Bezpieczenstwo: `security-reviewer`; eskalacja do Opus przy krytycznym lub wielowarstwowym modelu zagrozen.
-- Wydajnosc: `performance-analyst`; wymagaj metryk/profilowania, gdy rekomendacja ma twierdzic, ze cos przyspieszy.
-- DevOps: Sonnet dla typowej diagnostyki; Opus dla zmian infrastruktury o duzym promieniu oddzialywania.
-- Nie uruchamiaj kilku agentow o nakladajacych sie rolach. Zwykle wystarczy jeden wyspecjalizowany reviewer; advisor dodawaj tylko przy istotnych decyzjach.
+- Glowna sesja powinna rozpoznawac obszar zadania i proaktywnie delegowac niezalezna analize do agenta, ktorego `description` najlepiej pasuje do problemu. Uzytkownik nie musi podawac nazwy agenta.
+- Backend/frontend i istotne zmiany kodu: glowna sesja implementuje; `code-reviewer` wykonuje niezalezny przeglad po implementacji lub przed scaleniem.
+- SQL, schematy, migracje i spojność danych: `database-reviewer`; eskalacja do Opus przy zmianie architektury danych, wysokim ryzyku lub zlozonej wspolbieznosci.
+- Uwierzytelnianie, autoryzacja, dane wrazliwe i powierzchnia ataku: `security-reviewer`. Nie uruchamiaj go do kazdej zmiany kodu, tylko gdy zakres dotyka granic bezpieczenstwa.
+- Spowolnienia i zmiany o istotnym wplywie na zasoby: `performance-analyst`; wymagaj metryk/profilowania, gdy wniosek ma stwierdzac rzeczywista poprawe.
+- Architektura, integracje wielosystemowe i decyzje o duzym wplywie: glowna sesja Opus; `technical-advisor` jako niezalezna kontrola, gdy druga opinia zmniejsza istotne ryzyko.
+- DevOps: typowa diagnostyka moze byc analizowana przez glowna sesje lub odpowiedniego agenta; `technical-advisor`/Opus dla zmian infrastruktury o duzym promieniu oddzialywania.
+- Wybierz jednego agenta jako domyslnego recenzenta. Dodaj drugiego tylko wtedy, gdy sprawdza inny, niezalezny wymiar ryzyka. Nigdy nie uruchamiaj wszystkich agentow rutynowo.
+- Po otrzymaniu wynikow glowna sesja ma je krytycznie zweryfikowac, rozstrzygnac rozbieznosci i podsumowac. Delegowanie nie przenosi odpowiedzialnosci za koncowy wynik.
 
 ### Uruchamianie i weryfikacja
 
