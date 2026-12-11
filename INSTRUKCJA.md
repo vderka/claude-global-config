@@ -4,12 +4,13 @@
 
 Repozytorium udostepnia globalne instrukcje i skille Claude Code. Po instalacji skille sa dostepne w kazdym projekcie uzytkownika, bez koniecznosci kopiowania ich do poszczegolnych repozytoriow.
 
-Skille techniczne sa podzielone na trzy obszary: backend (PHP i API), frontend (HTML, JavaScript i Bootstrap) oraz baze danych (MariaDB, MySQL i SQL Server).
+Skille obejmuja backend, frontend, design system, bazy danych, DevOps i testowanie. Podzial modeli Haiku/Sonnet/Opus opisuje [polityka doboru modeli](MODEL_ROUTING.md).
 
 Dokumentacja:
 - [README - PL](README.md)
 - [README - EN](README.en.md)
 - [Detailed instructions - EN](INSTRUKCJA.en.md)
+- [Polityka doboru modeli Claude](MODEL_ROUTING.md)
 
 ## 2. Wymagania
 
@@ -153,20 +154,26 @@ Deinstalator usuwa wylacznie skille wymienione w manifeście pakietu. Przed usun
 - `backend` - standardy PHP 8+, endpointow HTTP/API, logiki biznesowej, walidacji, uwierzytelniania, autoryzacji i bezpieczenstwa backendu;
 - `frontend` - standardy HTML, vanilla JavaScript, najnowszego stabilnego Bootstrap, CSS, dostepnosci, formularzy i interakcji asynchronicznych;
 - `database` - standardy MariaDB, MySQL, Microsoft SQL Server i PDO, bezpieczenstwa SQL, transakcji, migracji, indeksow i wydajnosci;
+- `devops` - Linux, SSH, sieci, DNS, TLS, Docker, CI/CD, wdrozenia, monitoring, kopie zapasowe i niezawodnosc infrastruktury;
+- `testing` - proporcjonalne testy jednostkowe, integracyjne, API, E2E i regresyjne bez niepotrzebnego rozbudowywania zestawu testow;
 - `end-session` - zapis i aktualizacja `PROJECT_CONTEXT.md` oraz przygotowanie przekazania pracy;
 - `start-session` - odczyt kontekstu, weryfikacja stanu projektu i wznowienie pracy;
 - `environment-manager` - audyt srodowiska, wersji i zaleznosci;
 - `test-runner` - rozpoznawanie i uruchamianie testow;
 - `project-environment-provisioning` - analiza techniczna i kontrolowane przygotowanie srodowisk projektowych.
 
-## 10. Zarzadzanie kontekstem sesji
+## 10. Dobor modeli
+
+Domyslnie glowna sesja korzysta z Opus. Haiku sluzy do rutynowych operacji, Sonnet do niezaleznych przegladow i analiz technicznych, a Opus do zlozonych decyzji i doradztwa architektonicznego. Technical advisor powinien byc uruchamiany na Opus. Pelna polityka: [MODEL_ROUTING.md](MODEL_ROUTING.md).
+
+## 11. Zarzadzanie kontekstem sesji
 
 - `/end-session` aktualizuje `PROJECT_CONTEXT.md` w katalogu glownym projektu.
 - `/start-session` odczytuje ten plik, sprawdza aktualny stan projektu i wraca do nierozpoczetych zadan.
 - Wbudowane `/compact` kompresuje kontekst rozmowy w trakcie pracy; nie resetuje licznika zuzycia tokenow ani limitu planu.
 - `/clear` rozpoczyna nowa rozmowe bez dotychczasowego kontekstu. Przed jego uzyciem warto uruchomic `/end-session`.
 
-## 11. Bezpieczenstwo i zakres operacji
+## 12. Bezpieczenstwo i zakres operacji
 
 Instalator i deinstalator prezentuja plan dzialania i wymagaja potwierdzenia przed modyfikacja plikow. Deinstalator usuwa tylko skille zarzadzane przez ten pakiet.
 
