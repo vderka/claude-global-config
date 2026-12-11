@@ -64,7 +64,7 @@ The supported command patterns and their exact behavior are documented in [COMMA
 - `ROLLBACK [ENVIRONMENT]` requests a rollback plan. Do not execute restoration or rollback without separate explicit approval.
 - `DEL [ENVIRONMENT]` requests a deletion workflow. First show the exact target list and consequences; delete nothing until the exact deletion operation has been separately approved.
 
-Use only environment names and server aliases that actually exist in the relevant project configuration. Do not invent environments, hosts, command variants or aliases. DEV, TEST and PROD are common labels, not a guarantee that every project has all three. Do not use or recreate the obsolete GATE target or any GATE command.
+Use only environment names and server aliases that actually exist in the relevant project configuration. Do not invent environments, hosts, command variants or aliases. DEV, TEST and PROD are common labels, not a guarantee that every project has all three.
 
 Do not assume these patterns exist as shell commands, aliases or scripts. Inspect project configuration and deployment documentation before using any workflow. Deployment configuration is project-specific, not global.
 

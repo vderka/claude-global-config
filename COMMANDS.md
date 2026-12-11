@@ -22,7 +22,6 @@ Ten dokument jest jedynym źródłem prawdy dla wzorców komend używanych w roz
 - `[ŚRODOWISKO]` oznacza środowisko zdefiniowane w konfiguracji danego projektu.
 - Używaj wyłącznie nazw i aliasów faktycznie istniejących w konfiguracji projektu. Nie wymyślaj hostów, środowisk ani aliasów.
 - DEV, TEST i PROD są typowymi nazwami, ale nie zakładaj, że każde repozytorium lub projekt ma wszystkie te środowiska. Nie zakładaj również, że STAGING istnieje, dopóki konfiguracja tego nie potwierdzi.
-- Nie używaj i nie odtwarzaj wycofanego środowiska ani komendy GATE.
 
 ## Zasada nadrzędna: komenda nie jest zgodą
 
