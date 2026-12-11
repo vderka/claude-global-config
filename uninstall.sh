@@ -3,7 +3,7 @@
 # curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/uninstall.sh | bash
 set -Eeuo pipefail
 
-SCRIPT_PATH="\${BASH_SOURCE[0]:-}"
+SCRIPT_PATH="${BASH_SOURCE[0]:-}"
 SCRIPT_DIR=""
 if [[ -f "$SCRIPT_PATH" ]]; then
   SCRIPT_DIR="$(cd -- "$(dirname -- "$SCRIPT_PATH")" && pwd -P)"
@@ -22,7 +22,7 @@ if [[ -z "$SCRIPT_DIR" || ! -d "$SCRIPT_DIR/.claude/skills" ]]; then
   exit $?
 fi
 
-DEST="\${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+DEST="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 TARGET="$DEST/skills"
 MANIFEST="$DEST/.claude-global-config-managed-skills"
 
@@ -34,19 +34,19 @@ fi
 
 mapfile -t MANAGED < "$MANIFEST"
 declare -A SEEN=()
-for name in "\${MANAGED[@]}"; do
+for name in "${MANAGED[@]}"; do
   [[ "$name" =~ ^[A-Za-z0-9._-]+$ && "$name" != "." && "$name" != ".." ]] || {
     echo "Nieprawidlowa nazwa w manifescie: $name" >&2
     exit 1
   }
-  [[ -z "\${SEEN[$name]+x}" ]] || { echo "Powtorzona nazwa w manifescie: $name" >&2; exit 1; }
+  [[ -z "${SEEN[$name]+x}" ]] || { echo "Powtorzona nazwa w manifescie: $name" >&2; exit 1; }
   SEEN["$name"]=1
 done
 
 echo "Konfiguracja: $DEST"
 echo "Skille zarzadzane przez ten pakiet:"
-if (("\${#MANAGED[@]}" == 0)); then echo "  (brak)"; fi
-for name in "\${MANAGED[@]}"; do
+if (("${#MANAGED[@]}" == 0)); then echo "  (brak)"; fi
+for name in "${MANAGED[@]}"; do
   if [[ -d "$TARGET/$name" ]]; then
     echo "  - $name (zostanie usuniety)"
   else
@@ -72,7 +72,7 @@ cleanup() { rmdir "$LOCK" 2>/dev/null || true; }
 trap cleanup EXIT
 mkdir -m 700 "$BACKUP"
 
-for name in "\${MANAGED[@]}"; do
+for name in "${MANAGED[@]}"; do
   path="$TARGET/$name"
   if [[ -d "$path" ]]; then
     cp -a -- "$path" "$BACKUP/"
