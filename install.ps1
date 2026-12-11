@@ -32,13 +32,18 @@ $Root = $PSScriptRoot
 $Dest = if ($env:CLAUDE_CONFIG_DIR) { [IO.Path]::GetFullPath($env:CLAUDE_CONFIG_DIR) } else { Join-Path $HOME '.claude' }
 $Source = Join-Path $Root '.claude\skills'
 $Target = Join-Path $Dest 'skills'
+$SourceAgents = Join-Path $Root '.claude\agents'
+$TargetAgents = Join-Path $Dest 'agents'
 $Manifest = Join-Path $Dest '.claude-global-config-managed-skills'
 $ClaudeSource = Join-Path $Root 'CLAUDE.md'
 $ClaudeTarget = Join-Path $Dest 'CLAUDE.md'
 
 if (-not (Test-Path -LiteralPath $Source -PathType Container)) { throw "Brak katalogu zrodlowego: $Source" }
+if (-not (Test-Path -LiteralPath $SourceAgents -PathType Container)) { throw "Brak katalogu agentow: $SourceAgents" }
 if (-not (Test-Path -LiteralPath $ClaudeSource -PathType Leaf)) { throw 'Brak pliku CLAUDE.md.' }
 $Expected = @(Get-ChildItem -LiteralPath $Source -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') } | ForEach-Object Name | Sort-Object -Unique)
+$ExpectedAgents = @(Get-ChildItem -LiteralPath $SourceAgents -File -Filter '*.md' | ForEach-Object Name | Sort-Object -Unique)
+if ($ExpectedAgents.Count -eq 0) { throw 'Nie znaleziono definicji agentow.' }
 if ($Expected.Count -eq 0) { throw 'Nie znaleziono skillow do instalacji.' }
 
 $Previous = @()
@@ -72,16 +77,23 @@ $ToInstall = @()
 foreach ($Name in $Expected) {
     if (-not (Test-DirectoryEqual (Join-Path $Source $Name) (Join-Path $Target $Name))) { $ToInstall += $Name }
 }
+$AgentsToInstall = @()
+foreach ($AgentFile in $ExpectedAgents) {
+    $SourceAgent = Join-Path $SourceAgents $AgentFile
+    $TargetAgent = Join-Path $TargetAgents $AgentFile
+    if (-not (Test-Path -LiteralPath $TargetAgent -PathType Leaf) -or (Get-FileHash -LiteralPath $SourceAgent -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $TargetAgent -Algorithm SHA256).Hash) { $AgentsToInstall += $AgentFile }
+}
 $ClaudeChanged = -not (Test-Path -LiteralPath $ClaudeTarget -PathType Leaf)
 if (-not $ClaudeChanged) { $ClaudeChanged = (Get-FileHash -LiteralPath $ClaudeSource -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $ClaudeTarget -Algorithm SHA256).Hash }
 $ManifestChanged = -not (Test-Path -LiteralPath $Manifest -PathType Leaf)
-$WouldChange = ($ToInstall.Count -gt 0 -or $ClaudeChanged -or $ManifestChanged)
+$WouldChange = ($ToInstall.Count -gt 0 -or $AgentsToInstall.Count -gt 0 -or $ClaudeChanged -or $ManifestChanged)
 
 Write-Host "Zrodlo: $Source"
 Write-Host "Cel: $Dest"
 Write-Host "Nowe lub aktualizowane skille: $(if ($ToInstall.Count) { $ToInstall -join ', ' } else { '(brak)' })"
 Write-Host "Nieaktualne skille zarzadzane: $(if ($Stale.Count) { $Stale -join ', ' } else { '(brak)' })"
 Write-Host "Lokalne skille spoza manifestu (zostana zachowane): $(if ($Extra.Count) { $Extra -join ', ' } else { '(brak)' })"
+Write-Host "Agenci (dodanie/aktualizacja): $(if ($AgentsToInstall.Count) { $AgentsToInstall -join ', ' } else { '(brak)' })"
 Write-Host "CLAUDE.md: $(if ($ClaudeChanged) { 'wymaga aktualizacji' } else { 'bez zmian' })"
 if (-not (Test-Path -LiteralPath $Manifest)) { Write-Host 'Brak manifestu: istniejace skille nie beda uznawane za zarzadzane.' }
 if ($Audit) { Write-Host 'AUDYT: tryb tylko do odczytu; nie wykonano zmian.'; exit 0 }
@@ -106,6 +118,10 @@ try { New-Item -ItemType Directory -Path $Lock -ErrorAction Stop | Out-Null } ca
 $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
 $Backup = Join-Path $Dest "backup-claude-global-config-$Stamp"
 $Stage = Join-Path $Dest ".claude-global-config-stage-$Stamp"
+$AgentsStage = Join-Path $Dest ".claude-global-config-agents-stage-$Stamp"
+$AgentsOriginal = Join-Path $Backup 'agents-original'
+$AgentsOldMoved = $false
+$AgentsNewMoved = $false
 $OldMoved = $false
 $NewMoved = $false
 $ManifestStage = Join-Path $Dest ".managed-skills-$Stamp.tmp"
@@ -127,11 +143,15 @@ function Copy-DirectoryRobust([string]$From, [string]$To) {
 try {
     New-Item -ItemType Directory -Path $Backup | Out-Null
     if (Test-Path -LiteralPath $Target -PathType Container) { Copy-DirectoryRobust $Target (Join-Path $Backup 'skills-backup') }
+    if (Test-Path -LiteralPath $TargetAgents -PathType Container) { Copy-DirectoryRobust $TargetAgents (Join-Path $Backup 'agents-backup') }
     if (Test-Path -LiteralPath $ClaudeTarget) { Copy-Item -LiteralPath $ClaudeTarget -Destination (Join-Path $Backup 'CLAUDE.md') } else { New-Item -ItemType File -Path (Join-Path $Backup 'CLAUDE.md.missing') | Out-Null }
     if (Test-Path -LiteralPath $Manifest) { Copy-Item -LiteralPath $Manifest -Destination (Join-Path $Backup 'managed-skills') } else { New-Item -ItemType File -Path (Join-Path $Backup 'managed-skills.missing') | Out-Null }
     Write-Host "Backup: $Backup"
 
     New-Item -ItemType Directory -Path $Stage | Out-Null
+    New-Item -ItemType Directory -Path $AgentsStage | Out-Null
+    if (Test-Path -LiteralPath $TargetAgents -PathType Container) { Copy-DirectoryRobust $TargetAgents $AgentsStage }
+    foreach ($AgentFile in $AgentsToInstall) { Copy-Item -LiteralPath (Join-Path $SourceAgents $AgentFile) -Destination (Join-Path $AgentsStage $AgentFile) -Force }
     if (Test-Path -LiteralPath $Target -PathType Container) { Copy-DirectoryRobust $Target $Stage }
     foreach ($Name in $ToInstall) {
         $StageSkill = Join-Path $Stage $Name
@@ -149,12 +169,17 @@ try {
     if (Test-Path -LiteralPath $Target) { Move-Item -LiteralPath $Target -Destination (Join-Path $Backup 'skills-original'); $OldMoved = $true }
     Move-Item -LiteralPath $Stage -Destination $Target
     $NewMoved = $true
+    if (Test-Path -LiteralPath $TargetAgents -PathType Container) { Move-Item -LiteralPath $TargetAgents -Destination $AgentsOriginal; $AgentsOldMoved = $true }
+    Move-Item -LiteralPath $AgentsStage -Destination $TargetAgents
+    $AgentsNewMoved = $true
     Move-Item -LiteralPath $ManifestStage -Destination $Manifest -Force
     Move-Item -LiteralPath $ClaudeStage -Destination $ClaudeTarget -Force
     Write-Host 'Instalacja zakonczona.'
 }
 catch {
     if ($NewMoved -and (Test-Path -LiteralPath $Target)) { Remove-Item -LiteralPath $Target -Recurse -Force }
+    if ($AgentsNewMoved -and (Test-Path -LiteralPath $TargetAgents)) { Remove-Item -LiteralPath $TargetAgents -Recurse -Force }
+    if ($AgentsOldMoved -and (Test-Path -LiteralPath $AgentsOriginal)) { Move-Item -LiteralPath $AgentsOriginal -Destination $TargetAgents }
     if ($OldMoved -and (Test-Path -LiteralPath (Join-Path $Backup 'skills-original'))) { Move-Item -LiteralPath (Join-Path $Backup 'skills-original') -Destination $Target }
     if (Test-Path -LiteralPath (Join-Path $Backup 'CLAUDE.md')) { Copy-Item -LiteralPath (Join-Path $Backup 'CLAUDE.md') -Destination $ClaudeTarget -Force }
     elseif (Test-Path -LiteralPath (Join-Path $Backup 'CLAUDE.md.missing')) { Remove-Item -LiteralPath $ClaudeTarget -Force -ErrorAction SilentlyContinue }
@@ -164,6 +189,7 @@ catch {
 }
 finally {
     if (Test-Path -LiteralPath $Stage) { Remove-Item -LiteralPath $Stage -Recurse -Force }
+    if (Test-Path -LiteralPath $AgentsStage) { Remove-Item -LiteralPath $AgentsStage -Recurse -Force }
     if (Test-Path -LiteralPath $ManifestStage) { Remove-Item -LiteralPath $ManifestStage -Force }
     if (Test-Path -LiteralPath $ClaudeStage) { Remove-Item -LiteralPath $ClaudeStage -Force }
     Remove-Item -LiteralPath $Lock -Force -ErrorAction SilentlyContinue
