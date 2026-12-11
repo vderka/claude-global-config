@@ -32,6 +32,8 @@ ROOT="$SCRIPT_DIR"
 DEST="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 SOURCE="$ROOT/.claude/skills"
 TARGET="$DEST/skills"
+SOURCE_AGENTS="$ROOT/.claude/agents"
+TARGET_AGENTS="$DEST/agents"
 MANIFEST="$DEST/.claude-global-config-managed-skills"
 AUDIT=0
 
@@ -61,7 +63,10 @@ for arg in "$@"; do
   esac
 done
 [[ -d "$SOURCE" ]] || { echo "Brak katalogu zrodlowego: $SOURCE" >&2; exit 1; }
+[[ -d "$SOURCE_AGENTS" ]] || { echo "Brak katalogu agentow: $SOURCE_AGENTS" >&2; exit 1; }
 [[ -f "$ROOT/CLAUDE.md" ]] || { echo "Brak pliku CLAUDE.md." >&2; exit 1; }
+mapfile -t EXPECTED_AGENTS < <(find "$SOURCE_AGENTS" -maxdepth 1 -type f -name "*.md" -printf "%f\\n" | sort)
+(("${#EXPECTED_AGENTS[@]}" > 0)) || { echo "Nie znaleziono definicji agentow." >&2; exit 1; }
 mapfile -t EXPECTED < <(find "$SOURCE" -mindepth 2 -maxdepth 2 -type f -name SKILL.md -printf '%h\n' | sed "s#^$SOURCE/##" | sort -u)
 (("${#EXPECTED[@]}" > 0)) || { echo "Nie znaleziono skillow do instalacji." >&2; exit 1; }
 
@@ -93,6 +98,10 @@ TO_INSTALL=()
 for name in "${EXPECTED[@]}"; do
   if [[ ! -d "$TARGET/$name" ]] || ! diff -qr "$SOURCE/$name" "$TARGET/$name" >/dev/null 2>&1; then TO_INSTALL+=("$name"); fi
 done
+AGENTS_TO_INSTALL=()
+for name in "${EXPECTED_AGENTS[@]}"; do
+  if [[ ! -f "$TARGET_AGENTS/$name" ]] || ! cmp -s "$SOURCE_AGENTS/$name" "$TARGET_AGENTS/$name"; then AGENTS_TO_INSTALL+=("$name"); fi
+done
 CLAUDE_CHANGED=1
 [[ -f "$DEST/CLAUDE.md" ]] && cmp -s "$ROOT/CLAUDE.md" "$DEST/CLAUDE.md" && CLAUDE_CHANGED=0
 MANIFEST_CHANGED=0
@@ -103,6 +112,7 @@ echo "Cel: $DEST"
 echo "Nowe lub aktualizowane skille: ${TO_INSTALL[*]:-(brak)}"
 echo "Nieaktualne skille zarzadzane: ${STALE[*]:-(brak)}"
 echo "Lokalne skille spoza manifestu (zostana zachowane): ${EXTRA[*]:-(brak)}"
+echo "Agenci (dodanie/aktualizacja): ${AGENTS_TO_INSTALL[*]:-(brak)}"
 echo "CLAUDE.md: $([[ $CLAUDE_CHANGED == 1 ]] && echo 'wymaga aktualizacji' || echo 'bez zmian')"
 [[ -f "$MANIFEST" ]] || echo "Brak manifestu: istniejace skille nie beda uznawane za zarzadzane."
 if (( AUDIT )); then echo "AUDYT: tryb tylko do odczytu; nie wykonano zmian."; exit 0; fi
@@ -114,10 +124,11 @@ for name in "${STALE[@]}"; do
 done
 echo
 echo "Plan:"
-echo "  Aktualizacja: ${TO_INSTALL[*]:-(brak)}"
+echo "  Aktualizacja skills: ${TO_INSTALL[*]:-(brak)}"
+echo "  Aktualizacja agentow: ${AGENTS_TO_INSTALL[*]:-(brak)}"
 echo "  Usuwanie: ${REMOVE[*]:-(brak)}"
 echo "  CLAUDE.md: $([[ $CLAUDE_CHANGED == 1 ]] && echo 'aktualizacja' || echo 'bez zmian')"
-if ((${#TO_INSTALL[@]} == 0 && CLAUDE_CHANGED == 0 && MANIFEST_CHANGED == 0 && ${#REMOVE[@]} == 0)); then echo "Konfiguracja jest aktualna."; exit 0; fi
+if ((${#TO_INSTALL[@]} == 0 && ${#AGENTS_TO_INSTALL[@]} == 0 && CLAUDE_CHANGED == 0 && MANIFEST_CHANGED == 0 && ${#REMOVE[@]} == 0)); then echo "Konfiguracja jest aktualna."; exit 0; fi
 confirm="$(prompt "Wykonac powyzszy plan? [t/N] ")" || exit 1
 [[ "$confirm" =~ ^([tT]|[tT][aA][kK]|[yY]|[yY][eE][sS])$ ]] || { echo "Anulowano. Nie wykonano zmian."; exit 0; }
 
@@ -127,7 +138,7 @@ mkdir "$LOCK" 2>/dev/null || { echo "Inna instalacja moze juz dzialac (blokada: 
 STAMP="$(date +%Y%m%d-%H%M%S)-$$"
 BACKUP="$DEST/backup-claude-global-config-$STAMP"
 STAGE="$DEST/.claude-global-config-stage-$STAMP"
-OLD_MOVED=0; NEW_MOVED=0
+OLD_MOVED=0; NEW_MOVED=0; AGENTS_OLD_MOVED=0; AGENTS_NEW_MOVED=0
 cleanup() {
   local status=$?
   local rollback_failed=0
@@ -136,6 +147,10 @@ cleanup() {
     # Roll back only after the installation started replacing live data.
     if (( NEW_MOVED == 1 )); then
       rm -rf -- "$TARGET" || rollback_failed=1
+    fi
+    if (( AGENTS_NEW_MOVED == 1 )); then rm -rf -- "$TARGET_AGENTS" || rollback_failed=1; fi
+    if (( AGENTS_OLD_MOVED == 1 )); then
+      if [[ -d "$BACKUP/agents-original" ]]; then mv -- "$BACKUP/agents-original" "$TARGET_AGENTS" || rollback_failed=1; else rollback_failed=1; fi
     fi
     if (( OLD_MOVED == 1 )); then
       if [[ -d "$BACKUP/skills-original" ]]; then
@@ -157,7 +172,7 @@ cleanup() {
       rm -f -- "$MANIFEST" || rollback_failed=1
     fi
 
-    if (( OLD_MOVED == 1 || NEW_MOVED == 1 )); then
+    if (( OLD_MOVED == 1 || NEW_MOVED == 1 || AGENTS_OLD_MOVED == 1 || AGENTS_NEW_MOVED == 1 )); then
       if (( rollback_failed == 0 )); then
         echo "Instalacja nie powiodla sie. Przywrocono poprzedni stan. Backup: $BACKUP" >&2
       else
@@ -169,17 +184,23 @@ cleanup() {
   fi
 
   if [[ -d "$STAGE" ]]; then rm -rf -- "$STAGE" || status=1; fi
+  if [[ -d "${AGENTS_STAGE:-}" ]]; then rm -rf -- "$AGENTS_STAGE" || status=1; fi
   rmdir "$LOCK" 2>/dev/null || true
   return "$status"
 }
 trap cleanup EXIT
 mkdir -m 700 "$BACKUP"
 if [[ -d "$TARGET" ]]; then cp -a "$TARGET" "$BACKUP/skills-backup"; fi
+if [[ -d "$TARGET_AGENTS" ]]; then cp -a "$TARGET_AGENTS" "$BACKUP/agents-backup"; fi
 if [[ -f "$DEST/CLAUDE.md" ]]; then cp -a "$DEST/CLAUDE.md" "$BACKUP/CLAUDE.md"; else : > "$BACKUP/CLAUDE.md.missing"; fi
 if [[ -f "$MANIFEST" ]]; then cp -a "$MANIFEST" "$BACKUP/managed-skills"; else : > "$BACKUP/managed-skills.missing"; fi
 echo "Backup: $BACKUP"
 
 mkdir "$STAGE"
+AGENTS_STAGE="$DEST/.claude-global-config-agents-stage-$STAMP"
+mkdir "$AGENTS_STAGE"
+[[ ! -d "$TARGET_AGENTS" ]] || cp -a "$TARGET_AGENTS/." "$AGENTS_STAGE/"
+for name in "${AGENTS_TO_INSTALL[@]}"; do cp -a "$SOURCE_AGENTS/$name" "$AGENTS_STAGE/$name"; done
 [[ ! -d "$TARGET" ]] || cp -a "$TARGET/." "$STAGE/"
 for name in "${TO_INSTALL[@]}"; do rm -rf -- "$STAGE/$name"; cp -a "$SOURCE/$name" "$STAGE/$name"; done
 for name in "${REMOVE[@]}"; do rm -rf -- "$STAGE/$name"; done
@@ -196,6 +217,8 @@ printf '%s\n' "${MANAGED[@]}" | LC_ALL=C sort -u > "$BACKUP/managed-skills.new"
 cp "$ROOT/CLAUDE.md" "$BACKUP/CLAUDE.md.new"
 if [[ -e "$TARGET" ]]; then mv -- "$TARGET" "$BACKUP/skills-original"; OLD_MOVED=1; fi
 mv -- "$STAGE" "$TARGET"; NEW_MOVED=1
+if [[ -e "$TARGET_AGENTS" ]]; then mv -- "$TARGET_AGENTS" "$BACKUP/agents-original"; AGENTS_OLD_MOVED=1; fi
+mv -- "$AGENTS_STAGE" "$TARGET_AGENTS"; AGENTS_NEW_MOVED=1
 mv -- "$BACKUP/managed-skills.new" "$MANIFEST"
 mv -- "$BACKUP/CLAUDE.md.new" "$DEST/CLAUDE.md"
 echo "Instalacja zakonczona."
