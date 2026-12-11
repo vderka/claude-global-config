@@ -2,17 +2,19 @@
 
 ## Routing modeli i delegowanie zadan
 - Domyslnie glowna sesja pracuje na Claude Opus. Opus odpowiada za rozumienie zadania, plan, architekture, implementacje, refaktoryzacje, trudne debugowanie i decyzje techniczne.
-- Dobieraj model subagenta do zlozonosci i ryzyka, zamiast uruchamiac wszystkie zadania na najmocniejszym modelu:
-  - **Haiku**: rutynowe operacje Git, odczyt/listowanie plikow, proste polecenia Bash, mechaniczne i dobrze zdefiniowane czynnosci.
-  - **Sonnet**: code review, analiza bezpieczenstwa, przeglad SQL, analiza wydajnosci, testow, integracji i srednio zlozonych problemow.
-  - **Opus**: doradztwo architektoniczne, ocena kilku wariantow rozwiazania, trudne debugowanie, zlozone decyzje techniczne, ryzykowne zmiany i niezalezna druga opinia dla glownej sesji.
-- Gdy potrzebna jest niezalezna opinia ekspercka, uruchom subagenta w roli **technical advisor** z `model: opus`. Advisor ma krytycznie ocenic zalozenia, architekture, kompromisy, ryzyka, wydajnosc, bezpieczenstwo i mozliwe alternatywy. Nie powinien automatycznie wdrazac swojej propozycji ani zmieniac kodu, chyba ze uzytkownik wyraznie zleci implementacje.
-- Dla review preferuj Sonnet jako niezaleznego recenzenta; eskaluj do Opus, gdy zmiana dotyczy architektury, krytycznego bezpieczenstwa, danych produkcyjnych, zlozonej wspolbieznosci lub trudnego problemu.
-- Nie deleguj prostych zadan tylko po to, aby uzywac subagentow. Laczenie zadan i delegowanie ma ograniczac koszt i kontekst, a nie generowac dodatkowa prace.
-- Model jest wskazowka doboru, nie gwarancja dostepnosci. Uzywaj aliasow `haiku`, `sonnet`, `opus` zamiast przypinania numeru wersji; dostepnosc aliasu zalezy od konta, konfiguracji i aktualnej oferty Claude Code.
-- Przy wywolaniu subagenta jawnie przekaz model zgodny z ta polityka, jesli mechanizm delegowania na to pozwala. Nie zakladaj, ze subagent automatycznie odziedziczy model Opus ani ze opis roli sam wymusi wybor modelu.
+- Dobieraj model subagenta do zlozonosci i ryzyka:
+  - **Haiku**: rutynowe, mechaniczne i dobrze zdefiniowane operacje, gdy delegowanie rzeczywiscie oszczedza czas lub kontekst.
+  - **Sonnet**: niezalezne review, analiza bezpieczenstwa, SQL, wydajnosci, testow, integracji i srednio zlozone problemy.
+  - **Opus**: architektura, trudne debugowanie, decyzje o duzym wplywie, ryzykowne zmiany i niezalezna opinia ekspercka.
+- Glowna sesja powinna aktywnie delegowac zadania do wyspecjalizowanych agentow, gdy zakres pasuje do ich opisu. Nie czekaj, az uzytkownik poda nazwe agenta. Deleguj proaktywnie, ale tylko wtedy, gdy niezalezna analiza daje realna korzysc.
+- Wybierz jednego glownego agenta dla danego rodzaju przegladu. Nie uruchamiaj kilku agentow o nakladajacych sie rolach. Drugi agent jest uzasadniony tylko przy niezaleznym, istotnym ryzyku (np. code review plus security review dla zmiany uwierzytelniania).
+- Kolejnosc odpowiedzialnosci: glowna sesja rozumie zadanie i odpowiada za implementacje; wyspecjalizowany agent dostarcza niezalezna analize; glowna sesja integruje wyniki, weryfikuje je i decyduje o dalszych krokach.
+- Dla niezaleznej opinii architektonicznej uruchom `technical-advisor` na Opus. Dla typowego code review, SQL, security i performance review uzyj odpowiedniego agenta na Sonnet.
+- Nie deleguj prostych zadan tylko po to, aby uzywac subagentow. Ogranicz liczbę wywolan i zakres przekazywanego kontekstu, aby nie marnowac tokenow.
+- Model jest wskazowka doboru, a nie gwarancja dostepnosci. Uzywaj aliasow `haiku`, `sonnet`, `opus`; nie przypinaj numerow wersji.
+- Model przypisany w definicji subagenta dotyczy subagenta, nie zmienia automatycznie modelu glownej sesji. Model glownej sesji ustaw przez `/model opus` lub konfiguracje Claude Code. Przy wywolaniu subagenta jawnie przekaz model zgodny z ta polityka, jesli mechanizm delegowania na to pozwala.
+- Opisy agentow, ich instrukcje i reguly routingu zapisuj po angielsku. Komunikuj sie z uzytkownikiem po polsku, chyba ze poprosi inaczej.
 - Zasady zgody, dostepu i bezpiecznego wykonywania operacji z tego pliku obowiazuja rowniez subagentow.
-
 ## Agenci i przypisanie odpowiedzialnosci
 Uzywaj wyspecjalizowanych subagentow z katalogu `.claude/agents/`:
 - `technical-advisor` (Opus): niezalezna opinia architektoniczna i trudne decyzje.
