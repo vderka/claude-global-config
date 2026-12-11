@@ -144,7 +144,7 @@ Deinstalatory usuwaja wylacznie skille wymienione w manifeście tego pakietu, tw
 ## Dostepne skille
 
 - `backend` - standardy PHP 8+, endpointow HTTP/API, logiki biznesowej, walidacji, uwierzytelniania, autoryzacji i bezpieczenstwa backendu;
-- `frontend` - standardy HTML, vanilla JavaScript, Bootstrap 5, CSS, dostepnosci, formularzy i interakcji asynchronicznych;
+- `frontend` - standardy HTML, vanilla JavaScript, najnowszego stabilnego Bootstrap, CSS, dostepnosci, formularzy i interakcji asynchronicznych;
 - `database` - standardy MariaDB, MySQL, Microsoft SQL Server i PDO, bezpieczenstwa SQL, transakcji, migracji, indeksow i wydajnosci;
 - `end-session` - weryfikuje stan pracy, aktualizuje `PROJECT_CONTEXT.md`, porzadkuje otwarte zadania i generuje prompt do wznowienia sesji;
 - `start-session` - odczytuje `PROJECT_CONTEXT.md`, sprawdza aktualny stan projektu i wskazuje lub podejmuje kolejny bezpieczny krok;
