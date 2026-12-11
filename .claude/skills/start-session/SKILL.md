@@ -3,6 +3,9 @@ name: start-session
 description: Resumes work in the current project by reading PROJECT_CONTEXT.md, verifying the actual project state and identifying the next concrete task. Run explicitly with /start-session.
 argument-hint: "[project] | [focus or question]"
 disable-model-invocation: true
+metadata:
+  owner: CGC
+  package: claude-global-config
 ---
 
 # Start Session
