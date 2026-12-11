@@ -12,6 +12,7 @@ Ten dokument opisuje domyslny podzial pracy miedzy modele. Celem jest zachowanie
 
 ## Glowna sesja
 - Domyslnie glowna sesja Claude Code powinna pracowac na **Opus**.
+- To jest polityka i zalecenie dla sposobu pracy, a nie automatyczna zmiana modelu przez plik CLAUDE.md. Model sesji ustaw w Claude Code poleceniem /model opus albo w konfiguracji uzytkownika; ustawienia CLI, srodowiska lub organizacji moga miec wlasne pierwszenstwo.
 - Glowna sesja zachowuje odpowiedzialnosc za zrozumienie celu, plan, koordynacje pracy, integracje wynikow subagentow i koncowa weryfikacje.
 - Zadania rutynowe mozna delegowac do Haiku, a niezalezne przeglady i analizy do Sonnet.
 - Nie deleguj prostych czynnosci bez realnej korzysci. Subagent ma ograniczac koszt/kontekst lub dostarczyc niezalezna ekspertyze, a nie mnozyc liczbe krokow.
@@ -53,6 +54,10 @@ Nie eskaluj kazdego zadania. Rutynowe poprawki, proste CRUD, formatowanie, odczy
 - Jawny model wywolania moze miec pierwszenstwo przed modelem z definicji subagenta. Konfiguracja organizacji, dostepne modele i zmienne srodowiskowe moga ograniczac wybor.
 - Alias modelu nie przypina konkretnej wersji. Claude Code rozwiazuje alias do aktualnie dostepnego modelu z danej rodziny.
 - Nie wpisuj na stale numerow wersji modeli w globalnej polityce. Weryfikuj aktualne mozliwosci w dokumentacji Claude Code i ustawieniach konta.
+
+## Dokumentacja Claude Code
+- [Custom subagents - model selection and configuration](https://code.claude.com/docs/en/sub-agents)
+- [Settings and model selection](https://code.claude.com/docs/en/settings)
 
 ## Kontrola wykonania
 - W trakcie pracy sprawdzaj rzeczywisty model subagenta w widoku /tasks, jesli jest dostepny w uzywanej wersji Claude Code.
