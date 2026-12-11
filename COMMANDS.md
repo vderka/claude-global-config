@@ -1,96 +1,98 @@
-# Komendy operacyjne Claude Code
+# Claude Code Operational Commands
 
-Ten dokument jest jedynym źródłem prawdy dla wzorców komend używanych w rozmowie z Claude Code. Komendy są skrótami intencji i wyboru procedury, a nie aliasami powłoki ani automatycznymi uprawnieniami.
+This document is the single source of truth for command patterns used in conversations with Claude Code. Commands express user intent and select a workflow; they are not shell aliases and do not grant automatic permission.
 
-## Dostępne komendy
+## Available commands
 
-| Wzorzec | Znaczenie | Domyślny zakres |
+| Pattern | Meaning | Default scope |
 |---|---|---|
-| `SSH [CEL]` | Połączenie z nazwanym środowiskiem lub serwerem | Połączenie i odczyt/diagnostyka |
-| `STATUS [ŚRODOWISKO]` | Sprawdzenie stanu środowiska | Wyłącznie odczyt |
-| `LOGS [ŚRODOWISKO]` | Analiza logów | Wyłącznie odczyt |
-| `TEST [ŚRODOWISKO]` | Uruchomienie odpowiednich testów | Bezpieczne testy; testy ze skutkami ubocznymi wymagają zgody |
-| `PREVIEW [ŚRODOWISKO]` | Przygotowanie lub pokazanie podglądu | Bez automatycznego commita, pushu i wdrożenia |
-| `COMMIT PUSH [ŚRODOWISKO]` | Uruchomienie procedury commit/push/wdrożenia | Każdy etap modyfikujący stan wymaga osobnej zgody |
-| `BACKUP [ŚRODOWISKO]` | Przygotowanie kopii zapasowej | Utworzenie, nadpisanie lub transfer kopii wymaga zgody |
-| `ROLLBACK [ŚRODOWISKO]` | Przygotowanie planu wycofania/przywrócenia | Wykonanie wymaga osobnej zgody |
-| `DEL [ŚRODOWISKO]` | Procedura usuwania | Najpierw lista i skutki; wykonanie wymaga osobnej zgody |
+| `SSH [TARGET]` | Connect to a named environment or server | Connection and read-only diagnostics |
+| `STATUS [ENVIRONMENT]` | Check environment status | Read-only |
+| `LOGS [ENVIRONMENT]` | Inspect logs | Read-only |
+| `TEST [ENVIRONMENT]` | Run relevant tests | Safe tests; tests with side effects require approval |
+| `PREVIEW [ENVIRONMENT]` | Prepare or display a preview | No automatic commit, push, or deployment |
+| `COMMIT PUSH [ENVIRONMENT]` | Start the commit/push/deployment workflow | Each state-changing step requires separate approval |
+| `BACKUP [ENVIRONMENT]` | Prepare a backup | Creating, overwriting, or transferring a backup requires approval |
+| `ROLLBACK [ENVIRONMENT]` | Prepare a rollback/recovery plan | Execution requires separate approval |
+| `DEL [ENVIRONMENT]` | Start a deletion workflow | Show exact targets and consequences first; execution requires separate approval |
 
-## Parametry i nazwy
+## Parameters and names
 
-- `[CEL]` oznacza istniejącą nazwę środowiska, alias SSH lub nazwę serwera.
-- `[ŚRODOWISKO]` oznacza środowisko zdefiniowane w konfiguracji danego projektu.
-- Używaj wyłącznie nazw i aliasów faktycznie istniejących w konfiguracji projektu. Nie wymyślaj hostów, środowisk ani aliasów.
-- DEV, TEST i PROD są typowymi nazwami, ale nie zakładaj, że każde repozytorium lub projekt ma wszystkie te środowiska. Nie zakładaj również, że STAGING istnieje, dopóki konfiguracja tego nie potwierdzi.
+- `[TARGET]` means an existing environment name, SSH alias, or server name.
+- `[ENVIRONMENT]` means an environment defined in the current project's configuration.
+- Use only names and aliases that actually exist in the project configuration. Do not invent hosts, environments, or aliases.
+- DEV, TEST, and PROD are common names, but do not assume that every repository or project has all of them. Do not assume STAGING exists unless the configuration confirms it.
 
-## Zasada nadrzędna: komenda nie jest zgodą
+## Governing rule: a command is not approval
 
-Wpisanie komendy określa zamiar użytkownika i zakres procedury. Nie stanowi samo w sobie zgody na operację zmieniającą stan.
+Entering a command communicates the user's intent and selects a workflow. It does not, by itself, authorize an operation that changes state.
 
-Przed każdą taką operacją Claude musi przedstawić:
-1. dokładne środowisko, host lub bazę;
-2. cel i uzasadnienie operacji;
-3. dokładne polecenie lub treść zmiany;
-4. zakres plików, danych, usług lub zasobów;
-5. przewidywany skutek, ryzyko i możliwość odtworzenia.
+Before any such operation, Claude must present:
 
-Dopiero po tym Claude czeka na jednoznaczne zatwierdzenie konkretnej operacji. Zgoda jest jednorazowa i dotyczy wyłącznie przedstawionego zakresu, parametrów, hosta i środowiska. Zmiana któregokolwiek z tych elementów wymaga nowej zgody.
+1. The exact environment, host, or database.
+2. The purpose and rationale for the operation.
+3. The exact command or proposed change.
+4. The scope of files, data, services, or resources affected.
+5. The expected outcome, risks, and recovery options.
 
-Nie łącz zgody na kilka etapów w domyśle. Commit, push, wdrożenie, promocja na PROD, restart, zapis do bazy, backup, rollback i usunięcie są odrębnymi operacjami. Każda wymaga osobnego zatwierdzenia, chyba że użytkownik wyraźnie zatwierdził konkretny etap po jego opisaniu.
+Claude must then wait for explicit approval of that specific operation. Approval is single-use and applies only to the presented scope, parameters, host, and environment. Changing any of these requires new approval.
 
-## Szczegółowe zachowanie
+Never infer approval for multiple steps. Commit, push, deployment, promotion to PROD, restart, database write, backup, rollback, and deletion are separate operations. Each requires separate approval unless the user explicitly approved that particular step after its details were presented.
 
-### `SSH [CEL]`
-- Ustal nazwę hosta/aliasu, środowisko i właściwą konfigurację SSH.
-- Połączenie nie daje uprawnienia do modyfikacji.
-- Domyślnie wykonuj tylko odczyt i bezpieczną diagnostykę.
-- Przed zmianą plików, konfiguracji, uprawnień, usług, sieci lub danych pokaż dokładne polecenie i uzyskaj zgodę.
+## Detailed behavior
 
-### `STATUS [ŚRODOWISKO]`
-- Sprawdź dostępność hosta i usług, status aplikacji, wersję wdrożenia, gałąź/commit (jeśli dotyczy) oraz istotne wskaźniki stanu.
-- Nie restartuj usług, nie naprawiaj konfiguracji i nie zmieniaj stanu.
-- Nie ujawniaj sekretów ani pełnych wartości poufnych zmiennych.
+### `SSH [TARGET]`
+- Identify the host/alias, environment, and applicable SSH configuration.
+- Connecting does not grant permission to modify anything.
+- By default, perform read-only operations and safe diagnostics only.
+- Before changing files, configuration, permissions, services, networking, or data, show the exact command and obtain approval.
 
-### `LOGS [ŚRODOWISKO]`
-- Odczytuj tylko logi niezbędne do diagnozy i ogranicz zakres czasowy/rozmiar.
-- Redaguj hasła, tokeny, klucze, identyfikatory sesji i zbędne dane osobowe.
-- Nie czyść, nie rotuj, nie przenoś i nie modyfikuj logów bez osobnej zgody.
+### `STATUS [ENVIRONMENT]`
+- Check host and service availability, application status, deployed version, branch/commit (where applicable), and relevant health indicators.
+- Do not restart services, repair configuration, or change state.
+- Do not expose secrets or full values of confidential variables.
 
-### `TEST [ŚRODOWISKO]`
-- Najpierw rozpoznaj konfigurację testów, polecenia i ich skutki uboczne.
-- Preferuj testy jednostkowe, statyczne i składniowe, które nie zmieniają współdzielonego stanu.
-- Testy integracyjne, E2E, migracje, seedowanie, reset danych, obciążenie i testy wywołujące zewnętrzne systemy wymagają wcześniejszego przedstawienia planu i zgody.
-- Nigdy nie uruchamiaj testów na PROD.
+### `LOGS [ENVIRONMENT]`
+- Read only the logs needed for diagnosis and limit the time range and output size.
+- Redact passwords, tokens, keys, session identifiers, and unnecessary personal data.
+- Do not clear, rotate, move, or modify logs without separate approval.
 
-### `PREVIEW [ŚRODOWISKO]`
-- Pokaż zmiany lub przygotuj podgląd bez automatycznego commita, pushu ani wdrożenia.
-- Nie zapisuj na zdalnym serwerze tylko po to, aby utworzyć podgląd, bez wcześniejszego przedstawienia zakresu i uzyskania zgody.
-- Nie traktuj PREVIEW jako zgody na zmianę danych lub konfiguracji.
+### `TEST [ENVIRONMENT]`
+- First inspect the test configuration, commands, and possible side effects.
+- Prefer unit, static, and syntax checks that do not modify shared state.
+- Integration, E2E, migration, seeding, data-reset, load, and external-system tests require a plan and approval in advance.
+- Never run tests against PROD.
 
-### `COMMIT PUSH [ŚRODOWISKO]`
-- Najpierw sprawdź stan Git, gałąź, diff, testy, konfigurację wdrożenia i dokładny cel.
-- Przedstaw osobno plan commita, pushu i wdrożenia.
-- Każdy etap wymaga odrębnej, jednoznacznej zgody po przedstawieniu jego szczegółów.
-- Nie promuj automatycznie TEST do PROD. Promocja produkcyjna wymaga osobnego planu i zgody.
-- Nie wykonuj force-push na `main`.
+### `PREVIEW [ENVIRONMENT]`
+- Show changes or prepare a preview without automatically committing, pushing, or deploying.
+- Do not write to a remote server merely to create a preview without first presenting the scope and obtaining approval.
+- Do not interpret PREVIEW as permission to change data or configuration.
 
-### `BACKUP [ŚRODOWISKO]`
-- Ustal dokładny zakres danych/plików, metodę, lokalizację, retencję, szyfrowanie i wymagane miejsce.
-- Przedstaw szacowany rozmiar, wpływ na system i sposób weryfikacji kopii.
-- Utworzenie, nadpisanie, przeniesienie lub wysłanie kopii wymaga zgody.
-- Nie zakładaj, że backup jest poprawny, dopóki nie przejdzie odpowiedniej weryfikacji.
+### `COMMIT PUSH [ENVIRONMENT]`
+- First inspect Git status, branch, diff, tests, deployment configuration, and the exact target.
+- Present separate plans for commit, push, and deployment.
+- Each step requires separate, explicit approval after its details have been presented.
+- Do not automatically promote TEST to PROD. Production promotion requires a separate plan and approval.
+- Do not force-push to `main`.
 
-### `ROLLBACK [ŚRODOWISKO]`
-- Najpierw przygotuj plan: wersja źródłowa i docelowa, zakres, zależności, wpływ na dane i usługi, wymagane kopie oraz sposób weryfikacji.
-- Wyjaśnij, że rollback kodu nie cofa automatycznie zmian schematu ani danych.
-- Nie wykonuj rollbacku, odtwarzania kopii ani naprawy automatycznie po błędzie.
-- Wykonanie wymaga osobnej, jednoznacznej zgody.
+### `BACKUP [ENVIRONMENT]`
+- Determine the exact data/file scope, method, destination, retention, encryption, and required storage location.
+- Present the estimated size, system impact, and backup verification method.
+- Creating, overwriting, moving, or sending a backup requires approval.
+- Do not assume a backup is valid until it has passed appropriate verification.
 
-### `DEL [ŚRODOWISKO]`
-- Najpierw pokaż dokładną listę elementów, pełne ścieżki, zakres, zależności i przewidywane skutki.
-- Nie usuwaj niczego na podstawie ogólnej lub niejednoznacznej zgody.
-- Wykonaj usunięcie dopiero po osobnym zatwierdzeniu dokładnie przedstawionej listy i operacji.
-- Nie rozszerzaj zakresu i nie wykonuj automatycznego sprzątania po usunięciu.
+### `ROLLBACK [ENVIRONMENT]`
+- First prepare a plan covering source and target versions, scope, dependencies, data and service impact, required backups, and verification.
+- Explain that rolling back code does not automatically reverse schema or data changes.
+- Do not execute a rollback, restore a backup, or perform automatic repair after an error.
+- Execution requires separate, explicit approval.
 
-## Raport po wykonaniu
-Po zatwierdzonej operacji podaj środowisko, wykonane polecenia/etapy, wynik weryfikacji, ewentualne błędy i czynności, których nie wykonano. Wyraźnie odróżniaj fakty potwierdzone od przypuszczeń. Nie deklaruj sukcesu bez sprawdzenia stanu końcowego.
+### `DEL [ENVIRONMENT]`
+- First show the exact list of targets, full paths, scope, dependencies, and expected consequences.
+- Do not delete anything based on broad or ambiguous approval.
+- Delete only after separate approval of the exact list and operation presented.
+- Do not expand the scope or perform automatic cleanup after deletion.
+
+## Execution report
+
+After an approved operation, report the environment, commands/steps performed, verification results, any errors, and actions that were not performed. Clearly distinguish confirmed facts from assumptions. Never claim success without checking the final state.
