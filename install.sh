@@ -78,7 +78,7 @@ echo "Plan:"
 echo "  Aktualizacja: ${TO_INSTALL[*]:-(brak)}"
 echo "  Usuwanie: ${REMOVE[*]:-(brak)}"
 echo "  CLAUDE.md: $([[ $CLAUDE_CHANGED == 1 ]] && echo 'aktualizacja' || echo 'bez zmian')"
-if (("${#TO_INSTALL[@]}" == 0 && CLAUDE_CHANGED == 0 && MANIFEST_CHANGED == 0 && "${#REMOVE[@]}" == 0)); then echo "Konfiguracja jest aktualna."; exit 0; fi
+if (("${#TO_INSTALL[@]} == 0 && CLAUDE_CHANGED == 0 && MANIFEST_CHANGED == 0 && ${#REMOVE[@]} == 0)); then echo "Konfiguracja jest aktualna."; exit 0; fi
 read -r -p "Wykonac powyzszy plan? [t/N] " confirm
 [[ "$confirm" =~ ^([tT]|[tT][aA][kK]|[yY]|[yY][eE][sS])$ ]] || { echo "Anulowano. Nie wykonano zmian."; exit 0; }
 
