@@ -10,8 +10,8 @@ for arg in "$@"; do case "$arg" in --audit) MODE="audit";; --sync) MODE="sync";;
 [[ -f "$ROOT/CLAUDE.md" ]] || { echo "Brak CLAUDE.md." >&2; exit 1; }
 mapfile -t EXPECTED < <(find "$SOURCE" -mindepth 2 -maxdepth 2 -type f -name SKILL.md -printf '%h\n' | xargs -r -n1 basename | sort)
 (("\${#EXPECTED[@]}" > 0)) || { echo "Brak skillów w repozytorium." >&2; exit 1; }
-mkdir -p "$TARGET"
-mapfile -t LOCAL < <(find "$TARGET" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort)
+if [[ "$MODE" != "audit" ]]; then mkdir -p "$TARGET"; fi
+if [[ -d "$TARGET" ]]; then mapfile -t LOCAL < <(find "$TARGET" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort); fi
 EXTRA=()
 for name in "\${LOCAL[@]}"; do [[ " \${EXPECTED[*]} " =~ " \${name} " ]] || EXTRA+=("$name"); done
 echo "Źródło: $SOURCE"; echo "Cel: $TARGET"; echo "Skille repo: \${EXPECTED[*]}"; echo "Dodatkowe lokalne skille: \${EXTRA[*]:-(brak)}"
