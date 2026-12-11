@@ -145,7 +145,7 @@ Windows PowerShell:
 irm https://raw.githubusercontent.com/vderka/claude-global-config/main/uninstall.ps1 | iex
 ```
 
-Deinstalatory usuwają wyłącznie skille wymienione w manifeście tego pakietu, tworzą kopie zapasowe i wymagają potwierdzenia. Nie usuwają `CLAUDE.md` ani skilli spoza manifestu.
+Deinstalatory usuwają wyłącznie skille wymienione w manifeście instalacyjnym oraz definicje agentów jawnie oznaczone jako zarządzane przez CGC. Tworzą kopię zapasową i wymagają potwierdzenia. Zachowują `CLAUDE.md`, niezależne skille i lokalne definicje agentów.
 
 ## Dostępne skille
 
