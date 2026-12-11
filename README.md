@@ -1,6 +1,8 @@
 # Claude Code – globalna konfiguracja i skille
 
-Repozytorium zawiera globalne instrukcje i skille Claude Code. Każdy skill ma metadane identyfikujące CGC, a `CGC-MANIFEST.json` opisuje pakiet i zarządzane komponenty. Skille są instalowane w katalogu konfiguracji użytkownika i dostępne we wszystkich projektach.
+Repozytorium zawiera globalne instrukcje i skille Claude Code.
+
+**Status pakietu: finalny (stable).** Każdy skill ma metadane identyfikujące CGC, a `CGC-MANIFEST.json` opisuje pakiet i zarządzane komponenty. Skille są instalowane w katalogu konfiguracji użytkownika i dostępne we wszystkich projektach.
 
 Skille obejmują backend, frontend, design system, bazy danych, DevOps i testowanie. Szczegółowy podział modeli Haiku/Sonnet/Opus opisuje [polityka doboru modeli](MODEL_ROUTING.md).
 
