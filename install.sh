@@ -82,6 +82,19 @@ for name in "${PREVIOUS[@]}"; do
   [[ -z "${seen[$name]+x}" ]] || { echo "Powtorzona nazwa w manifescie: $name" >&2; exit 1; }
   seen["$name"]=1
 done
+# Preserve an unmanaged skill with a colliding functional name.
+for name in "${EXPECTED[@]}"; do
+  [[ -d "$TARGET/$name" ]] || continue
+  managed=0
+  for previous in "${PREVIOUS[@]}"; do [[ "$name" == "$previous" ]] && managed=1; done
+  if (( managed == 0 )); then
+    skill_file="$TARGET/$name/SKILL.md"
+    if [[ ! -f "$skill_file" ]] || ! grep -Fq 'owner: CGC' "$skill_file" || ! grep -Fq 'package: claude-global-config' "$skill_file"; then
+      echo "Conflict: unmanaged skill '$name' already exists; it will not be overwritten." >&2
+      exit 1
+    fi
+  fi
+done
 STALE=()
 for name in "${PREVIOUS[@]}"; do
   found=0
