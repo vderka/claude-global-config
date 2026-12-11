@@ -11,6 +11,7 @@ Documentation:
 - [README - PL](README.md)
 - [Detailed instructions - PL](INSTRUKCJA.md)
 - [Claude model routing policy](MODEL_ROUTING.md)
+- [Operational commands](COMMANDS.md)
 
 ## 2. Requirements
 
