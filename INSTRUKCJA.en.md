@@ -4,12 +4,13 @@
 
 This repository provides global instructions and reusable skills for Claude Code. Once installed, the skills are available across the user's projects without copying them into individual repositories.
 
-Technical guidance is split into three focused skills: backend (PHP and APIs), frontend (HTML, JavaScript and Bootstrap), and database (MariaDB, MySQL and SQL Server).
+Skills cover backend, frontend, design systems, databases, DevOps and testing. The Haiku/Sonnet/Opus task split is documented in the [model routing policy](MODEL_ROUTING.md).
 
 Documentation:
 - [README - EN](README.en.md)
 - [README - PL](README.md)
 - [Detailed instructions - PL](INSTRUKCJA.md)
+- [Claude model routing policy](MODEL_ROUTING.md)
 
 ## 2. Requirements
 
@@ -153,13 +154,19 @@ The uninstaller removes only skills listed in the package manifest. It creates a
 - `backend` - PHP 8+, HTTP endpoints and APIs, business logic, validation, authentication, authorization and server-side security;
 - `frontend` - semantic HTML, vanilla JavaScript, the latest stable Bootstrap release, CSS, accessibility, forms and asynchronous browser interactions;
 - `database` - MariaDB, MySQL, Microsoft SQL Server and PDO, SQL safety, transactions, migrations, indexing and performance;
+- `devops` - Linux, SSH, networking, DNS, TLS, Docker, CI/CD, deployments, monitoring, backups and infrastructure reliability;
+- `testing` - proportional unit, integration, API, E2E and regression testing without unnecessary test-suite growth;
 - `end-session` - writes and updates `PROJECT_CONTEXT.md` and prepares a work handover;
 - `start-session` - reads the handover, verifies project state and resumes work;
 - `environment-manager` - environment, runtime and dependency auditing;
 - `test-runner` - test discovery and execution;
 - `project-environment-provisioning` - technical assessment and controlled project-environment provisioning.
 
-## 10. Session context management
+## 10. Model selection
+
+The main session defaults to Opus. Haiku handles routine operations, Sonnet handles independent reviews and technical analysis, and Opus handles complex decisions and architecture advice. The technical advisor should run on Opus. See [MODEL_ROUTING.md](MODEL_ROUTING.md) for the full policy.
+
+## 11. Session context management
 
 - `/end-session` updates `PROJECT_CONTEXT.md` in the project root.
 - `/start-session` reads that file, checks the current project state and resumes unresolved tasks.
@@ -170,7 +177,7 @@ The uninstaller removes only skills listed in the package manifest. It creates a
 - `/clear` starts a new conversation. Run `/end-session` first if you need to preserve project state.
 - Context compaction does not reset token usage or plan limits.
 
-## 11. Security and operational scope
+## 12. Security and operational scope
 
 The installer and uninstaller display their execution plan and require confirmation before modifying files. The uninstaller removes only skills managed by this package.
 
