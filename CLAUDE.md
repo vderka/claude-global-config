@@ -52,7 +52,7 @@ Review and advisor agents are read-only: they have read tools and `permissionMod
 - An SSH connection by itself does not authorize state-changing commands.
 
 ## Operational command patterns
-The supported command patterns and their exact behavior are documented in [COMMANDS.md](COMMANDS.md). Treat them as user intent and workflow selectors, never as magical permissions or executable shell aliases.
+The command patterns below are defined in this file. The repository's human-readable reference is available in COMMANDS.md; the installed global instructions do not depend on that separate documentation file. Treat command patterns as user intent and workflow selectors, never as magical permissions or executable shell aliases.
 
 - `SSH [ENVIRONMENT_OR_SERVER]` identifies the connection target. It authorizes connection only; it does not authorize changes.
 - `STATUS [ENVIRONMENT]` requests a read-only environment status report.
