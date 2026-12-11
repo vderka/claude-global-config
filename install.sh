@@ -35,6 +35,8 @@ TARGET="$DEST/skills"
 SOURCE_AGENTS="$ROOT/.claude/agents"
 TARGET_AGENTS="$DEST/agents"
 MANIFEST="$DEST/.claude-global-config-managed-skills"
+PACKAGE_MANIFEST="$DEST/.claude-global-config-manifest.json"
+SOURCE_PACKAGE_MANIFEST="$ROOT/CGC-MANIFEST.json"
 AUDIT=0
 
 prompt() {
@@ -65,6 +67,7 @@ done
 [[ -d "$SOURCE" ]] || { echo "Brak katalogu zrodlowego: $SOURCE" >&2; exit 1; }
 [[ -d "$SOURCE_AGENTS" ]] || { echo "Brak katalogu agentow: $SOURCE_AGENTS" >&2; exit 1; }
 [[ -f "$ROOT/CLAUDE.md" ]] || { echo "Brak pliku CLAUDE.md." >&2; exit 1; }
+[[ -f "$SOURCE_PACKAGE_MANIFEST" ]] || { echo "Brak pliku CGC-MANIFEST.json." >&2; exit 1; }
 mapfile -t EXPECTED_AGENTS < <(find "$SOURCE_AGENTS" -maxdepth 1 -type f -name "*.md" -printf "%f\n" | sort)
 (("${#EXPECTED_AGENTS[@]}" > 0)) || { echo "Nie znaleziono definicji agentow." >&2; exit 1; }
 mapfile -t EXPECTED < <(find "$SOURCE" -mindepth 2 -maxdepth 2 -type f -name SKILL.md -printf '%h\n' | sed "s#^$SOURCE/##" | sort -u)
@@ -106,6 +109,7 @@ CLAUDE_CHANGED=1
 [[ -f "$DEST/CLAUDE.md" ]] && cmp -s "$ROOT/CLAUDE.md" "$DEST/CLAUDE.md" && CLAUDE_CHANGED=0
 MANIFEST_CHANGED=0
 [[ -f "$MANIFEST" ]] || MANIFEST_CHANGED=1
+[[ -f "$PACKAGE_MANIFEST" ]] && cmp -s "$SOURCE_PACKAGE_MANIFEST" "$PACKAGE_MANIFEST" || MANIFEST_CHANGED=1
 
 echo "Zrodlo: $SOURCE"
 echo "Cel: $DEST"
@@ -171,6 +175,8 @@ cleanup() {
     elif [[ -e "$BACKUP/managed-skills.missing" ]]; then
       rm -f -- "$MANIFEST" || rollback_failed=1
     fi
+    if [[ -f "$BACKUP/package-manifest" ]]; then cp -a -- "$BACKUP/package-manifest" "$PACKAGE_MANIFEST" || rollback_failed=1
+    elif [[ -e "$BACKUP/package-manifest.missing" ]]; then rm -f -- "$PACKAGE_MANIFEST" || rollback_failed=1; fi
 
     if (( OLD_MOVED == 1 || NEW_MOVED == 1 || AGENTS_OLD_MOVED == 1 || AGENTS_NEW_MOVED == 1 )); then
       if (( rollback_failed == 0 )); then
@@ -194,6 +200,7 @@ if [[ -d "$TARGET" ]]; then cp -a "$TARGET" "$BACKUP/skills-backup"; fi
 if [[ -d "$TARGET_AGENTS" ]]; then cp -a "$TARGET_AGENTS" "$BACKUP/agents-backup"; fi
 if [[ -f "$DEST/CLAUDE.md" ]]; then cp -a "$DEST/CLAUDE.md" "$BACKUP/CLAUDE.md"; else : > "$BACKUP/CLAUDE.md.missing"; fi
 if [[ -f "$MANIFEST" ]]; then cp -a "$MANIFEST" "$BACKUP/managed-skills"; else : > "$BACKUP/managed-skills.missing"; fi
+if [[ -f "$PACKAGE_MANIFEST" ]]; then cp -a "$PACKAGE_MANIFEST" "$BACKUP/package-manifest"; else : > "$BACKUP/package-manifest.missing"; fi
 echo "Backup: $BACKUP"
 
 mkdir "$STAGE"
@@ -220,5 +227,7 @@ mv -- "$STAGE" "$TARGET"; NEW_MOVED=1
 if [[ -e "$TARGET_AGENTS" ]]; then mv -- "$TARGET_AGENTS" "$BACKUP/agents-original"; AGENTS_OLD_MOVED=1; fi
 mv -- "$AGENTS_STAGE" "$TARGET_AGENTS"; AGENTS_NEW_MOVED=1
 mv -- "$BACKUP/managed-skills.new" "$MANIFEST"
+cp "$SOURCE_PACKAGE_MANIFEST" "$BACKUP/package-manifest.new"
+mv -- "$BACKUP/package-manifest.new" "$PACKAGE_MANIFEST"
 mv -- "$BACKUP/CLAUDE.md.new" "$DEST/CLAUDE.md"
 echo "Instalacja zakonczona."
