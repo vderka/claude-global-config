@@ -84,3 +84,10 @@ A test environment containing production-derived data must not send email/SMS or
 
 ## Core rule
 Understand the existing backend architecture and operational constraints before changing code. Optimize for correctness, security, maintainability, least privilege and minimal change scope.
+## Performance and scalability
+- Measure before optimizing. Use profiling, query plans, application metrics or reproducible benchmarks to identify the actual bottleneck.
+- Avoid N+1 queries, unbounded result sets and repeated expensive work. Use pagination, batching and selective field retrieval where appropriate.
+- Design indexes from real query patterns and verify their effect with the database engine's query plan; do not add indexes speculatively.
+- Use caching only with an explicit invalidation/expiry strategy and a clear understanding of consistency requirements.
+- For background or long-running work, consider queues, chunking and bounded resource usage when supported by the existing architecture.
+- Set practical limits for request size, processing time and concurrency. Preserve correctness and data consistency when optimizing.
