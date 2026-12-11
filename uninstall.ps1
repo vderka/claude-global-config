@@ -1,12 +1,14 @@
 #requires -Version 5.1
 [CmdletBinding()]
-param()
+param([string]$BootstrapRoot)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2
 
+if ($PSVersionTable.PSVersion -lt [version]'5.1') { throw 'Wymagany jest Windows PowerShell 5.1 lub nowszy.' }
+
 # Support one-line uninstallation:
 # irm https://raw.githubusercontent.com/vderka/claude-global-config/main/uninstall.ps1 | iex
-$Root = $PSScriptRoot
+$Root = if ($BootstrapRoot) { [IO.Path]::GetFullPath($BootstrapRoot) } else { $PSScriptRoot }
 $SourceCandidate = if ($Root) { Join-Path $Root '.claude\skills' } else { $null }
 if (-not $SourceCandidate -or -not (Test-Path -LiteralPath $SourceCandidate -PathType Container)) {
     $TempRoot = Join-Path ([IO.Path]::GetTempPath()) ("claude-global-config-uninstall-" + [guid]::NewGuid().ToString('N'))
@@ -20,7 +22,12 @@ if (-not $SourceCandidate -or -not (Test-Path -LiteralPath $SourceCandidate -Pat
         if (-not (Test-Path -LiteralPath $BootstrappedScript -PathType Leaf)) {
             throw 'Nie znaleziono uninstall.ps1 w pobranym archiwum.'
         }
-        & $BootstrappedScript
+        # Execute the downloaded source as a script block in this process. This avoids
+        # launching a second .ps1 file, which can be blocked by ExecutionPolicy.
+        $BootstrappedContent = [IO.File]::ReadAllText($BootstrappedScript)
+        $BootstrappedContent = [regex]::Replace($BootstrappedContent, '\A#requires[^\r\n]*(?:\r?\n)?', '')
+        $BootstrapParameters = @{ BootstrapRoot = (Split-Path -Parent $BootstrappedScript) }
+        & ([scriptblock]::Create($BootstrappedContent)) @BootstrapParameters
     }
     finally {
         if (Test-Path -LiteralPath $TempRoot) { Remove-Item -LiteralPath $TempRoot -Recurse -Force -ErrorAction SilentlyContinue }

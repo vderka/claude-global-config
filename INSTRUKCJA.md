@@ -39,14 +39,14 @@ curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/in
 irm https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1 | iex
 ```
 
-Instalator pobiera aktualne repozytorium do katalogu tymczasowego, prezentuje plan zmian i wymaga potwierdzenia przed modyfikacją plików.
+Instalator pobiera aktualne repozytorium do katalogu tymczasowego, prezentuje plan zmian i wymaga potwierdzenia przed modyfikacją plików. Polecenie działa bez ręcznej zmiany `ExecutionPolicy`.
 
 Podgląd planowanych zmian bez instalowania:
 
 ```powershell
-$script = Join-Path $env:TEMP 'claude-global-config-install.ps1'
-Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1' -OutFile $script
-& $script -Audit
+$source = (irm https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1) -join "`n"
+$source = $source -replace '(?m)\A#requires[^\r\n]*\r?\n', ''
+& ([scriptblock]::Create($source)) -Audit
 ```
 
 ## 4. Aktualizacja
