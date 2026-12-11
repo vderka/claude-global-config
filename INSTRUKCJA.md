@@ -10,28 +10,30 @@ Git z dostępem do prywatnego repozytorium vderka/claude-global-config, Claude C
     ./install.sh --audit
     ./install.sh
 
-Pełna synchronizacja (usuwa dodatkowe lokalne katalogi skillów po pokazaniu listy i utworzeniu backupu):
-    ./install.sh --sync
-
 ## Pierwsza instalacja — Windows PowerShell
     git clone https://github.com/vderka/claude-global-config.git "$HOME\claude-global-config"
     cd "$HOME\claude-global-config"
     .\install.ps1 -Audit
     .\install.ps1
 
-Pełna synchronizacja:
-    .\install.ps1 -Sync
-
 ## Aktualizacja
 Linux/macOS/WSL: ./update.sh
 Windows: .\update.ps1
-Aktualizacja wykonuje git pull --ff-only i pełną synchronizację. Dodatkowe katalogi skillów są wypisane; instalator pyta o potwierdzenie.
+
+Aktualizacja wykonuje git pull --ff-only i uruchamia bezpieczny instalator. Jeśli Git nie może wykonać fast-forward, instalacja nie zostanie uruchomiona.
 
 ## Audyt
---audit / -Audit wyłącznie pokazuje różnice. Nie zapisuje i nie usuwa plików.
+- Linux: ./install.sh --audit
+- Windows: .\install.ps1 -Audit
 
-## Zakres
-Zarządzane są CLAUDE.md oraz katalogi skillów bezpośrednio w ~/.claude/skills/ (lub CLAUDE_CONFIG_DIR). Synchronizacja może usunąć dodatkowe katalogi skillów wyłącznie po potwierdzeniu. Nie usuwa pluginów, ustawień, uprawnień, historii ani innych danych Claude Code.
+Audyt wyświetla brakujące lub różniące się pliki zarządzane oraz dodatkowe lokalne skille. Nie tworzy katalogów, backupów ani nie zapisuje plików.
+
+## Zakres instalacji
+Instalator kopiuje CLAUDE.md i skille znajdujące się w repozytorium do ~/.claude/ (lub CLAUDE_CONFIG_DIR). Istniejące skille o tych samych nazwach są aktualizowane po utworzeniu backupu. Dodatkowe lokalne skille, których nie ma w repozytorium, pozostają bez zmian.
+
+Opcja --sync / -Sync jest zachowana dla zgodności ze starszymi instrukcjami, ale nie usuwa żadnych dodatkowych katalogów.
+
+Instalator nie usuwa pluginów, ustawień, uprawnień, historii ani innych danych Claude Code. Jeśli konfiguracja jest już zgodna, instalator nie tworzy backupu i nie wykonuje zapisów.
 
 ## Skille
 - koniec-sesji — zapis kontekstu i prompt wznowieniowy;
