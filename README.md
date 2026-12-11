@@ -156,7 +156,11 @@ Deinstalatory usuwaja wylacznie skille wymienione w manifeście tego pakietu, tw
 - `test-runner` - rozpoznawanie konfiguracji testow, dobieranie i uruchamianie testow;
 - `project-environment-provisioning` - analiza techniczna i kontrolowane przygotowanie srodowisk projektowych.
 
-## Dobor modeli
+## Agenci specjalistyczni
+
+Instalator udostepnia rowniez subagentow Claude Code w `~/.claude/agents`: `technical-advisor` (Opus), `code-reviewer` (Sonnet), `database-reviewer` (Sonnet), `security-reviewer` (Sonnet) i `performance-analyst` (Sonnet). Definicje maja ograniczone narzedzia odczytu i tryb planowania. Instalator aktualizuje pliki zarzadzane przez pakiet, zachowujac inne lokalne definicje agentow. Pelny opis: [MODEL_ROUTING.md](MODEL_ROUTING.md).
+
+
 
 Domyslnie glowna sesja korzysta z Opus. Haiku obsluguje rutynowe operacje, Sonnet niezalezne przeglady i analizy techniczne, a Opus zlozone decyzje i doradztwo architektoniczne. Technical advisor powinien byc uruchamiany na Opus. Szczegoly i zasady eskalacji: [MODEL_ROUTING.md](MODEL_ROUTING.md).
 
