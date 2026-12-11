@@ -2,6 +2,8 @@
 
 Repozytorium zawiera globalne instrukcje i skille Claude Code. Skille instalowane sa w katalogu konfiguracji uzytkownika i sa dostepne we wszystkich projektach.
 
+Skille techniczne sa podzielone na trzy obszary: backend (PHP i API), frontend (HTML, JavaScript i Bootstrap) oraz baze danych (MariaDB, MySQL i SQL Server).
+
 Dokumentacja jest dostepna w dwoch jezykach:
 - [English documentation](README.en.md)
 - [Instrukcja szczegolowa - PL](INSTRUKCJA.md)
@@ -57,7 +59,7 @@ Windows PowerShell:
 irm https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1 | iex
 ```
 
-**Instalacja z lokalnego klona:** jesli repozytorium zostalo wczesniej sklonowane, uzyj dedykowanego aktualizatora. Sprawdzi on galez `main` i czystosc katalogu roboczego, pobierze zmiany przez fast-forward, a nastepnie uruchomi instalator.
+**Instalacja z lokalnego klona:** jesli repozytorium zostalo wczesniej sklonowane, uzyj dedykowanego aktualizatora. Sprawdzi on galaz `main` i czystosc katalogu roboczego, pobierze zmiany przez fast-forward, a nastepnie uruchomi instalator.
 
 Linux / WSL:
 
@@ -141,9 +143,11 @@ Deinstalatory usuwaja wylacznie skille wymienione w manifeście tego pakietu, tw
 
 ## Dostepne skille
 
+- `backend` - standardy PHP 8+, endpointow HTTP/API, logiki biznesowej, walidacji, uwierzytelniania, autoryzacji i bezpieczenstwa backendu;
+- `frontend` - standardy HTML, vanilla JavaScript, Bootstrap 5, CSS, dostepnosci, formularzy i interakcji asynchronicznych;
+- `database` - standardy MariaDB, MySQL, Microsoft SQL Server i PDO, bezpieczenstwa SQL, transakcji, migracji, indeksow i wydajnosci;
 - `end-session` - weryfikuje stan pracy, aktualizuje `PROJECT_CONTEXT.md`, porzadkuje otwarte zadania i generuje prompt do wznowienia sesji;
 - `start-session` - odczytuje `PROJECT_CONTEXT.md`, sprawdza aktualny stan projektu i wskazuje lub podejmuje kolejny bezpieczny krok;
-- `php-mariadb` - wytyczne dotyczace PHP, MariaDB/MySQL, SQL Server, JavaScript i Bootstrap;
 - `environment-manager` - audyt srodowiska, wersji runtime, bibliotek, pakietow i uslug;
 - `test-runner` - rozpoznawanie konfiguracji testow, dobieranie i uruchamianie testow;
 - `project-environment-provisioning` - analiza techniczna i kontrolowane przygotowanie srodowisk projektowych.
