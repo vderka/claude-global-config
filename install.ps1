@@ -1,116 +1,132 @@
-param(
-    [switch]$Audit,
-    [switch]$Sync,
-    [switch]$Yes,
-    [switch]$Prune
-)
+#requires -Version 5.1
+[CmdletBinding()]
+param([switch]$Audit)
 $ErrorActionPreference = 'Stop'
+Set-StrictMode -Version 2
+
 $Root = $PSScriptRoot
-$Dest = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $HOME '.claude' }
+$Dest = if ($env:CLAUDE_CONFIG_DIR) { [IO.Path]::GetFullPath($env:CLAUDE_CONFIG_DIR) } else { Join-Path $HOME '.claude' }
 $Source = Join-Path $Root '.claude\skills'
 $Target = Join-Path $Dest 'skills'
 $Manifest = Join-Path $Dest '.claude-global-config-managed-skills'
 $ClaudeSource = Join-Path $Root 'CLAUDE.md'
+$ClaudeTarget = Join-Path $Dest 'CLAUDE.md'
 
-if (-not (Test-Path -LiteralPath $Source -PathType Container)) { throw "Brak zrodlowego katalogu: $Source" }
-if (-not (Test-Path -LiteralPath $ClaudeSource -PathType Leaf)) { throw 'Brak CLAUDE.md.' }
-
+if (-not (Test-Path -LiteralPath $Source -PathType Container)) { throw "Brak katalogu zrodlowego: $Source" }
+if (-not (Test-Path -LiteralPath $ClaudeSource -PathType Leaf)) { throw 'Brak pliku CLAUDE.md.' }
 $Expected = @(Get-ChildItem -LiteralPath $Source -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') } | ForEach-Object Name | Sort-Object -Unique)
-if ($Expected.Count -eq 0) { throw 'Brak skillow w repozytorium.' }
+if ($Expected.Count -eq 0) { throw 'Nie znaleziono skillow do instalacji.' }
 
 $Previous = @()
-if (Test-Path -LiteralPath $Manifest -PathType Leaf) {
+if (Test-Path -LiteralPath $Manifest) {
+    if (-not (Test-Path -LiteralPath $Manifest -PathType Leaf)) { throw 'Manifest nie jest zwyklym plikiem.' }
     $Previous = @(Get-Content -LiteralPath $Manifest | Where-Object { $_ -ne '' })
-    foreach ($Name in $Previous) {
-        if ($Name -in @('.', '..') -or $Name.Contains('/') -or $Name.Contains('\')) {
-            throw "Nieprawidlowy wpis w manifescie: $Name"
-        }
-    }
+}
+$Seen = @{}
+foreach ($Name in $Previous) {
+    if ($Name -notmatch '^[A-Za-z0-9._-]+$' -or $Name -in @('.', '..')) { throw "Nieprawidlowa nazwa w manifescie: $Name" }
+    if ($Seen.ContainsKey($Name)) { throw "Powtorzona nazwa w manifescie: $Name" }
+    $Seen[$Name] = $true
 }
 $Stale = @($Previous | Where-Object { $_ -notin $Expected } | Sort-Object -Unique)
-
 $Local = @()
-if (Test-Path -LiteralPath $Target -PathType Container) {
-    $Local = @(Get-ChildItem -LiteralPath $Target -Directory | ForEach-Object Name | Sort-Object)
-}
+if (Test-Path -LiteralPath $Target -PathType Container) { $Local = @(Get-ChildItem -LiteralPath $Target -Directory | ForEach-Object Name | Sort-Object) }
 $Extra = @($Local | Where-Object { $_ -notin $Expected -and $_ -notin $Previous })
 
 function Test-DirectoryEqual([string]$Left, [string]$Right) {
     if (-not (Test-Path -LiteralPath $Right -PathType Container)) { return $false }
-    $LeftFiles = @(Get-ChildItem -LiteralPath $Left -Force -File -Recurse | ForEach-Object { $_.FullName.Substring($Left.Length).TrimStart('\') } | Sort-Object)
-    $RightFiles = @(Get-ChildItem -LiteralPath $Right -Force -File -Recurse | ForEach-Object { $_.FullName.Substring($Right.Length).TrimStart('\') } | Sort-Object)
-    if (Compare-Object $LeftFiles $RightFiles) { return $false }
-    foreach ($Relative in $LeftFiles) {
-        $A = (Get-FileHash -LiteralPath (Join-Path $Left $Relative) -Algorithm SHA256).Hash
-        $B = (Get-FileHash -LiteralPath (Join-Path $Right $Relative) -Algorithm SHA256).Hash
-        if ($A -ne $B) { return $false }
+    $A = @(Get-ChildItem -LiteralPath $Left -File -Force -Recurse | ForEach-Object { $_.FullName.Substring($Left.Length).TrimStart('\') } | Sort-Object)
+    $B = @(Get-ChildItem -LiteralPath $Right -File -Force -Recurse | ForEach-Object { $_.FullName.Substring($Right.Length).TrimStart('\') } | Sort-Object)
+    if (Compare-Object $A $B) { return $false }
+    foreach ($Relative in $A) {
+        if ((Get-FileHash -LiteralPath (Join-Path $Left $Relative) -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath (Join-Path $Right $Relative) -Algorithm SHA256).Hash) { return $false }
     }
     return $true
 }
 
-$Changed = $false
-$ClaudeTarget = Join-Path $Dest 'CLAUDE.md'
-if (-not (Test-Path -LiteralPath $ClaudeTarget -PathType Leaf)) { $Changed = $true }
-elseif ((Get-FileHash -LiteralPath $ClaudeSource -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $ClaudeTarget -Algorithm SHA256).Hash) { $Changed = $true }
+$ToInstall = @()
 foreach ($Name in $Expected) {
-    if (-not (Test-DirectoryEqual (Join-Path $Source $Name) (Join-Path $Target $Name))) { $Changed = $true }
+    if (-not (Test-DirectoryEqual (Join-Path $Source $Name) (Join-Path $Target $Name))) { $ToInstall += $Name }
 }
-if (-not (Test-Path -LiteralPath $Manifest -PathType Leaf)) { $Changed = $true }
-if ($Prune -and $Stale.Count -gt 0) { $Changed = $true }
+$ClaudeChanged = -not (Test-Path -LiteralPath $ClaudeTarget -PathType Leaf)
+if (-not $ClaudeChanged) { $ClaudeChanged = (Get-FileHash -LiteralPath $ClaudeSource -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $ClaudeTarget -Algorithm SHA256).Hash }
+$ManifestChanged = -not (Test-Path -LiteralPath $Manifest -PathType Leaf)
+$WouldChange = ($ToInstall.Count -gt 0 -or $ClaudeChanged -or $ManifestChanged)
 
 Write-Host "Zrodlo: $Source"
-Write-Host "Cel: $Target"
-Write-Host "Skille repo: $($Expected -join ', ')"
-Write-Host "Skille zarzadzane wczesniej: $(if ($Previous.Count) { $Previous -join ', ' } else { '(brak manifestu)' })"
+Write-Host "Cel: $Dest"
+Write-Host "Nowe lub aktualizowane skille: $(if ($ToInstall.Count) { $ToInstall -join ', ' } else { '(brak)' })"
 Write-Host "Nieaktualne skille zarzadzane: $(if ($Stale.Count) { $Stale -join ', ' } else { '(brak)' })"
-Write-Host "Nieznane/lokalne skille (zostana zachowane): $(if ($Extra.Count) { $Extra -join ', ' } else { '(brak)' })"
-if (-not (Test-Path -LiteralPath $Manifest -PathType Leaf)) {
-    Write-Warning 'Brak manifestu. Starsze instalacje nie sa automatycznie uznawane za zarzadzane.'
-}
+Write-Host "Lokalne skille spoza manifestu (zostana zachowane): $(if ($Extra.Count) { $Extra -join ', ' } else { '(brak)' })"
+Write-Host "CLAUDE.md: $(if ($ClaudeChanged) { 'wymaga aktualizacji' } else { 'bez zmian' })"
+if (-not (Test-Path -LiteralPath $Manifest)) { Write-Host 'Brak manifestu: istniejace skille nie beda uznawane za zarzadzane.' }
+if ($Audit) { Write-Host 'AUDYT: tryb tylko do odczytu; nie wykonano zmian.'; exit 0 }
 
-if ($Audit) {
-    if ($Prune -and $Stale.Count -gt 0) { Write-Host "AUDYT: -Prune usunalby: $($Stale -join ', ')" }
-    elseif ($Stale.Count -gt 0) { Write-Host 'AUDYT: wykryto nieaktualne skille; uzyj -Audit -Prune, aby zobaczyc zakres czyszczenia.' }
-    elseif (-not $Changed) { Write-Host 'AUDYT: konfiguracja jest zgodna.' }
-    else { Write-Host 'AUDYT: wykryto brakujace lub rozniace sie pliki zarzadzane.' }
-    exit 0
+$Remove = @()
+foreach ($Name in $Stale) {
+    $Answer = Read-Host "Usunac nieaktualny skill '$Name'? [t/N]"
+    if ($Answer -match '^(t|tak|y|yes)$') { $Remove += $Name }
 }
-if (-not $Changed) { Write-Host 'Brak zmian - instalacja nie jest potrzebna.'; exit 0 }
+Write-Host ''
+Write-Host 'Plan:'
+Write-Host "  Aktualizacja: $(if ($ToInstall.Count) { $ToInstall -join ', ' } else { '(brak)' })"
+Write-Host "  Usuwanie: $(if ($Remove.Count) { $Remove -join ', ' } else { '(brak)' })"
+Write-Host "  CLAUDE.md: $(if ($ClaudeChanged) { 'aktualizacja' } else { 'bez zmian' })"
+if (-not $WouldChange -and $Remove.Count -eq 0) { Write-Host 'Konfiguracja jest aktualna.'; exit 0 }
+$Confirm = Read-Host 'Wykonac powyzszy plan? [t/N]'
+if ($Confirm -notmatch '^(t|tak|y|yes)$') { Write-Host 'Anulowano. Nie wykonano zmian.'; exit 0 }
 
-$Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+New-Item -ItemType Directory -Force -Path $Dest | Out-Null
+$Lock = Join-Path $Dest '.claude-global-config-install.lock'
+try { New-Item -ItemType Directory -Path $Lock -ErrorAction Stop | Out-Null } catch { throw "Inna instalacja moze juz dzialac (blokada: $Lock)." }
+$Stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
 $Backup = Join-Path $Dest "backup-claude-global-config-$Stamp"
-if ((Test-Path -LiteralPath $Target) -or (Test-Path -LiteralPath $ClaudeTarget) -or (Test-Path -LiteralPath $Manifest)) {
-    New-Item -ItemType Directory -Force -Path $Backup | Out-Null
-    if (Test-Path -LiteralPath $Target) { Copy-Item -LiteralPath $Target -Destination (Join-Path $Backup 'skills') -Recurse }
-    if (Test-Path -LiteralPath $ClaudeTarget) { Copy-Item -LiteralPath $ClaudeTarget -Destination (Join-Path $Backup 'CLAUDE.md') }
-    if (Test-Path -LiteralPath $Manifest) { Copy-Item -LiteralPath $Manifest -Destination (Join-Path $Backup 'managed-skills') }
+$Stage = Join-Path $Dest ".claude-global-config-stage-$Stamp"
+$OldMoved = $false
+$NewMoved = $false
+$ManifestStage = Join-Path $Dest ".managed-skills-$Stamp.tmp"
+$ClaudeStage = Join-Path $Dest ".CLAUDE-$Stamp.tmp"
+try {
+    New-Item -ItemType Directory -Path $Backup | Out-Null
+    if (Test-Path -LiteralPath $Target) { Copy-Item -LiteralPath $Target -Destination (Join-Path $Backup 'skills-backup') -Recurse }
+    if (Test-Path -LiteralPath $ClaudeTarget) { Copy-Item -LiteralPath $ClaudeTarget -Destination (Join-Path $Backup 'CLAUDE.md') } else { New-Item -ItemType File -Path (Join-Path $Backup 'CLAUDE.md.missing') | Out-Null }
+    if (Test-Path -LiteralPath $Manifest) { Copy-Item -LiteralPath $Manifest -Destination (Join-Path $Backup 'managed-skills') } else { New-Item -ItemType File -Path (Join-Path $Backup 'managed-skills.missing') | Out-Null }
     Write-Host "Backup: $Backup"
-}
 
-New-Item -ItemType Directory -Force -Path $Target | Out-Null
-foreach ($Name in $Expected) {
-    $SkillSource = Join-Path $Source $Name
-    $SkillTarget = Join-Path $Target $Name
-    if (Test-Path -LiteralPath $SkillTarget) { Remove-Item -LiteralPath $SkillTarget -Recurse -Force }
-    Copy-Item -LiteralPath $SkillSource -Destination $SkillTarget -Recurse
-    Write-Host "Zainstalowano/zaaktualizowano skill: $Name"
-}
-if ($Prune) {
-    foreach ($Name in $Stale) {
-        $SkillTarget = Join-Path $Target $Name
-        if (Test-Path -LiteralPath $SkillTarget -PathType Container) {
-            Remove-Item -LiteralPath $SkillTarget -Recurse -Force
-            Write-Host "Usunieto nieaktualny skill zarzadzany: $Name"
-        }
+    New-Item -ItemType Directory -Path $Stage | Out-Null
+    if (Test-Path -LiteralPath $Target -PathType Container) { Get-ChildItem -LiteralPath $Target -Force | Copy-Item -Destination $Stage -Recurse -Force }
+    foreach ($Name in $ToInstall) {
+        $StageSkill = Join-Path $Stage $Name
+        if (Test-Path -LiteralPath $StageSkill) { Remove-Item -LiteralPath $StageSkill -Recurse -Force }
+        Copy-Item -LiteralPath (Join-Path $Source $Name) -Destination $StageSkill -Recurse
     }
-    Set-Content -LiteralPath $Manifest -Value $Expected -Encoding utf8
+    foreach ($Name in $Remove) {
+        $StalePath = Join-Path $Stage $Name
+        if (Test-Path -LiteralPath $StalePath -PathType Container) { Remove-Item -LiteralPath $StalePath -Recurse -Force }
+    }
+    $Managed = @($Previous + $Expected | Where-Object { $_ -notin $Remove } | Sort-Object -Unique)
+    Set-Content -LiteralPath $ManifestStage -Value $Managed -Encoding UTF8
+    Copy-Item -LiteralPath $ClaudeSource -Destination $ClaudeStage
+
+    if (Test-Path -LiteralPath $Target) { Move-Item -LiteralPath $Target -Destination (Join-Path $Backup 'skills-original'); $OldMoved = $true }
+    Move-Item -LiteralPath $Stage -Destination $Target
+    $NewMoved = $true
+    Move-Item -LiteralPath $ManifestStage -Destination $Manifest -Force
+    Move-Item -LiteralPath $ClaudeStage -Destination $ClaudeTarget -Force
+    Write-Host 'Instalacja zakonczona.'
 }
-else {
-    $Managed = @($Previous + $Expected | Sort-Object -Unique)
-    Set-Content -LiteralPath $Manifest -Value $Managed -Encoding utf8
+catch {
+    if ($NewMoved -and (Test-Path -LiteralPath $Target)) { Remove-Item -LiteralPath $Target -Recurse -Force }
+    if ($OldMoved -and (Test-Path -LiteralPath (Join-Path $Backup 'skills-original'))) { Move-Item -LiteralPath (Join-Path $Backup 'skills-original') -Destination $Target }
+    if (Test-Path -LiteralPath (Join-Path $Backup 'CLAUDE.md')) { Copy-Item -LiteralPath (Join-Path $Backup 'CLAUDE.md') -Destination $ClaudeTarget -Force }
+    elseif (Test-Path -LiteralPath (Join-Path $Backup 'CLAUDE.md.missing')) { Remove-Item -LiteralPath $ClaudeTarget -Force -ErrorAction SilentlyContinue }
+    if (Test-Path -LiteralPath (Join-Path $Backup 'managed-skills')) { Copy-Item -LiteralPath (Join-Path $Backup 'managed-skills') -Destination $Manifest -Force }
+    elseif (Test-Path -LiteralPath (Join-Path $Backup 'managed-skills.missing')) { Remove-Item -LiteralPath $Manifest -Force -ErrorAction SilentlyContinue }
+    throw "Instalacja nie powiodla sie. Backup: $Backup. Szczegoly: $_"
 }
-Copy-Item -LiteralPath $ClaudeSource -Destination $ClaudeTarget -Force
-Write-Host "Zainstalowano: $ClaudeTarget"
-Write-Host "Manifest zarzadzanych skilli: $Manifest"
-Write-Host 'Lokalne skille spoza manifestu pozostawiono bez zmian.'
-Write-Host 'Gotowe. Uruchom nowa sesje Claude Code.'
+finally {
+    if (Test-Path -LiteralPath $Stage) { Remove-Item -LiteralPath $Stage -Recurse -Force }
+    if (Test-Path -LiteralPath $ManifestStage) { Remove-Item -LiteralPath $ManifestStage -Force }
+    if (Test-Path -LiteralPath $ClaudeStage) { Remove-Item -LiteralPath $ClaudeStage -Force }
+    Remove-Item -LiteralPath $Lock -Force -ErrorAction SilentlyContinue
+}
