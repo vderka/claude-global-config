@@ -21,7 +21,7 @@ Wymagane są Bash, curl i tar. Instalacja nie wymaga Node.js, npm ani klonowania
 curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/install.sh | bash
 ```
 
-Instalator pobiera aktualne repozytorium do katalogu tymczasowego, prezentuje plan zmian i wymaga potwierdzenia przed modyfikacją plików. Polecenie działa bez ręcznej zmiany `ExecutionPolicy`.
+Instalator pobiera aktualne repozytorium do katalogu tymczasowego, prezentuje plan zmian i wymaga potwierdzenia przed modyfikacją plików.
 
 Podgląd planowanych zmian bez instalowania:
 
@@ -37,7 +37,7 @@ Wymagany jest Windows PowerShell 5.1 lub nowszy.
 irm https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1 | iex
 ```
 
-Instalator pobiera aktualne repozytorium do katalogu tymczasowego, prezentuje plan zmian i wymaga potwierdzenia przed modyfikacją plików.
+Instalator pobiera aktualne repozytorium do katalogu tymczasowego, prezentuje plan zmian i wymaga potwierdzenia przed modyfikacją plików. Polecenie działa bez ręcznej zmiany `ExecutionPolicy`.
 
 Podgląd planowanych zmian bez instalowania:
 
