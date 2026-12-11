@@ -90,9 +90,9 @@ Windows PowerShell: `./install.ps1 -Audit`
 A local-clone audit checks the version already present in that clone. To audit the latest GitHub version without installing it, use the remote installer in audit mode:
 
 ```powershell
-$script = Join-Path $env:TEMP 'claude-global-config-install.ps1'
-Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1' -OutFile $script
-& $script -Audit
+$source = (Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1' -UseBasicParsing).Content
+$source = $source -replace '(?m)\A#requires[^\r\n]*\r?\n', ''
+& ([scriptblock]::Create($source)) -Audit
 ```
 
 ## Using skills in other projects
@@ -145,7 +145,7 @@ Windows PowerShell:
 irm https://raw.githubusercontent.com/vderka/claude-global-config/main/uninstall.ps1 | iex
 ```
 
-The uninstallers remove only skills listed in this package's manifest, create a backup and require confirmation. They do not remove `CLAUDE.md` or skills that are not managed by this package.
+The uninstallers remove only manifest-listed skills and agent definitions explicitly marked as managed by CGC. They create a backup, require confirmation and preserve `CLAUDE.md`, unmanaged skills and local agent definitions.
 
 ## Available skills
 
