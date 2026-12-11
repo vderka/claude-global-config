@@ -18,8 +18,8 @@ $Extra = @($Local | Where-Object { $_ -notin $Expected })
 
 function Test-DirectoryEqual([string]$Left, [string]$Right) {
     if (-not (Test-Path -LiteralPath $Right -PathType Container)) { return $false }
-    $LeftFiles = @(Get-ChildItem -LiteralPath $Left -File -Recurse | ForEach-Object { $_.FullName.Substring($Left.Length).TrimStart('\') } | Sort-Object)
-    $RightFiles = @(Get-ChildItem -LiteralPath $Right -File -Recurse | ForEach-Object { $_.FullName.Substring($Right.Length).TrimStart('\') } | Sort-Object)
+    $LeftFiles = @(Get-ChildItem -LiteralPath $Left -Force -File -Recurse | ForEach-Object { $_.FullName.Substring($Left.Length).TrimStart('\') } | Sort-Object)
+    $RightFiles = @(Get-ChildItem -LiteralPath $Right -Force -File -Recurse | ForEach-Object { $_.FullName.Substring($Right.Length).TrimStart('\') } | Sort-Object)
     if (Compare-Object $LeftFiles $RightFiles) { return $false }
     foreach ($Relative in $LeftFiles) {
         $A = (Get-FileHash -LiteralPath (Join-Path $Left $Relative) -Algorithm SHA256).Hash
