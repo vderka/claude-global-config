@@ -82,3 +82,10 @@ description: Frontend implementation and review standards for semantic HTML, van
 
 ## Core rule
 Keep the frontend accessible, consistent with the existing application and as simple as possible. Prefer shared design-system components, native browser capabilities and the latest stable Bootstrap release over unnecessary dependencies.
+## Frontend performance
+- Measure real user-visible bottlenecks before optimizing; avoid speculative complexity.
+- Avoid unnecessary network requests, repeated DOM work, oversized assets and blocking scripts.
+- Use pagination, filtering, debouncing or throttling where they improve large-data interactions without changing expected behavior.
+- Load non-critical resources lazily where appropriate and preserve a usable initial render.
+- Keep event listeners and asynchronous work under control; cancel obsolete requests when practical.
+- Verify that performance improvements do not degrade accessibility, responsiveness or data correctness.
