@@ -69,29 +69,31 @@ irm https://raw.githubusercontent.com/vderka/claude-global-config/main/install.p
 
 ### From a local clone
 
-If you have cloned the repository, use the updater. It verifies that the current branch is `main` and the working tree is clean. It then runs `git pull --ff-only` and starts the installer.
+If you have cloned the repository, pull the latest changes first and then run the installer.
 
 Linux / WSL:
 
 ```bash
 cd ~/claude-global-config
-./update.sh
+git pull --ff-only origin main
+./install.sh
 ```
 
 Windows PowerShell:
 
 ```powershell
 Set-Location "$HOME\claude-global-config"
-.\update.ps1
+git pull --ff-only origin main
+.\install.ps1
 ```
 
 ### Audit a local clone
 
-The audit compares files in the local clone with the installed configuration. It does not run `git pull` or modify files.
+The audit compares files in the local clone with the installed configuration. It does not pull changes or modify files.
 
-Linux / WSL: `./update.sh --audit`
+Linux / WSL: `./install.sh --audit`
 
-Windows PowerShell: `./update.ps1 -Audit`
+Windows PowerShell: `./install.ps1 -Audit`
 
 To audit the latest GitHub version without installing it, use the remote installer with `--audit` (Linux) or `-Audit` (PowerShell), using the installation commands above.
 
@@ -119,7 +121,7 @@ To use a different location, set the `CLAUDE_CONFIG_DIR` environment variable be
 ```bash
 git clone https://github.com/vderka/claude-global-config.git ~/claude-global-config
 cd ~/claude-global-config
-chmod +x install.sh update.sh
+chmod +x install.sh
 ./install.sh --audit
 ./install.sh
 ```
