@@ -22,6 +22,7 @@ jobs:
         run: |
           bash -n install.sh
           bash -n uninstall.sh
+          bash -n tests/linux-installer-lifecycle.sh
 
       - name: Validate package manifest
         run: |
@@ -41,6 +42,12 @@ jobs:
           export CLAUDE_CONFIG_DIR="$temp_root/claude-config"
           bash install.sh --audit
           test ! -e "$CLAUDE_CONFIG_DIR"
+
+      - name: Run install and uninstall lifecycle smoke test
+        shell: bash
+        run: |
+          command -v script >/dev/null 2>&1 || { echo "util-linux script command is required" >&2; exit 1; }
+          bash tests/linux-installer-lifecycle.sh
 
   windows-powershell:
     name: Windows / Windows PowerShell 5.1
