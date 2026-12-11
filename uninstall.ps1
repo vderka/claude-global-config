@@ -31,6 +31,7 @@ if (-not $SourceCandidate -or -not (Test-Path -LiteralPath $SourceCandidate -Pat
 $Dest = if ($env:CLAUDE_CONFIG_DIR) { [IO.Path]::GetFullPath($env:CLAUDE_CONFIG_DIR) } else { Join-Path $HOME '.claude' }
 $Target = Join-Path $Dest 'skills'
 $Manifest = Join-Path $Dest '.claude-global-config-managed-skills'
+$PackageManifest = Join-Path $Dest '.claude-global-config-manifest.json'
 
 if (-not (Test-Path -LiteralPath $Manifest -PathType Leaf)) {
     Write-Host "Nie znaleziono manifestu instalacji: $Manifest"
@@ -77,6 +78,7 @@ try {
     }
     Copy-Item -LiteralPath $Manifest -Destination (Join-Path $Backup 'managed-skills-manifest') -Force
     Remove-Item -LiteralPath $Manifest -Force
+    if (Test-Path -LiteralPath $PackageManifest -PathType Leaf) { Copy-Item -LiteralPath $PackageManifest -Destination (Join-Path $Backup 'CGC-MANIFEST.json') -Force; Remove-Item -LiteralPath $PackageManifest -Force }
     Write-Host "Deinstalacja zakonczona. Backup: $Backup"
 }
 catch {

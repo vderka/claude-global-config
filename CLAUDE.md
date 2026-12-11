@@ -54,7 +54,7 @@ Review and advisor agents are read-only: they have read tools and `permissionMod
 ## Operational command patterns
 The command patterns below are defined in this file. The repository's human-readable reference is available in COMMANDS.md; the installed global instructions do not depend on that separate documentation file. Treat command patterns as user intent and workflow selectors, never as magical permissions or executable shell aliases.
 
-- `SSH [ENVIRONMENT_OR_SERVER]` identifies the connection target. It authorizes connection only; it does not authorize changes.
+- `SSH [TARGET]` identifies the connection target. It authorizes connection only; it does not authorize changes.
 - `STATUS [ENVIRONMENT]` requests a read-only environment status report.
 - `LOGS [ENVIRONMENT]` requests read-only log inspection. Redact secrets and sensitive data.
 - `TEST [ENVIRONMENT]` requests relevant tests. Inspect test side effects first; tests that write data or contact external systems require approval.

@@ -35,12 +35,15 @@ $Target = Join-Path $Dest 'skills'
 $SourceAgents = Join-Path $Root '.claude\agents'
 $TargetAgents = Join-Path $Dest 'agents'
 $Manifest = Join-Path $Dest '.claude-global-config-managed-skills'
+$PackageManifest = Join-Path $Dest '.claude-global-config-manifest.json'
+$SourcePackageManifest = Join-Path $Root 'CGC-MANIFEST.json'
 $ClaudeSource = Join-Path $Root 'CLAUDE.md'
 $ClaudeTarget = Join-Path $Dest 'CLAUDE.md'
 
 if (-not (Test-Path -LiteralPath $Source -PathType Container)) { throw "Brak katalogu zrodlowego: $Source" }
 if (-not (Test-Path -LiteralPath $SourceAgents -PathType Container)) { throw "Brak katalogu agentow: $SourceAgents" }
 if (-not (Test-Path -LiteralPath $ClaudeSource -PathType Leaf)) { throw 'Brak pliku CLAUDE.md.' }
+if (-not (Test-Path -LiteralPath $SourcePackageManifest -PathType Leaf)) { throw 'Brak pliku CGC-MANIFEST.json.' }
 $Expected = @(Get-ChildItem -LiteralPath $Source -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') } | ForEach-Object Name | Sort-Object -Unique)
 $ExpectedAgents = @(Get-ChildItem -LiteralPath $SourceAgents -File -Filter '*.md' | ForEach-Object Name | Sort-Object -Unique)
 if ($ExpectedAgents.Count -eq 0) { throw 'Nie znaleziono definicji agentow.' }
@@ -56,6 +59,16 @@ foreach ($Name in $Previous) {
     if ($Name -notmatch '^[A-Za-z0-9._-]+$' -or $Name -in @('.', '..')) { throw "Nieprawidlowa nazwa w manifescie: $Name" }
     if ($Seen.ContainsKey($Name)) { throw "Powtorzona nazwa w manifescie: $Name" }
     $Seen[$Name] = $true
+}
+foreach ($Name in $Expected) {
+    $ExistingSkill = Join-Path $Target $Name
+    if ((Test-Path -LiteralPath $ExistingSkill -PathType Container) -and $Name -notin $Previous) {
+        $SkillFile = Join-Path $ExistingSkill 'SKILL.md'
+        $IsCgcSkill = (Test-Path -LiteralPath $SkillFile -PathType Leaf) -and
+            (Select-String -LiteralPath $SkillFile -SimpleMatch 'owner: CGC' -Quiet) -and
+            (Select-String -LiteralPath $SkillFile -SimpleMatch 'package: claude-global-config' -Quiet)
+        if (-not $IsCgcSkill) { throw "Conflict: unmanaged skill '$Name' already exists; it will not be overwritten." }
+    }
 }
 $Stale = @($Previous | Where-Object { $_ -notin $Expected } | Sort-Object -Unique)
 $Local = @()
@@ -86,7 +99,9 @@ foreach ($AgentFile in $ExpectedAgents) {
 $ClaudeChanged = -not (Test-Path -LiteralPath $ClaudeTarget -PathType Leaf)
 if (-not $ClaudeChanged) { $ClaudeChanged = (Get-FileHash -LiteralPath $ClaudeSource -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $ClaudeTarget -Algorithm SHA256).Hash }
 $ManifestChanged = -not (Test-Path -LiteralPath $Manifest -PathType Leaf)
-$WouldChange = ($ToInstall.Count -gt 0 -or $AgentsToInstall.Count -gt 0 -or $ClaudeChanged -or $ManifestChanged)
+$PackageManifestChanged = -not (Test-Path -LiteralPath $PackageManifest -PathType Leaf)
+if (-not $PackageManifestChanged) { $PackageManifestChanged = (Get-FileHash -LiteralPath $SourcePackageManifest -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $PackageManifest -Algorithm SHA256).Hash }
+$WouldChange = ($ToInstall.Count -gt 0 -or $AgentsToInstall.Count -gt 0 -or $ClaudeChanged -or $ManifestChanged -or $PackageManifestChanged)
 
 Write-Host "Zrodlo: $Source"
 Write-Host "Cel: $Dest"
@@ -147,6 +162,7 @@ try {
     if (Test-Path -LiteralPath $TargetAgents -PathType Container) { Copy-DirectoryRobust $TargetAgents (Join-Path $Backup 'agents-backup') }
     if (Test-Path -LiteralPath $ClaudeTarget) { Copy-Item -LiteralPath $ClaudeTarget -Destination (Join-Path $Backup 'CLAUDE.md') } else { New-Item -ItemType File -Path (Join-Path $Backup 'CLAUDE.md.missing') | Out-Null }
     if (Test-Path -LiteralPath $Manifest) { Copy-Item -LiteralPath $Manifest -Destination (Join-Path $Backup 'managed-skills') } else { New-Item -ItemType File -Path (Join-Path $Backup 'managed-skills.missing') | Out-Null }
+    if (Test-Path -LiteralPath $PackageManifest) { Copy-Item -LiteralPath $PackageManifest -Destination (Join-Path $Backup 'package-manifest') } else { New-Item -ItemType File -Path (Join-Path $Backup 'package-manifest.missing') | Out-Null }
     Write-Host "Backup: $Backup"
 
     New-Item -ItemType Directory -Path $Stage | Out-Null
@@ -174,6 +190,7 @@ try {
     Move-Item -LiteralPath $AgentsStage -Destination $TargetAgents
     $AgentsNewMoved = $true
     Move-Item -LiteralPath $ManifestStage -Destination $Manifest -Force
+    Copy-Item -LiteralPath $SourcePackageManifest -Destination $PackageManifest -Force
     Move-Item -LiteralPath $ClaudeStage -Destination $ClaudeTarget -Force
     Write-Host 'Instalacja zakonczona.'
 }
@@ -186,6 +203,8 @@ catch {
     elseif (Test-Path -LiteralPath (Join-Path $Backup 'CLAUDE.md.missing')) { Remove-Item -LiteralPath $ClaudeTarget -Force -ErrorAction SilentlyContinue }
     if (Test-Path -LiteralPath (Join-Path $Backup 'managed-skills')) { Copy-Item -LiteralPath (Join-Path $Backup 'managed-skills') -Destination $Manifest -Force }
     elseif (Test-Path -LiteralPath (Join-Path $Backup 'managed-skills.missing')) { Remove-Item -LiteralPath $Manifest -Force -ErrorAction SilentlyContinue }
+    if (Test-Path -LiteralPath (Join-Path $Backup 'package-manifest')) { Copy-Item -LiteralPath (Join-Path $Backup 'package-manifest') -Destination $PackageManifest -Force }
+    elseif (Test-Path -LiteralPath (Join-Path $Backup 'package-manifest.missing')) { Remove-Item -LiteralPath $PackageManifest -Force -ErrorAction SilentlyContinue }
     throw "Instalacja nie powiodla sie. Backup: $Backup. Szczegoly: $_"
 }
 finally {
