@@ -2,12 +2,13 @@
 
 Repozytorium zawiera globalne instrukcje i skille Claude Code. Skille instalowane sa w katalogu konfiguracji uzytkownika i sa dostepne we wszystkich projektach.
 
-Skille techniczne sa podzielone na trzy obszary: backend (PHP i API), frontend (HTML, JavaScript i Bootstrap) oraz baze danych (MariaDB, MySQL i SQL Server).
+Skille obejmuja backend, frontend, design system, bazy danych, DevOps i testowanie. Szczegolowy podzial modeli Haiku/Sonnet/Opus opisuje [polityka doboru modeli](MODEL_ROUTING.md).
 
 Dokumentacja jest dostepna w dwoch jezykach:
 - [English documentation](README.en.md)
 - [Instrukcja szczegolowa - PL](INSTRUKCJA.md)
 - [Detailed instructions - EN](INSTRUKCJA.en.md)
+- [Polityka doboru modeli Claude](MODEL_ROUTING.md)
 
 ## Instalacja (Linux / WSL)
 
@@ -147,11 +148,17 @@ Deinstalatory usuwaja wylacznie skille wymienione w manifeście tego pakietu, tw
 - `backend` - standardy PHP 8+, endpointow HTTP/API, logiki biznesowej, walidacji, uwierzytelniania, autoryzacji i bezpieczenstwa backendu;
 - `frontend` - standardy HTML, vanilla JavaScript, najnowszego stabilnego Bootstrap, CSS, dostepnosci, formularzy i interakcji asynchronicznych;
 - `database` - standardy MariaDB, MySQL, Microsoft SQL Server i PDO, bezpieczenstwa SQL, transakcji, migracji, indeksow i wydajnosci;
+- `devops` - Linux, SSH, sieci, DNS, TLS, Docker, CI/CD, wdrozenia, monitoring, kopie zapasowe i niezawodnosc infrastruktury;
+- `testing` - proporcjonalna strategia testow jednostkowych, integracyjnych, API, E2E i regresyjnych, bez nadmiernego rozbudowywania testow;
 - `end-session` - weryfikuje stan pracy, aktualizuje `PROJECT_CONTEXT.md`, porzadkuje otwarte zadania i generuje prompt do wznowienia sesji;
 - `start-session` - odczytuje `PROJECT_CONTEXT.md`, sprawdza aktualny stan projektu i wskazuje lub podejmuje kolejny bezpieczny krok;
 - `environment-manager` - audyt srodowiska, wersji runtime, bibliotek, pakietow i uslug;
 - `test-runner` - rozpoznawanie konfiguracji testow, dobieranie i uruchamianie testow;
 - `project-environment-provisioning` - analiza techniczna i kontrolowane przygotowanie srodowisk projektowych.
+
+## Dobor modeli
+
+Domyslnie glowna sesja korzysta z Opus. Haiku obsluguje rutynowe operacje, Sonnet niezalezne przeglady i analizy techniczne, a Opus zlozone decyzje i doradztwo architektoniczne. Technical advisor powinien byc uruchamiany na Opus. Szczegoly i zasady eskalacji: [MODEL_ROUTING.md](MODEL_ROUTING.md).
 
 ## Zarzadzanie kontekstem Claude Code
 
