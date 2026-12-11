@@ -102,4 +102,9 @@ Nie zakladaj, ze te komendy istnieja jako aliasy lub skrypty. Sprawdz ich defini
 - Obsluga bledow powinna byc przewidywalna i spojna z reszta aplikacji. Nie ukrywaj bledow przez puste bloki catch, ciche zwracanie sukcesu ani ignorowanie niepowodzen.
 - Loguj informacje potrzebne do diagnozy, z zachowaniem istniejacych standardow projektu. Nie zapisuj w logach danych wrazliwych ani sekretow.
 - Dla operacji dlugotrwalych i integracji uwzgledniaj timeouty, kontrolowane ponawianie oraz jednoznaczne stany powodzenia i niepowodzenia, gdy ma to zastosowanie.
-
+## Dokumentacja i przekazywanie wiedzy
+- Aktualizuj dokumentacje wtedy, gdy zmiana wpływa na sposob uruchomienia, konfiguracje, zachowanie, architekture, API lub obsluge aplikacji.
+- Utrzymuj instrukcje zgodne z rzeczywistym stanem projektu; nie dopisuj niezweryfikowanych komend, opcji ani wymagan.
+- Opisuj istotne decyzje architektoniczne i ich uzasadnienie, gdy maja dlugoterminowy wplyw na projekt.
+- Dokumentuj nowe procesy operacyjne tak, aby mozna je bylo bezpiecznie i powtarzalnie odtworzyc.
+- Unikaj dokumentacji kopiujacej kod lub powielajacej te same informacje w wielu miejscach; wskaz jedno zrodlo prawdy.
