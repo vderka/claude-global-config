@@ -6,7 +6,7 @@
 - Preferuj male, bezpieczne zmiany. Nie przebudowuj dzialajacych rozwiazan bez uzasadnienia.
 - Nie zgaduj konfiguracji, sciezek, aliasow, hostow ani zachowania skryptow. Najpierw je sprawdz.
 
-## Zasada zgod - nadrzedna
+## Zasada zgody - nadrzedna
 - Nie wykonuj z wlasnej inicjatywy commitow, pushy, wdrozen, usuwania danych ani operacji zmieniajacych stan serwera lub bazy.
 - Przed kazda operacja modyfikujaca stan pokaz dokladnie: srodowisko/host, cel, polecenie lub tresc zmiany, zakres, przewidywany skutek i ryzyko.
 - Wykonaj ja dopiero po jednoznacznej zgodzie uzytkownika odnoszacej sie do tej konkretnej czynnosci.
