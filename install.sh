@@ -70,14 +70,12 @@ done
 [[ -f "$SOURCE_PACKAGE_MANIFEST" ]] || { echo "Brak pliku CGC-MANIFEST.json." >&2; exit 1; }
 mapfile -t EXPECTED_AGENTS < <(find "$SOURCE_AGENTS" -maxdepth 1 -type f -name "*.md" -printf "%f\n" | sort)
 (("${#EXPECTED_AGENTS[@]}" > 0)) || { echo "Nie znaleziono definicji agentow." >&2; exit 1; }
-LEGACY_PACKAGE_INSTALL=0
-if [[ -f "$PACKAGE_MANIFEST" ]] && grep -Fq '"package": "claude-global-config"' "$PACKAGE_MANIFEST"; then LEGACY_PACKAGE_INSTALL=1; fi
 for name in "${EXPECTED_AGENTS[@]}"; do
   target_agent="$TARGET_AGENTS/$name"
   [[ -f "$target_agent" ]] || continue
   if ! grep -Fq 'owner: CGC' "$target_agent" || ! grep -Fq 'package: claude-global-config' "$target_agent"; then
-    if (( LEGACY_PACKAGE_INSTALL == 0 )); then
-      echo "Conflict: unmanaged agent '$name' already exists; it will not be overwritten." >&2
+    if ! diff -q <(sed '/^metadata:$/,/^  package: claude-global-config$/d' "$SOURCE_AGENTS/$name") "$target_agent" >/dev/null; then
+      echo "Conflict: unmanaged or locally modified agent '$name' already exists; it will not be overwritten." >&2
       exit 1
     fi
   fi
