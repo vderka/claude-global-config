@@ -1,6 +1,9 @@
 ---
 name: frontend
 description: Frontend implementation and review standards for semantic HTML, vanilla JavaScript, the latest stable Bootstrap release, CSS, accessible UI components, forms, client-side validation and asynchronous browser interactions.
+metadata:
+  owner: CGC
+  package: claude-global-config
 ---
 
 # Frontend Development Standards
