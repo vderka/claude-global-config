@@ -162,7 +162,11 @@ Deinstalator usuwa wylacznie skille wymienione w manifeście pakietu. Przed usun
 - `test-runner` - rozpoznawanie i uruchamianie testow;
 - `project-environment-provisioning` - analiza techniczna i kontrolowane przygotowanie srodowisk projektowych.
 
-## 10. Dobor modeli
+## 10. Agenci specjalistyczni
+
+Instalator kopiuje definicje subagentow z `.claude/agents/` do `~/.claude/agents/` (lub `CLAUDE_CONFIG_DIR/agents`). Dostepni agenci: `technical-advisor` (Opus), `code-reviewer` (Sonnet), `database-reviewer` (Sonnet), `security-reviewer` (Sonnet) i `performance-analyst` (Sonnet). Ich narzedzia sa ograniczone do odczytu, a `permissionMode: plan` blokuje wykonywanie zmian. Pozostale lokalne definicje agentow sa zachowywane. Szczegoly i zasady routingu opisuje [MODEL_ROUTING.md](MODEL_ROUTING.md).
+
+## 11. Dobor modeli
 
 Domyslnie glowna sesja korzysta z Opus. Haiku sluzy do rutynowych operacji, Sonnet do niezaleznych przegladow i analiz technicznych, a Opus do zlozonych decyzji i doradztwa architektonicznego. Technical advisor powinien byc uruchamiany na Opus. Pelna polityka: [MODEL_ROUTING.md](MODEL_ROUTING.md).
 
