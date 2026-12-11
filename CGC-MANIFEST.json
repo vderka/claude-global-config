@@ -30,5 +30,7 @@
     "owner": "CGC",
     "package": "claude-global-config"
   },
-  "installed_skills_manifest": ".claude-global-config-managed-skills"
+  "installed_skills_manifest": ".claude-global-config-managed-skills",
+  "release_status": "final",
+  "release_channel": "stable"
 }
