@@ -4,6 +4,8 @@
 
 Repozytorium udostepnia globalne instrukcje i skille Claude Code. Po instalacji skille sa dostepne w kazdym projekcie uzytkownika, bez koniecznosci kopiowania ich do poszczegolnych repozytoriow.
 
+Skille techniczne sa podzielone na trzy obszary: backend (PHP i API), frontend (HTML, JavaScript i Bootstrap) oraz baze danych (MariaDB, MySQL i SQL Server).
+
 Dokumentacja:
 - [README - PL](README.md)
 - [README - EN](README.en.md)
@@ -147,9 +149,11 @@ Deinstalator usuwa wylacznie skille wymienione w manifeście pakietu. Przed usun
 
 ## 9. Dostepne skille
 
+- `backend` - standardy PHP 8+, endpointow HTTP/API, logiki biznesowej, walidacji, uwierzytelniania, autoryzacji i bezpieczenstwa backendu;
+- `frontend` - standardy HTML, vanilla JavaScript, Bootstrap 5, CSS, dostepnosci, formularzy i interakcji asynchronicznych;
+- `database` - standardy MariaDB, MySQL, Microsoft SQL Server i PDO, bezpieczenstwa SQL, transakcji, migracji, indeksow i wydajnosci;
 - `end-session` - zapis i aktualizacja `PROJECT_CONTEXT.md` oraz przygotowanie przekazania pracy;
 - `start-session` - odczyt kontekstu, weryfikacja stanu projektu i wznowienie pracy;
-- `php-mariadb` - praktyki PHP, MariaDB/MySQL, SQL Server, JavaScript i Bootstrap;
 - `environment-manager` - audyt srodowiska, wersji i zaleznosci;
 - `test-runner` - rozpoznawanie i uruchamianie testow;
 - `project-environment-provisioning` - analiza techniczna i kontrolowane przygotowanie srodowisk projektowych.
@@ -158,7 +162,7 @@ Deinstalator usuwa wylacznie skille wymienione w manifeście pakietu. Przed usun
 
 - `/end-session` aktualizuje `PROJECT_CONTEXT.md` w katalogu glownym projektu.
 - `/start-session` odczytuje ten plik, sprawdza aktualny stan projektu i wraca do nierozpoczetych zadan.
-- Wbudowane `/compact` kompresuje kontekst rozmowy w trakcie pracy; nie resetuje licznika zuzytych tokenow ani limitu planu.
+- Wbudowane `/compact` kompresuje kontekst rozmowy w trakcie pracy; nie resetuje licznika zuzycia tokenow ani limitu planu.
 - `/clear` rozpoczyna nowa rozmowe bez dotychczasowego kontekstu. Przed jego uzyciem warto uruchomic `/end-session`.
 
 ## 11. Bezpieczenstwo i zakres operacji
