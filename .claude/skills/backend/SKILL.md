@@ -31,12 +31,27 @@ Treat all external input as untrusted, including query parameters, request bodie
 - Avoid leaking stack traces, secrets, SQL details or internal infrastructure in client-facing errors.
 - Keep API contracts backward-compatible unless a breaking change is explicitly requested.
 
-## 4. Application security
+## 4. Authentication, sessions and authorization
+- Distinguish authentication (who the user is) from authorization (what the user may do).
+- Inspect and reuse the project's established identity provider and authentication architecture before implementing login. Support local authentication, SSO/OIDC/SAML or external identity providers only as required by the project.
+- Use secure password hashing (for example PHP `password_hash()` with a supported modern algorithm) and `password_verify()`; never store plaintext or reversibly encrypted passwords.
+- Implement secure session lifecycle controls: regenerate session ID after authentication and privilege changes, invalidate sessions on logout, enforce idle/absolute timeouts where required, and use Secure, HttpOnly and appropriate SameSite cookie settings over HTTPS.
+- Protect state-changing browser requests against CSRF. Apply rate limiting and abuse controls to login, MFA, password reset and other sensitive endpoints.
+- Design password reset and account recovery as expiring, single-use, securely generated token flows. Do not reveal whether an account exists.
+- Support MFA/2FA and SSO according to project requirements; do not invent or weaken identity-provider policy.
+- Enforce authorization on every protected server-side request and at the resource/object level. Never rely on hidden buttons, frontend route guards or client-supplied role names.
+- Prefer explicit permissions/capabilities and policy checks for sensitive operations. Roles should group permissions, not replace resource ownership and contextual checks.
+- Apply least privilege and deny by default. Check tenant, organization, ownership and record scope to prevent IDOR/BOLA and cross-tenant access.
+- Keep role/permission definitions centralized and consistent across backend, frontend and database. Avoid scattering hard-coded role-name checks throughout the application.
+- Log security-relevant events (login success/failure, logout, MFA changes, password reset, role/permission changes and denied sensitive access) without logging passwords, tokens, session IDs or other secrets.
+- Audit administrative role and permission changes and protect audit records from unauthorized modification.
+
+## 5. Application security
 Assess and mitigate, as applicable:
 - SQL injection (coordinate query construction with the database skill);
 - XSS and context-appropriate output encoding;
 - CSRF;
-- IDOR and broken access control;
+- IDOR/BOLA and broken access control;
 - session fixation and session hijacking;
 - path traversal and command injection;
 - unsafe file uploads;
@@ -46,25 +61,26 @@ Store secrets outside source control. Exclude credentials, tokens and sensitive 
 
 A test environment containing production-derived data must not send email/SMS or invoke production customer integrations. Use isolated endpoints, sandbox credentials and explicit test-mode configuration.
 
-## 5. Integrations and side effects
+## 6. Integrations and side effects
 - Inspect existing integration clients and retry/idempotency behavior before modifying external calls.
 - Set explicit timeouts and handle network failures.
 - Do not silently change payloads delivered to external consumers.
 - Prevent duplicate processing where requests may be retried.
 - Keep credentials and environment-specific configuration outside source code.
 
-## 6. Git and change management
+## 7. Git and change management
 - Do not commit or push without explicit user instruction.
 - Do not run destructive Git operations without explicit authorization.
 - Do not add AI attribution or Co-Authored-By metadata to commits.
 - Follow repository-level workflow and deployment requirements in CLAUDE.md.
 
-## 7. Verification and delivery
+## 8. Verification and delivery
 - Run PHP syntax checks on modified PHP files.
 - Run relevant automated tests that are available and safe.
-- Review error handling, authorization boundaries and edge cases.
+- Test authorization boundaries, including anonymous users, authenticated users without permission, users with permission and cross-tenant/resource access where applicable.
+- Review error handling, session lifecycle, authorization boundaries and edge cases.
 - Verify compatibility with the actual runtime and project architecture.
 - Report exactly which checks were executed; never claim an unrun test succeeded.
 
 ## Core rule
-Understand the existing backend architecture and operational constraints before changing code. Optimize for correctness, security, maintainability and minimal change scope.
+Understand the existing backend architecture and operational constraints before changing code. Optimize for correctness, security, maintainability, least privilege and minimal change scope.
