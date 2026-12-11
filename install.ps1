@@ -105,7 +105,8 @@ foreach ($Name in $Stale) {
 }
 Write-Host ''
 Write-Host 'Plan:'
-Write-Host "  Aktualizacja: $(if ($ToInstall.Count) { $ToInstall -join ', ' } else { '(brak)' })"
+Write-Host "  Aktualizacja skills: $(if ($ToInstall.Count) { $ToInstall -join ', ' } else { '(brak)' })"
+Write-Host "  Aktualizacja agentow: $(if ($AgentsToInstall.Count) { $AgentsToInstall -join ', ' } else { '(brak)' })"
 Write-Host "  Usuwanie: $(if ($Remove.Count) { $Remove -join ', ' } else { '(brak)' })"
 Write-Host "  CLAUDE.md: $(if ($ClaudeChanged) { 'aktualizacja' } else { 'bez zmian' })"
 if (-not $WouldChange -and $Remove.Count -eq 0) { Write-Host 'Konfiguracja jest aktualna.'; exit 0 }
