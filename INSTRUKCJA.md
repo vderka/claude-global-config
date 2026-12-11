@@ -149,6 +149,7 @@ Deinstalator usuwa wylacznie skille wymienione w manifeście pakietu. Przed usun
 
 ## 9. Dostepne skille
 
+- `design-system` - uniwersalny system projektowy, tokeny, wspolne komponenty, szablony, spojnosc UI oraz wzorce interfejsow zalezne od rol i uprawnien;
 - `backend` - standardy PHP 8+, endpointow HTTP/API, logiki biznesowej, walidacji, uwierzytelniania, autoryzacji i bezpieczenstwa backendu;
 - `frontend` - standardy HTML, vanilla JavaScript, najnowszego stabilnego Bootstrap, CSS, dostepnosci, formularzy i interakcji asynchronicznych;
 - `database` - standardy MariaDB, MySQL, Microsoft SQL Server i PDO, bezpieczenstwa SQL, transakcji, migracji, indeksow i wydajnosci;
