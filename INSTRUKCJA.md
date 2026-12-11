@@ -1,9 +1,9 @@
 # Instrukcja — Claude Code Global Config
 
 ## Wymagania
-Git z dostępem do prywatnego repozytorium vderka/claude-global-config, Claude Code oraz Bash (Linux/macOS/WSL) lub PowerShell 5.1+ (Windows).
+Git z dostępem do prywatnego repozytorium vderka/claude-global-config, Claude Code oraz Bash 4+ z GNU coreutils/find (Linux/WSL) lub PowerShell 5.1+ (Windows).
 
-## Pierwsza instalacja — Linux/macOS/WSL
+## Pierwsza instalacja — Linux / WSL
     git clone https://github.com/vderka/claude-global-config.git ~/claude-global-config
     cd ~/claude-global-config
     chmod +x install.sh update.sh
@@ -17,7 +17,7 @@ Git z dostępem do prywatnego repozytorium vderka/claude-global-config, Claude C
     .\install.ps1
 
 ## Aktualizacja
-Linux/macOS/WSL: ./update.sh
+Linux / WSL: ./update.sh
 Windows: .\update.ps1
 
 Aktualizacja wykonuje git pull --ff-only i uruchamia bezpieczny instalator. Jeśli Git nie może wykonać fast-forward, instalacja nie zostanie uruchomiona.
