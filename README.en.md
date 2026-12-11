@@ -1,6 +1,6 @@
 # Claude Code - Global Configuration and Skills
 
-This repository provides global instructions and reusable skills for Claude Code. Skills are installed in the user's Claude configuration directory and are available across projects.
+This repository provides global instructions and reusable skills for Claude Code. Each skill carries metadata identifying CGC, and `CGC-MANIFEST.json` describes the package and its managed components. Skills are installed in the user's Claude configuration directory and are available across projects.
 
 Skills cover backend, frontend, design systems, databases, DevOps and testing. The Haiku/Sonnet/Opus task split is documented in the [model routing policy](MODEL_ROUTING.md).
 
@@ -9,6 +9,7 @@ Documentation:
 - [Detailed instructions - PL](INSTRUKCJA.md)
 - [Detailed instructions - EN](INSTRUKCJA.en.md)
 - [Claude model routing policy](MODEL_ROUTING.md)
+- [Operational commands](COMMANDS.md)
 
 ## Installation (Linux / WSL)
 
@@ -176,4 +177,4 @@ Compaction does not reset token usage or plan limits.
 
 ## Installation model
 
-The installer maintains a managed-skills manifest, displays its execution plan, creates backups and uses a staging phase. Skills not listed in the manifest are left untouched.
+The installer maintains the installed-skill list at `~/.claude/.claude-global-config-managed-skills`. The `owner: CGC` and `package: claude-global-config` metadata in each `SKILL.md` identifies skill provenance, while `CGC-MANIFEST.json` describes the source package. Functional skill names (`backend`, `frontend`, `database`, etc.) remain short and unprefixed. Skills outside the installed manifest are left untouched.
