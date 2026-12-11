@@ -1,112 +1,108 @@
-# Polityka doboru modeli Claude Code
+# Claude Code Model Routing Policy
 
-Ten dokument opisuje domyślny podział pracy między modele. Celem jest zachowanie wysokiej jakości decyzji technicznych przy ograniczeniu kosztu i niepotrzebnego delegowania.
+This document defines the default division of work between models. The goal is to preserve high-quality technical decisions while controlling cost and unnecessary delegation.
 
-## Domyślny podział
+## Default allocation
 
-| Model | Typ zadań | Przyklady |
+| Model | Task type | Examples |
 |---|---|---|
-| **Haiku** | Rutynowe, mechaniczne i dobrze zdefiniowane | Odczyt/listowanie plików, proste polecenia Bash, status i podstawowe operacje Git, wyszukiwanie nazw i referencji |
-| **Sonnet** | Analiza techniczna o średniej lub wysokiej złożoności | Code review, analiza bezpieczeństwa, przegląd SQL, analiza wydajności, testów, integracji, diagnostyka typowych błędów |
-| **Opus** | Złożone rozumowanie, projektowanie i decyzje o duzym wpływie | Architektura systemu, planowanie implementacji, refaktoryzacja, trudne debugowanie, złożone problemy współbieżności, ryzykowne zmiany i decyzje techniczne |
+| **Haiku** | Routine, mechanical and well-defined tasks | Reading/listing files, simple Bash commands, status and basic Git operations, searching names and references |
+| **Sonnet** | Medium- or high-complexity technical analysis | Code review, security analysis, SQL review, performance and test analysis, integration review, diagnosing common errors |
+| **Opus** | Complex reasoning, design and high-impact decisions | System architecture, implementation planning, refactoring, difficult debugging, concurrency problems, risky changes and technical decisions |
 
-## Główna sesja
-- Domyślnie główna sesja Claude Code powinna pracować na **Opus**.
-- To jest polityka i zalecenie dla sposobu pracy, a nie automatyczna zmiana modelu przez plik CLAUDE.md. Model sesji ustaw w Claude Code poleceniem /model opus albo w konfiguracji użytkownika; ustawienia CLI, środowiska lub organizacji mogą mieć wlasne pierwszeństwo.
-- Główna sesja zachowuje odpowiedzialność za zrozumienie celu, plan, koordynację pracy, integrację wyników subagentow i końcową weryfikację.
-- Zadania rutynowe można delegować do Haiku, a niezależne przeglądy i analizy do Sonnet.
-- Nie deleguj prostych czynności bez realnej korzyści. Subagent ma ograniczac koszt/kontekst lub dostarczyc niezależną ekspertyze, a nie mnozyc liczbę krokow.
+## Main session
+- By default, the main Claude Code session should use **Opus**.
+- This is a working policy and recommendation, not an automatic model switch performed by `CLAUDE.md`. Set the session model in Claude Code with `/model opus` or in user configuration. CLI, environment or organization settings may take precedence.
+- The main session remains responsible for understanding the objective, planning, coordinating work, integrating subagent results and final verification.
+- Routine tasks may be delegated to Haiku; independent reviews and analysis may be delegated to Sonnet.
+- Do not delegate simple work without a real benefit. A subagent should reduce cost/context or provide independent expertise, not merely add steps.
 
 ## Technical advisor - Opus
-Dla trudnych decyzji lub potrzeby niezależnej, krytycznej opinii uruchom subagenta w roli **technical advisor** i jawnie wybierz **Opus** (model: opus).
+For difficult decisions or an independent critical opinion, launch the **technical advisor** subagent and explicitly select **Opus** (model: opus).
 
-Advisor powinien:
-- niezależnie przeanalizowac wymagania i zalozenia;
-- ocenic architekture oraz istotne alternatywy;
-- wskazac kompromisy, ryzyka, zależności, koszty utrzymania i konsekwencje wydajnosciowe;
-- zweryfikować kwestie bezpieczeństwa, spójności danych, kompatybilności i skalowalnosci;
-- zakwestionowac rozwiązanie glownej sesji, jeśli widzi lepsza lub bezpieczniejsza droge;
-- przedstawic rekomendacje, uzasadnienie i poziom pewnosci.
+The advisor should:
+- independently analyze requirements and assumptions;
+- assess architecture and meaningful alternatives;
+- identify trade-offs, risks, dependencies, maintenance costs and performance implications;
+- examine security, data consistency, compatibility and scalability;
+- challenge the main session's solution when a better or safer approach exists;
+- provide a recommendation, rationale and confidence level.
 
-Advisor domyślnie jest konsultantem read-only: analizuje i rekomenduje, ale nie modyfikuje plików, nie wykonuje migracji, nie wdraza i nie zmienia stanu systemu. Implementacja wymaga osobnego polecenia użytkownika.
+The advisor is read-only by default: it analyzes and recommends but does not edit files, run migrations, deploy or change system state. Implementation requires a separate user instruction.
 
-## Kiedy eskalowac do Opus
-- Decyzja zmienia granice modułów, kontrakty API lub architekture.
-- Zmiana obejmuje wiele warstw albo ma duzy wpływ na kompatybilność.
-- Diagnoza jest trudna, niejednoznaczna lub wymaga polaczenia wielu zrodel.
-- Dotyczy krytycznego bezpieczeństwa, współbieżności, integralnosci danych albo produkcyjnej bazy.
-- Rozwiązanie moze istotnie zmienić wydajność, skalowalnosc lub koszty utrzymania.
-- Sonnet nie rozwiazal problemu lub przedstawione warianty maja istotne konsekwencje.
+## When to escalate to Opus
+- A decision changes module boundaries, API contracts or architecture.
+- A change spans multiple layers or materially affects compatibility.
+- Diagnosis is difficult, ambiguous or requires combining multiple sources.
+- The issue concerns critical security, concurrency, data integrity or a production database.
+- A solution may materially affect performance, scalability or maintenance costs.
+- Sonnet has not solved the problem or the proposed options have significant consequences.
 
-Nie eskaluj kazdego zadania. Rutynowe poprawki, proste CRUD, formatowanie, odczyt plików i standardowe operacje nie wymagają automatycznie Opusa.
+Do not escalate every task. Routine fixes, simple CRUD, formatting, file reads and standard operations do not automatically require Opus.
 
-## Zasady delegowania
-- Git/file/Bash operator: Haiku, jeśli zadanie jest rutynowe i ma jasno okreslony zakres.
-- Code reviewer: Sonnet; Opus tylko dla zmian architektonicznych lub krytycznych.
-- Database / security / performance review: Sonnet jako pierwszy poziom; Opus dla zlozonych lub wysokiego ryzyka przypadków.
+## Delegation rules
+- Git/file/Bash operator: Haiku when the task is routine and clearly scoped.
+- Code reviewer: Sonnet; Opus only for architectural or critical changes.
+- Database/security/performance review: Sonnet as the first level; Opus for complex or high-risk cases.
 - Technical advisor: Opus.
-- Subagent otrzymuje konkretny cel, zakres, ograniczenia i oczekiwany format wyniku.
-- Subagent nie moze omijac zasad zgody, bezpieczeństwa, dostepu ani ograniczen operacyjnych z globalnego CLAUDE.md.
+- Give each subagent a concrete objective, scope, constraints and expected output format.
+- A subagent must not bypass consent, security, access or operational restrictions in the global `CLAUDE.md`.
 
-## Konfiguracja i dostepnosc
-- W definicji subagenta model wybiera sie przez pole frontmatter: model: haiku, model: sonnet, model: opus albo model: inherit.
-- Przy pojedynczym wywołaniu model moze byc rowniez wskazany jawnie przez parametr delegowania, jeśli dana wersja Claude Code to obsluguje.
-- Jawny model wywołania moze mieć pierwszeństwo przed modelem z definicji subagenta. Konfiguracja organizacji, dostępne modele i zmienne srodowiskowe mogą ograniczac wybór.
-- Alias modelu nie przypina konkretnej wersji. Claude Code rozwiazuje alias do aktualnie dostepnego modelu z danej rodziny.
-- Nie wpisuj na stale numerow wersji modeli w globalnej polityce. Weryfikuj aktualne możliwości w dokumentacji Claude Code i ustawieniach konta.
+## Configuration and availability
+- Select a subagent model using the frontmatter field: `model: haiku`, `model: sonnet`, `model: opus` or `model: inherit`.
+- A model may also be specified explicitly for an individual invocation if the current Claude Code version supports it.
+- An explicit invocation model may take precedence over the model in the subagent definition. Organization configuration, model availability and environment variables may restrict the choice.
+- A model alias does not pin a specific version. Claude Code resolves the alias to the currently available model in that family.
+- Do not hard-code model version numbers in the global policy. Verify current capabilities in Claude Code documentation and account settings.
 
-## Agenci projektowi i routing funkcjonalny
+## Project agents and functional routing
 
-Repozytorium zawiera gotowe definicje subagentow w `.claude/agents/`. Instalator kopiuje je do `~/.claude/agents/` (albo do katalogu wskazanego przez `CLAUDE_CONFIG_DIR`), zachowując pozostałe lokalne definicje agentow.
+The repository contains ready-to-use subagent definitions in `.claude/agents/`. The installer copies them to `~/.claude/agents/` (or the directory specified by `CLAUDE_CONFIG_DIR`) while preserving other local agent definitions.
 
-| Obszar / potrzeba | Agent | Model | Preloaded skills | Kiedy uruchamiać |
+| Area / need | Agent | Model | Preloaded skills | When to use |
 |---|---|---|---|---|
-| Architektura i niezależną opinia | `technical-advisor` | Opus | None by default | Decyzje wielowarstwowe, istotne ryzyko, trudny problem, druga opinia |
-| Code review | `code-reviewer` | Sonnet | `testing`, `backend`, `frontend` | Po istotnej implementacji, przed scaleniem lub przy diagnozie regresji |
-| Baza danych | `database-reviewer` | Sonnet | `database`, `backend`, `testing` | SQL, indeksy, transakcje, migracje, wspolbieznosc i integralnosc |
-| Bezpieczeństwo | `security-reviewer` | Sonnet | `backend`, `database`, `devops` | Uwierzytelnianie, autoryzacja, dane, API, integrację i powierzchnia ataku |
-| Wydajność | `performance-analyst` | Sonnet | `backend`, `frontend`, `database`, `devops` | Spowolnienia, kosztowne zapytania, API, renderowanie i zuzycie zasobów |
+| Architecture and independent opinion | `technical-advisor` | Opus | None by default | Cross-layer decisions, material risk, difficult problems, second opinion |
+| Code review | `code-reviewer` | Sonnet | `testing`, `backend`, `frontend` | After material implementation, before merging or when diagnosing regressions |
+| Database | `database-reviewer` | Sonnet | `database`, `backend`, `testing` | SQL, indexes, transactions, migrations, concurrency and integrity |
+| Security | `security-reviewer` | Sonnet | `backend`, `database`, `devops` | Authentication, authorization, data, APIs, integrations and attack surface |
+| Performance | `performance-analyst` | Sonnet | `backend`, `frontend`, `database`, `devops` | Slowdowns, expensive queries, APIs, rendering and resource consumption |
 
-### Powiązanie agentow ze skillami
+### How agents use skills
+- Specialized agents preload only the skills required for their role through the `skills:` field in YAML frontmatter.
+- `description` is used for agent selection and automatic routing; `skills:` adds domain instructions to the agent context after launch. These fields serve different purposes.
+- `technical-advisor` intentionally does not preload skills to keep its context neutral and lightweight. It can inspect available materials and ask the main session for missing information.
+- Do not preload every skill into an agent. Excessive preloading increases context and token use without guaranteeing better analysis.
+- Names in `skills:` must match skill directories available in the global configuration.
 
-- Agenci wyspecjalizowani pre-loaduja tylko skille potrzebne do swojej roli przez pole `skills:` w YAML frontmatter.
-- `description` sluzy do wyboru i automatycznego routingu agenta; `skills:` dolacza instrukcje domenowe do kontekstu agenta po jego uruchomieniu. Te pola pelnia rozne funkcje.
-- `technical-advisor` celowo nie pre-loaduje skilli, aby zachować neutralny, lekki kontekst. Moze analizowac dostępne materialy i prosic główna sesje o brakujace informacje.
-- Nie dodawaj agentowi wszystkich skilli. Nadmierny preload zwieksza zuzycie kontekstu i tokenów, a nie gwarantuje lepszej analizy.
-- Nazwy w `skills:` musza odpowiadac katalogom skilli dostepnym w globalnej konfiguracji.
+### Agent boundaries
+All agents listed above have the restricted tool set `Read, Grep, Glob` and `permissionMode: plan`. They do not receive write tools or Bash. Their role is analysis and recommendation, not implementation. This is a technical tool restriction, not merely a prompt instruction.
 
-### Granice agentow
+There is no permanent Haiku agent. Perform routine operations without delegation when that is cheapest, or delegate to a lightweight agent only when the configuration and task genuinely benefit. Haiku remains an option for simple delegated tasks but is not automatically enforced by `CLAUDE.md`.
 
-Wszyscy powyzsi agenci maja ograniczony zestaw narzędzi `Read, Grep, Glob` oraz `permissionMode: plan`. Nie dostaja narzędzi zapisu ani Bash. Ich zadaniem jest analiza i rekomendacja, nie implementacja. To techniczne ograniczenie narzędzi, a nie tylko deklaracja w promptach.
+### Automatic selection and delegation rules
+- The main session should identify the task area and proactively delegate independent analysis to the agent whose `description` best matches the problem. The user does not need to name the agent.
+- Backend/frontend and material code changes: the main session implements; `code-reviewer` performs an independent review after implementation or before merging.
+- SQL, schemas, migrations and data consistency: use `database-reviewer`; escalate to Opus for data-architecture changes, high risk or complex concurrency.
+- Authentication, authorization, sensitive data and attack surface: use `security-reviewer`. Do not launch it for every code change; use it when the scope touches security boundaries.
+- Slowdowns and changes with material resource impact: use `performance-analyst`; require metrics/profiling before claiming an actual improvement.
+- Architecture, cross-system integrations and high-impact decisions: main session on Opus; use `technical-advisor` as an independent check when a second opinion reduces material risk.
+- DevOps: routine diagnostics may be handled by the main session or a suitable agent; use `technical-advisor`/Opus for infrastructure changes with a large blast radius.
+- Choose one default reviewer. Add a second only when it examines a different, independent risk dimension. Never launch all agents routinely.
+- After receiving results, the main session must critically verify them, resolve disagreements and summarize. Delegation does not transfer responsibility for the final outcome.
 
-Nie ma osobnego stalego agenta Haiku. Rutynowe operacje wykonuj bez delegowania, gdy to najtansze, albo deleguj do lekkiego agenta tylko wtedy, gdy dana konfiguracja i zadanie rzeczywiście na tym zyskuja. Haiku pozostaje wyborem dla prostych zadań delegowanych, ale nie jest automatycznie wymuszany przez plik CLAUDE.md.
+### Launching and verification
+Subagents are globally available after installation. In Claude Code, select them by name (for example, `technical-advisor`, `database-reviewer`) or ask the main session to delegate to the relevant type. Claude Code loads their definitions as subagents; restart the session after installation if new agents do not appear in the list.
 
-### Reguły automatycznego wyboru i delegowania
+The frontmatter model is the agent's target model. The actual model and availability depend on the Claude Code version, account and organization policies. Verify actual execution in the session interface or `/tasks`. Do not report delegation unless it actually occurred.
 
-- Główna sesja powinna rozpoznawac obszar zadania i proaktywnie delegować niezależną analizę do agenta, ktorego `description` najlepiej pasuje do problemu. Uzytkownik nie musi podawac nazwy agenta.
-- Backend/frontend i istotne zmiany kodu: główna sesja implementuje; `code-reviewer` wykonuje niezalezny przegląd po implementacji lub przed scaleniem.
-- SQL, schematy, migracje i spojność danych: `database-reviewer`; eskalacja do Opus przy zmianie architektury danych, wysokim ryzyku lub zlozonej współbieżności.
-- Uwierzytelnianie, autoryzacja, dane wrazliwe i powierzchnia ataku: `security-reviewer`. Nie uruchamiaj go do kazdej zmiany kodu, tylko gdy zakres dotyka granic bezpieczeństwa.
-- Spowolnienia i zmiany o istotnym wpływie na zasoby: `performance-analyst`; wymagaj metryk/profilowania, gdy wniosek ma stwierdzac rzeczywista poprawe.
-- Architektura, integrację wielosystemowe i decyzje o duzym wpływie: główna sesja Opus; `technical-advisor` jako niezależną kontrola, gdy druga opinia zmniejsza istotne ryzyko.
-- DevOps: typowa diagnostyka moze byc analizowana przez główna sesje lub odpowiedniego agenta; `technical-advisor`/Opus dla zmian infrastruktury o duzym promieniu oddzialywania.
-- Wybierz jednego agenta jako domyslnego recenzenta. Dodaj drugiego tylko wtedy, gdy sprawdza inny, niezalezny wymiar ryzyka. Nigdy nie uruchamiaj wszystkich agentow rutynowo.
-- Po otrzymaniu wyników główna sesja ma je krytycznie zweryfikować, rozstrzygnąć rozbieżności i podsumować. Delegowanie nie przenosi odpowiedzialności za końcowy wynik.
-
-### Uruchamianie i weryfikacja
-
-Subagenci sa dostepni globalnie po instalacji. W Claude Code wybieraj ich po nazwie (np. `technical-advisor`, `database-reviewer`) albo poproś główna sesje o delegowanie do konkretnego typu. Definicje sa ladowane przez Claude Code jako subagenci; po instalacji uruchom ponownie sesje, jeśli nowi agenci nie pojawiaja sie na liscie.
-
-Model z frontmatter jest modelem docelowym agenta. Rzeczywisty model i dostepnosc zależy od wersji Claude Code, konta i polityk organizacji; weryfikuj faktyczne wykonanie w interfejsie sesji lub `/tasks`. Nie raportuj delegowania, jeśli nie zostało wykonane.
-
-## Dokumentacja Claude Code
+## Claude Code documentation
 - [Custom subagents - model selection and configuration](https://code.claude.com/docs/en/sub-agents)
 - [Settings and model selection](https://code.claude.com/docs/en/settings)
 
-## Kontrola wykonania
-- W trakcie pracy sprawdzaj rzeczywisty model subagenta w widoku /tasks, jeśli jest dostepny w uzywanej wersji Claude Code.
-- Nie zakładaj, ze model zostal zmieniony tylko dlatego, ze polecenie o tym wspomnialo.
-- Raportuj delegowanie tylko wtedy, gdy rzeczywiście zostało wykonane.
+## Execution checks
+- During work, check the actual subagent model in the `/tasks` view when available in the installed Claude Code version.
+- Do not assume the model changed merely because a prompt mentioned it.
+- Report delegation only when it actually happened.
 
-## Zasada nadrzedna
-Dobieraj najmniejszy model, ktory wiarygodnie wykona dane zadanie. Zachowuj Opus dla rozumowania, architektury i decyzji o wysokiej stawce; korzystaj z Sonnet do solidnej analizy i Haiku do prostych, powtarzalnych operacji.
+## Overriding principle
+Choose the smallest model that can reliably perform the task. Reserve Opus for reasoning, architecture and high-stakes decisions; use Sonnet for solid analysis and Haiku for simple, repeatable operations.

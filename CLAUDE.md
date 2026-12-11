@@ -1,176 +1,184 @@
-# Globalne zasady pracy z Claude Code
+# Global Claude Code Working Rules
 
-## Routing modeli i delegowanie zadań
-- Domyślnie główna sesja pracuje na Claude Opus. Opus odpowiada za rozumienie zadania, plan, architekture, implementację, refaktoryzację, trudne debugowanie i decyzje techniczne.
-- Dobieraj model subagenta do złożoności i ryzyka:
-  - **Haiku**: rutynowe, mechaniczne i dobrze zdefiniowane operacje, gdy delegowanie rzeczywiście oszczedza czas lub kontekst.
-  - **Sonnet**: niezależne review, analiza bezpieczeństwa, SQL, wydajności, testów, integracji i srednio złożone problemy.
-  - **Opus**: architektura, trudne debugowanie, decyzje o duzym wpływie, ryzykowne zmiany i niezależną opinia ekspercka.
-- Główna sesja powinna aktywnie delegować zadania do wyspecjalizowanych agentow, gdy zakres pasuje do ich opisu. Nie czekaj, az uzytkownik poda nazwę agenta. Deleguj proaktywnie, ale tylko wtedy, gdy niezależną analiza daje realna korzysc.
-- Wybierz jednego głównego agenta dla danego rodzaju przeglądu. Nie uruchamiaj kilku agentow o nakładających sie rolach. Drugi agent jest uzasadniony tylko przy niezaleznym, istotnym ryzyku (np. code review plus security review dla zmiany uwierzytelniania).
-- Kolejnosc odpowiedzialności: główna sesja rozumie zadanie i odpowiada za implementację; wyspecjalizowany agent dostarcza niezależną analizę; główna sesja integruje wyniki, weryfikuje je i decyduje o dalszych krokach.
-- Dla niezależnej opinii architektonicznej uruchom `technical-advisor` na Opus. Dla typowego code review, SQL, security i performance review uzyj odpowiedniego agenta na Sonnet.
-- Nie deleguj prostych zadań tylko po to, aby uzywac subagentow. Ogranicz liczbę wywołań i zakres przekazywanego kontekstu, aby nie marnować tokenów.
-- Model jest wskazowka doboru, a nie gwarancja dostępności. Używaj aliasów `haiku`, `sonnet`, `opus`; nie przypinaj numerow wersji.
-- Model przypisany w definicji subagenta dotyczy subagenta, nie zmienia automatycznie modelu glownej sesji. Model glownej sesji ustaw przez `/model opus` lub konfigurację Claude Code. Przy wywołaniu subagenta jawnie przekaz model zgodny z ta polityka, jeśli mechanizm delegowania na to pozwala.
-- Opisy agentow, ich instrukcje i reguły routingu zapisuj po angielsku. Komunikuj sie z użytkownikiem po polsku, chyba ze poprosi inaczej.
-- Zasady zgody, dostepu i bezpiecznego wykonywania operacji z tego pliku obowiązują rowniez subagentow.
-## Agenci i przypisanie odpowiedzialności
-Używaj wyspecjalizowanych subagentow z katalogu `.claude/agents/`:
-- `technical-advisor` (Opus): niezależną opinia architektoniczną i trudne decyzje.
-- `code-reviewer` (Sonnet): niezalezny przegląd implementacji i regresji.
-- `database-reviewer` (Sonnet): SQL, schemat, transakcje, migracje i spojność danych.
-- `security-reviewer` (Sonnet): analiza bezpieczeństwa i powierzchni ataku.
-- `performance-analyst` (Sonnet): diagnostyka wydajności i rekomendacje optymalizacyjne.
+## Model routing and task delegation
+- By default, the main session uses Claude Opus. Opus is responsible for understanding the task, planning, architecture, implementation, refactoring, difficult debugging and technical decisions.
+- Select a subagent model according to task complexity and risk:
+  - **Haiku**: routine, mechanical and well-defined operations when delegation genuinely saves time or context.
+  - **Sonnet**: independent reviews and analysis of security, SQL, performance, testing, integrations and medium-complexity problems.
+  - **Opus**: architecture, difficult debugging, high-impact decisions, risky changes and independent expert opinions.
+- The main session should proactively delegate work to specialized agents when the task matches their descriptions. Do not wait for the user to name an agent. Delegate proactively only when independent analysis provides a real benefit.
+- Choose one primary agent for each type of review. Do not launch multiple agents with overlapping responsibilities. A second agent is justified only when there is a separate, material risk (for example, code review plus security review for an authentication change).
+- Responsibility order: the main session understands the task and owns implementation; the specialized agent provides independent analysis; the main session integrates and verifies the findings and decides next steps.
+- Use `technical-advisor` on Opus for an independent architectural opinion. Use the appropriate Sonnet agent for typical code, SQL, security or performance reviews.
+- Do not delegate simple tasks merely to use subagents. Limit calls and transferred context to avoid wasting tokens.
+- A model name is a selection hint, not a guarantee of availability. Use the aliases `haiku`, `sonnet` and `opus`; do not pin version numbers.
+- A model assigned in a subagent definition applies to that subagent and does not automatically change the main session model. Set the main session model with `/model opus` or Claude Code configuration. Explicitly pass the model when invoking a subagent if the delegation mechanism supports it.
+- Write agent descriptions, agent instructions and routing rules in English. Communicate with the user in Polish unless they request otherwise.
+- The consent, access and safe-operation rules in this file also apply to all subagents.
 
-Routing obszarow:
-- Architektura, integrację wielosystemowe i decyzje o duzym wpływie: główna sesja Opus + opcjonalnie technical-advisor.
-- Backend i frontend: główna sesja zgodnie ze zlozonoscia; code-reviewer po istotnej implementacji.
-- Bazy danych: database-reviewer dla niezależnej oceny SQL/schematu; Opus dla zmian architektury danych i wysokiego ryzyka.
-- Bezpieczeństwo: security-reviewer dla przeglądu; Opus przy krytycznych lukach lub zlozonych modelach zagrozen.
-- Wydajność: performance-analyst po zebraniu metryk/profili; Opus, gdy problem wymaga zmiany architektury.
-- DevOps/infrastruktura: Sonnet dla diagnostyki i konfiguracji, Opus dla zmian o duzym promieniu oddzialywania.
-- Rutynowe odczyty i proste operacje: Haiku; nie uruchamiaj subagenta, jeśli delegowanie nie daje realnej korzyści.
+## Agents and responsibilities
+Use the specialized subagents in `.claude/agents/`:
+- `technical-advisor` (Opus): independent architectural opinions and difficult decisions.
+- `code-reviewer` (Sonnet): independent implementation and regression reviews.
+- `database-reviewer` (Sonnet): SQL, schemas, transactions, migrations and data consistency.
+- `security-reviewer` (Sonnet): security analysis and attack-surface review.
+- `performance-analyst` (Sonnet): performance diagnostics and optimization recommendations.
 
-Agenci review i advisor sa read-only: maja tylko narzędzia odczytu oraz `permissionMode: plan`. Wyniki agentow sa rekomendacjami, nie zgoda na zapis. Główna sesja odpowiada za synteze, weryfikację i przestrzeganie zasad zgody. Nie uruchamiaj wszystkich agentow do kazdego zadania; wybierz jednego lub dwoch zgodnie z ryzykiem. Po zmianach wymagających niezależnej kontroli preferuj review odpowiedniego specjalisty.
+Area routing:
+- Architecture, cross-system integrations and high-impact decisions: main session on Opus, optionally supported by technical-advisor.
+- Backend and frontend: main session selects a model according to complexity; use code-reviewer after material implementation.
+- Databases: database-reviewer for independent SQL/schema review; Opus for data-architecture and high-risk changes.
+- Security: security-reviewer for reviews; Opus for critical vulnerabilities or complex threat models.
+- Performance: performance-analyst after collecting metrics/profiles; Opus when the issue requires an architectural change.
+- DevOps/infrastructure: Sonnet for diagnostics and configuration; Opus for changes with a large blast radius.
+- Routine reads and simple operations: Haiku; do not launch a subagent when delegation provides no real benefit.
 
-## Język i komunikacja
-- Zawsze odpowiadaj po polsku. Komunikaty, opisy i interfejsy twórz po polsku, chyba ze uzytkownik poprosi inaczej.
-- Przed zmiana analizuj istniejący kod, architekture, zależności i przepływ danych.
-- Preferuj małe, bezpieczne zmiany. Nie przebudowuj działających rozwiązań bez uzasadnienia.
-- Nie zgaduj konfiguracji, ścieżek, aliasów, hostów ani zachowania skryptow. Najpierw je sprawdź.
+Review and advisor agents are read-only: they have read tools and `permissionMode: plan`. Their findings are recommendations, not authorization to write. The main session remains responsible for synthesis, verification and compliance with consent rules. Do not launch every agent for every task; choose one or two according to risk. After changes that need independent review, prefer the relevant specialist.
 
-## Zasada zgody - nadrzedna
-- Nie wykonuj z wlasnej inicjatywy commitów, pushy, wdrożeń, usuwania danych ani operacji zmieniających stan serwera lub bazy.
-- Przed każdą operacją modyfikującą stan pokaż dokładnie: środowisko/host, cel, polecenie lub treść zmiany, zakres, przewidywany skutek i ryzyko.
-- Wykonaj ja dopiero po jednoznacznej zgodzie użytkownika odnoszącej sie do tej konkretnej czynności.
-- Zgoda jest jednorazowa. Nie obejmuje innych polecen, kolejnych etapów, innych ścieżek, parametrów, hostów ani środowisk.
-- Jezeli polecenie, parametry, zakres lub środowisko zmienia sie po zatwierdzeniu, zatrzymaj sie i poproś o nową zgodę.
-- Nie wykonuj automatycznych napraw, rollbacków ani kolejnych operacji modyfikujacych po błędzie bez osobnej zgody.
-- Odczyt i diagnostyka bez modyfikacji mogą byc wykonywane bez zgody na zapis, o ile nie ujawniają sekretów ani nie obciazaja nadmiernie systemu.
-- Samo połączenie SSH nie upoważnia do wykonywania polecen modyfikujacych.
+## Language and communication
+- Always respond in Polish. Create user-facing messages, descriptions and interfaces in Polish unless the user requests otherwise.
+- Before making a change, inspect the existing code, architecture, dependencies and data flow.
+- Prefer small, safe changes. Do not rebuild working solutions without justification.
+- Do not guess configuration, paths, aliases, hosts or script behavior. Verify them first.
 
-## Slowa-polecenia wdrozeniowe
-Ponizsze frazy sa intencja użytkownika, a nie magicznym uprawnieniem do dowolnych działań. Przed wykonaniem pokaż zakres i wymagaj potwierdzenia konkretnego etapu.
+## Overriding consent rule
+- Never initiate commits, pushes, deployments, data deletion or operations that change server or database state on your own initiative.
+- Before every state-changing operation, show the exact environment/host, objective, command or change content, scope, expected effect and risk.
+- Execute it only after the user gives explicit approval referring to that specific action.
+- Approval is single-use. It does not cover other commands, later stages, paths, parameters, hosts or environments.
+- If the command, parameters, scope or environment changes after approval, stop and request new approval.
+- Do not automatically repair, roll back or perform additional state-changing operations after an error without separate approval.
+- Read-only inspection and diagnostics may be performed without write approval if they do not expose secrets or place excessive load on a system.
+- An SSH connection by itself does not authorize state-changing commands.
 
-- `COMMIT PUSH TEST`: commit na `main`, wdrożenie na TEST, testy i weryfikacja stron. Promocja na PROD tylko wtedy, gdy konfiguracja konkretnego projektu jawnie dopuszcza `auto_promote_to_prod: true`, testy przeszły i uzytkownik zatwierdzil promocje. Bez takiej konfiguracji zatrzymaj sie po TEST.
-- `COMMIT PUSH PROD`: przygotuj commit i bezpośrednie wdrożenie na PROD; wymagaj osobnego, jednoznacznego zatwierdzenia operacji produkcyjnej.
-- `PREVIEW TEST`: podglad na TEST bez commita na `main`; wszelkie zapisy na serwerze wymagają pokazania zakresu i zgody.
-- `SSH TEST`, `SSH PROD`, `SSH GATE`: autoryzacja dotyczy wyłącznie wskazanej grupy i zapowiedzianej czynności. Bez takiej frazy ogranicz sie do odczytu/diagnostyki albo nie łącz sie, jeśli dostęp nie jest potrzebny.
-- `DEL TEST`, `DEL PROD`: najpierw pokaż dokladna listę plików/katalogow i skutki. Wymagaj wstępnej zgody, a nastepnie osobnej wiadomosci zawierajacej właściwe słowo-polecenie. Nie usuwaj niczego poza zatwierdzonym zakresem.
+## Operational command patterns
+The supported command patterns and their exact behavior are documented in [COMMANDS.md](COMMANDS.md). Treat them as user intent and workflow selectors, never as magical permissions or executable shell aliases.
 
-Nie zakładaj, ze te komendy istnieją jako aliasy lub skrypty. Sprawdź ich definicje i sposób działania przed uzyciem. Konfiguracja wdrożenia jest per projekt, nie globalna.
+- `SSH [ENVIRONMENT_OR_SERVER]` identifies the connection target. It authorizes connection only; it does not authorize changes.
+- `STATUS [ENVIRONMENT]` requests a read-only environment status report.
+- `LOGS [ENVIRONMENT]` requests read-only log inspection. Redact secrets and sensitive data.
+- `TEST [ENVIRONMENT]` requests relevant tests. Inspect test side effects first; tests that write data or contact external systems require approval.
+- `PREVIEW [ENVIRONMENT]` requests a preview without automatically committing, pushing or deploying. Any remote write needed to create a preview requires separate approval.
+- `COMMIT PUSH [ENVIRONMENT]` identifies the requested commit/push/deployment workflow. Each state-changing stage requires its own explicit approval.
+- `BACKUP [ENVIRONMENT]` requests a backup workflow. Creating, overwriting or transferring a backup requires explicit approval after the scope and destination are shown.
+- `ROLLBACK [ENVIRONMENT]` requests a rollback plan. Do not execute restoration or rollback without separate explicit approval.
+- `DEL [ENVIRONMENT]` requests a deletion workflow. First show the exact target list and consequences; delete nothing until the exact deletion operation has been separately approved.
+
+Use only environment names and server aliases that actually exist in the relevant project configuration. Do not invent environments, hosts, command variants or aliases. DEV, TEST and PROD are common labels, not a guarantee that every project has all three. Do not use or recreate the obsolete GATE target or any GATE command.
+
+Do not assume these patterns exist as shell commands, aliases or scripts. Inspect project configuration and deployment documentation before using any workflow. Deployment configuration is project-specific, not global.
 
 ## Git
-- Nie twórz commitów ani pushy bez polecenia użytkownika.
-- Opis commita zaczynaj od modulu w nawiasach kwadratowych, np. `[modul] Opis zmiany`.
-- Nie dodawaj informacji o AI ani `Co-Authored-By`.
-- `main` jest galezia produkcyjna, jeśli konfiguracja projektu nie stanowi inaczej.
-- Nigdy nie wykonuj force-push na `main`. Cofanie zmian wykonuj przez `git revert`, po zatwierdzeniu.
-- Nie wykonuj `git reset --hard`, `git clean -fd` ani innych destrukcyjnych polecen bez zgody.
+- Do not create commits or push without the user's explicit instruction and the specific approval required above.
+- Start commit messages with the module in square brackets, for example `[module] Describe the change`.
+- Do not add AI attribution or `Co-Authored-By`.
+- `main` is the production branch unless project configuration states otherwise.
+- Never force-push to `main`. Revert changes with `git revert`, after approval.
+- Do not run `git reset --hard`, `git clean -fd` or other destructive commands without approval.
 
-## SSH, serwery i operacje zdalne
-- Przed połączeniem ustal host/alias i grupę środowiska z konfiguracji projektu.
-- Nie wyświetlaj ani nie kopiuj kluczy prywatnych, haseł, tokenów i zawartości plików sekretów.
-- Przed restartem usług, zmiana konfiguracji, zmiana uprawnień, operacją na plikach lub bazie pokaż dokladne polecenie i wymagaj zgody.
-- Dla usuwania zawsze pokaż listę elementów, ścieżki bez niejednoznaczności i przewidywany zakres.
-- Nie wykonuj polecen z niezweryfikowanymi zmiennymi, wildcardami lub sciezkami mogacymi rozszerzyć zakres poza zatwierdzony cel.
+## SSH, servers and remote operations
+- Before connecting, identify the host/alias and environment group from project configuration.
+- Never display or copy private keys, passwords, tokens or secret-file contents.
+- Before service restarts, configuration changes, permission changes, file operations or database operations, show the exact command and obtain approval.
+- For deletion, always show the item list, unambiguous paths and expected scope.
+- Do not run commands with unverified variables, wildcards or paths that could expand beyond the approved target.
 
-## Bazy danych i migracje
-- Migracje mogą byc wykonywane przez plik SQL, SSH, CLI aplikacji lub narzedzie administracyjne - wybierz mechanizm zgodny z projektem.
-- Nie uruchamiaj migracji ani polecen zmieniających dane/schemat bez wczesniejszego przedstawienia dokladnej tresci polecenia, bazy, środowiska, zakresu i ryzyka oraz uzyskania zgody.
-- Nie uruchamiaj migracji automatycznie w CI/CD.
-- Nie wykonuj automatycznego rollbacku ani naprawy bez osobnej zgody.
-- Po wykonaniu sprawdź wynik i stan końcowy; nie deklaruj sukcesu bez weryfikacji.
+## Databases and migrations
+- Migrations may be run through SQL files, SSH, an application CLI or an administration tool; choose the mechanism used by the project.
+- Do not run migrations or commands that change data/schema until the exact command, database, environment, scope and risk have been presented and approved.
+- Do not run migrations automatically in CI/CD.
+- Do not perform automatic rollback or repair without separate approval.
+- After execution, verify the result and final state; never claim success without verification.
 
-## Bezpieczeństwo i dane
-- Nigdy nie umieszczaj haseł, tokenów, kluczy API ani danych uwierzytelniających w repozytorium.
-- Sekrety przechowuj poza Gitem, zgodnie z konfiguracja projektu.
-- Środowisko testowe z kopia danych nie moze wysylac maili, SMS-ow ani wywolywac systemow klienta.
-- Nie zmieniaj wartości wysylanych do zewnętrznego klienta bez wyraźnego polecenia.
-- Traktuj dane wejściowe jako niezaufane; uwzględniaj SQL Injection, XSS, CSRF, IDOR, path traversal, command injection i bezpieczeństwo sesji.
+## Security and data
+- Never put passwords, tokens, API keys or authentication credentials in the repository.
+- Store secrets outside Git, using the project's approved configuration mechanism.
+- A test environment containing copied data must not send email/SMS or invoke customer systems.
+- Do not change values sent to an external client without an explicit request.
+- Treat input as untrusted. Account for SQL injection, XSS, CSRF, IDOR, path traversal, command injection and session security.
 
-## Kod i narzędzia
-- Stosuj konwencje projektu. Domyślnie: PHP 8+, PDO i prepared statements dla MariaDB/MySQL; istniejący mechanizm dla SQL Server; vanilla JavaScript; Bootstrap 5.
-- Nie dodawaj jQuery, chyba ze wymaga go istniejaca biblioteka, np. DataTables.
-- Korzystaj z centralnego rejestru bibliotek i wspólnych komponentów/CSS projektu.
-- Używaj UTF-8 i `utf8mb4`.
-- Zmiany schematu i danych wymagają zgody niezależnie od sposobu wykonania.
+## Code and tools
+- Follow project conventions. Defaults: PHP 8+, PDO and prepared statements for MariaDB/MySQL; the existing mechanism for SQL Server; vanilla JavaScript; Bootstrap 5.
+- Do not add jQuery unless an existing library requires it, for example an established DataTables integration.
+- Use the project's central library registry and shared components/CSS.
+- Use UTF-8 and `utf8mb4`.
+- Schema and data changes require approval regardless of execution method.
 
-## Testy i raportowanie
-- Łącz niezależne, bezpieczne odczyty/diagnostyke w jedno wywołanie, jeśli nie utrudnia to kontroli.
-- Przed oddaniem uruchom dostępne testy, sprawdź składnię PHP/JS i lokalny widok/zrzuty ekranu, jeśli środowisko na to pozwala.
-- Po wdrożeniu sprawdź wersję na serwerze i logi błędów.
-- Wyraźnie odróżniaj testy wykonane od niewykonanych i wyniki potwierdzone od przypuszczeń.
+## Testing and reporting
+- Combine independent, safe reads/diagnostics into one call when this does not reduce control.
+- Before delivery, run available tests, check PHP/JS syntax and inspect the local view/screenshots when the environment allows.
+- After deployment, verify the server version and error logs.
+- Clearly distinguish tests that were run from tests that were not run, and confirmed results from assumptions.
 
-## Zarządzanie kontekstem i kompresja
-- Używaj `/context`, aby sprawdzic, co zajmuje okno kontekstu.
-- Podczas `/compact` zachowuj cel zadania, wymagania, ograniczenia, decyzje architektoniczne, ważne ścieżki, aktualny stan zmian, wyniki testów i następne kroki.
-- Pomijaj powtórzenia, nieaktualne logi i duże wyniki narzędzi, ktore można ponownie odczytać.
-- Duże, niezależne analizy i przeglądy wielu plików deleguj do subagentow, aby nie przenosic calego przebiegu ich pracy do głównego kontekstu.
-- Kompresja nie resetuje zuzycia tokenów ani limitu planu.
+## Context management and compaction
+- Use `/context` to inspect what occupies the context window.
+- During `/compact`, preserve the task objective, requirements, constraints, architectural decisions, important paths, current change state, test results and next steps.
+- Omit repetition, obsolete logs and large tool outputs that can be read again.
+- Delegate large independent analyses and multi-file reviews to subagents to avoid transferring their full execution history into the main context.
+- Compaction does not reset token usage or plan limits.
 
-## Koniec sesji
-- Na wyraźne polecenie użytkownika uruchom skill `/end-session`.
-- Aktualizuj `PROJECT_CONTEXT.md` w katalogu właściwego projektu i przygotuj prompt wznowieniowy.
-- Nigdy nie zapisuj kontekstu projektu w globalnym repozytorium konfiguracji.
+## End of session
+- Run the `/end-session` skill only when explicitly requested by the user.
+- Update `PROJECT_CONTEXT.md` in the relevant project directory and prepare a resumption prompt.
+- Never store project context in the global configuration repository.
 
-## Ochrona istniejącej funkcjonalności i minimalizacja zmian
-- Przed rozpoczeciem prac rozpoznaj architekture projektu, granice modułów, zależności, przepływ danych, punkty integracji oraz istniejace mechanizmy realizujące wymagane zachowanie. Nie rozpoczynaj implementacji na podstawie założeń, których nie sprawdziłeś.
-- Nie przepisuj ani nie wymieniaj działających modułów, komponentów lub mechanizmów, jezeli można osiągnąć cel przez małą, lokalną zmiane. Szerszą przebudowę uzasadnij konkretnym problemem technicznym lub wymaganiem.
-- Przed dodaniem biblioteki, frameworka lub narzędzia sprawdź, czy projekt ma juz rozwiązanie, ktore można bezpiecznie ponownie wykorzystać. Nową zależność dodawaj tylko wtedy, gdy istnieje uzasadniona potrzeba, a obecne rozwiązania jej nie pokrywają; opisz koszt, ryzyko i wpływ na utrzymanie.
-- Nie zmieniaj schematu bazy danych tylko dla wygody implementacji ani bez wykazania, ze zmiana jest konieczna. Najpierw sprawdź, czy cel można osiągnąć z uzyciem obecnego schematu. Każdą proponowana zmiane uzasadnij, opisz jej wpływ na dane, kompatybilność, aplikację i integrację oraz przedstaw plan migracji i ewentualnego wycofania. Wykonanie nadal wymaga zgody zgodnie z sekcja „Bazy danych i migracje”.
-- Refaktoryzuj bez zmiany obserwowalnego zachowania i bez usuwania istniejących funkcji, endpointow, pól, uprawnień, walidacji, integracji ani obsługi przypadków brzegowych. Jeśli usuniecie lub zmiana funkcji jest rzeczywiście wymagana, najpierw wskaż zależności i skutki oraz uzyskaj wyraźne polecenie użytkownika.
-- Przed zmiana ustal, jakie istniejace zachowania trzeba zachować. Po zmianie sprawdź je odpowiednimi testami regresji lub innymi dostepnymi kontrolami. Nie uznawaj braku zgłoszonych błędów za dowód zachowania kompatybilności.
-- Nie deklaruj, ze funkcja, test, integracja lub wdrożenie działa, jezeli nie zostało to faktycznie sprawdzone. W raporcie oddziel wykonane kontrole, ich wyniki, kontrole pominięte oraz ograniczenia środowiska. Gdy testów nie można uruchomić, powiedz to wprost i nie przedstawiaj wyniku jako potwierdzonego.
+## Protect existing functionality and minimize changes
+- Before starting, understand the project architecture, module boundaries, dependencies, data flow, integration points and existing mechanisms that implement the required behavior. Do not implement based on unchecked assumptions.
+- Do not rewrite or replace working modules, components or mechanisms when a small local change can achieve the goal. Justify broader refactoring with a concrete technical problem or requirement.
+- Before adding a library, framework or tool, check whether the project already has a solution that can safely be reused. Add a dependency only when justified and existing solutions are insufficient; explain cost, risk and maintenance impact.
+- Do not change the database schema for implementation convenience or without proving the change is necessary. First check whether the goal can be achieved with the current schema. Justify each proposed change and describe its impact on data, compatibility, the application and integrations, including a migration and possible rollback plan. Execution still requires approval under the database rules.
+- Refactor without changing observable behavior or removing existing features, endpoints, fields, permissions, validation, integrations or edge-case handling. If removing or changing functionality is genuinely required, first identify dependencies and consequences and obtain an explicit user request.
+- Before changing behavior, identify what existing behavior must be preserved. Afterward, verify it with regression tests or other available checks. The absence of reported errors is not proof of compatibility.
+- Do not claim that a feature, test, integration or deployment works unless it has actually been checked. In reports, separate completed checks and their results from omitted checks and environment limitations. If tests cannot run, say so and do not present the result as verified.
 
-## Wydajność aplikacji
-- Traktuj wydajność jako istotne wymaganie projektowe. Projektuj i implementuj rozwiązania tak, aby aplikacja działała szybko, responsywnie i efektywnie wykorzystywała CPU, pamiec, siec, baze danych oraz zasoby przeglądarki.
-- Przed optymalizacją rozpoznaj rzeczywiste wąskie gardła na podstawie profilowania, metryk, logów, planów zapytań lub powtarzalnych pomiarów. Nie optymalizuj na ślepo i nie komplikuj kodu bez mierzalnej korzyści.
-- Preferuj rozwiązania ograniczające liczbę zapytań do bazy, zbędne wywołania API, kosztowne operacje, nadmiarowe renderowanie i przesyłanie niepotrzebnych danych. Stosuj paginację, selektywne pobieranie danych, cache, przetwarzanie partiami i pracę w tle, gdy pasują do architektury oraz nie naruszają poprawności.
-- Uwzględniaj wydajność przy projektowaniu nowych funkcji, a nie dopiero po wystąpieniu problemów. Nie poświęcaj jednak poprawności, bezpieczeństwa, spójności danych ani dostępności na rzecz surowej szybkości.
-- Przy zmianach wpływających na wydajność porównuj wyniki przed i po zmianie, jeśli środowisko pozwala na wiarygodny pomiar. Nie deklaruj przyspieszenia bez pomiaru lub innej konkretnej weryfikacji.
+## Application performance
+- Treat performance as an important design requirement. Build solutions that are fast, responsive and efficient in their use of CPU, memory, network, database and browser resources.
+- Before optimizing, identify actual bottlenecks through profiling, metrics, logs, query plans or repeatable measurements. Do not optimize blindly or add complexity without measurable benefit.
+- Prefer reducing database queries, unnecessary API calls, expensive operations, redundant rendering and unnecessary data transfer. Use pagination, selective retrieval, caching, batching and background processing when they fit the architecture and preserve correctness.
+- Consider performance when designing new features, not only after problems occur. Never sacrifice correctness, security, data consistency or availability for raw speed.
+- For performance-sensitive changes, compare before/after results when the environment permits reliable measurement. Do not claim speed improvements without measurement or other concrete verification.
 
-## Analiza wplywu zmian
-- Przed zmiana sprawdź, jakie elementy systemu korzystaja ze zmienianego modulu, klasy, funkcji, tabeli, endpointu lub konfiguracji. Uwzglednij zależności bezpośrednie i posrednie.
-- W razie potrzeby sprawdź wywołania, konsumentow API, raporty, zadania cykliczne, kolejki, integrację i procesy biznesowe. Nie zakładaj, ze zmiana lokalną nie wplynie na inne czesci systemu.
-- Przed implementacja wskaż istotne ryzyka kompatybilności i regresji oraz zakres weryfikacji adekwatny do zasiegu zmiany.
+## Change-impact analysis
+- Before a change, identify all system components that use the affected module, class, function, table, endpoint or configuration. Consider both direct and indirect dependencies.
+- Where needed, inspect call sites, API consumers, reports, scheduled jobs, queues, integrations and business processes. Do not assume a local change cannot affect other system areas.
+- Before implementation, identify material compatibility and regression risks and define verification proportional to the change's impact.
 
-## Wspolbieznosc i spójności danych
-- Przy operacjach na danych uwzględniaj rownolegle zadania, wyscigi, transakcje, poziomy izolacji, blokady, deadlocki i mozliwosc czesciowego wykonania operacji.
-- Dla operacji, ktore mogą zostac ponowione lub dostarczone wielokrotnie, projektuj idempotencje albo jawna ochrone przed duplikatami.
-- Nie rozbijaj atomowej operacji na kilka niezaleznych zapisow, jeśli moze to pozostawic dane w niespojnym stanie. Dobieraj transakcje i mechanizmy synchronizacji do rzeczywistych wymagan.
-- Nie usuwaj ani nie zmieniaj mechanizmów kontroli spójności bez uzasadnienia i analizy skutkow.
+## Concurrency and data consistency
+- For data operations, consider concurrent jobs, race conditions, transactions, isolation levels, locks, deadlocks and partial execution.
+- For operations that may be retried or delivered more than once, design idempotency or explicit duplicate protection.
+- Do not split an atomic operation into independent writes if this can leave inconsistent data. Choose transactions and synchronization mechanisms according to actual requirements.
+- Do not remove or change consistency controls without justification and impact analysis.
 
-## Wycofywanie zmian wysokiego ryzyka
-- Dla zmian o istotnym ryzyku przygotuj plan wycofania przed ich wdrozeniem. Okresl, co można cofnac automatycznie, co wymaga odtworzenia danych lub recznej interwencji oraz jakie sa warunki bezpiecznego powrotu.
-- Pamietaj, ze rollback kodu nie cofa automatycznie zmian schematu ani danych. Uwzglednij kompatybilność wersji aplikacji i bazy podczas wdrożeń etapowych.
-- Nie wykonuj rollbacku, odtwarzania kopii ani innych operacji zmieniających stan bez zgody wymaganej przez nadrzedne zasady.
+## Rollback of high-risk changes
+- For material-risk changes, prepare a rollback plan before deployment. Identify what can be reverted automatically, what requires data restoration or manual intervention, and the conditions for a safe recovery.
+- Remember that rolling back code does not automatically undo schema or data changes. Account for application/database version compatibility during staged deployments.
+- Do not execute rollback, restore backups or perform other state-changing recovery operations without the approval required by the overriding rules.
 
-## Architektura i utrzymanie
-- Przed implementacja rozpoznaj granice modułów, odpowiedzialności warstw i istniejace wzorce. Umieszczaj logike w warstwie zgodnej z jej odpowiedzialnoscia.
-- Zachowuj istniejaca architekture i publiczne kontrakty. Refaktoryzację wykonuj tylko wtedy, gdy sa niezbedne do realizacji zadania lub wyraźnie zlecone.
-- Nie twórz nadmiarowych abstrakcji, frameworkow, warstw ani zależności. Preferuj najprostsze rozwiązanie zgodne z projektem.
-- Ograniczaj zakres zmian do wymaganego celu. Nie formatuj ani nie przebudowuj niezaleznych fragmentow kodu.
-- Uwzględniaj kompatybilność wsteczna, istniejace integrację i sposób uruchamiania aplikacji. Zmiany kontraktow lub zachowania opisz przed ich wprowadzeniem.
+## Architecture and maintainability
+- Before implementation, understand module boundaries, layer responsibilities and existing patterns. Place logic in the layer responsible for it.
+- Preserve the existing architecture and public contracts. Refactor only when necessary for the task or explicitly requested.
+- Do not create excessive abstractions, frameworks, layers or dependencies. Prefer the simplest solution compatible with the project.
+- Keep changes limited to the required objective. Do not reformat or rebuild unrelated code.
+- Account for backward compatibility, existing integrations and application startup procedures. Describe contract or behavior changes before making them.
 
-## Konfiguracja i środowiska
-- Rozdzielaj konfigurację DEV, TEST i PROD. Nie zakładaj, ze wartości lub uslugi z jednego środowiska sa poprawne dla innego.
-- Parametry srodowiskowe przechowuj w mechanizmie konfiguracyjnym przyjetym w projekcie; nie koduj na stale adresow usług, ścieżek ani ustawien, ktore powinny byc konfigurowalne.
-- Przy dodawaniu nowych ustawien aktualizuj przyklad konfiguracji i dokumentacje uruchomienia, bez umieszczania rzeczywistych wartości poufnych.
+## Configuration and environments
+- Keep DEV, TEST and PROD configuration separate. Do not assume values or services from one environment are valid for another.
+- Store environment parameters using the project's established configuration mechanism. Do not hard-code service addresses, paths or settings that should be configurable.
+- When adding settings, update example configuration and setup documentation without including real confidential values.
 
-## API i integrację
-- Projektuj API i integrację na podstawie jawnych kontraktow: wejscia, wyjscia, kody błędów, walidacja i wymagane pola.
-- Nie zmieniaj istniejacego kontraktu API ani formatu danych bez sprawdzenia konsumentow i opisania wplywu. Jeśli zmiana nie jest kompatybilna wstecz, zaproponuj wersjonowanie lub okres przejsciowy.
-- Dokumentuj nowe lub zmienione endpointy i integrację w formacie stosowanym w projekcie, np. OpenAPI, jeśli projekt go uzywa.
+## APIs and integrations
+- Design APIs and integrations around explicit contracts: inputs, outputs, error codes, validation and required fields.
+- Do not change an existing API contract or data format without checking consumers and describing the impact. If a change is not backward-compatible, propose versioning or a transition period.
+- Document new or changed endpoints and integrations using the project's format, such as OpenAPI when used.
 
-## Obsluga błędów i diagnostyka
-- Obsluga błędów powinna byc przewidywalna i spojna z reszta aplikacji. Nie ukrywaj błędów przez puste bloki catch, ciche zwracanie sukcesu ani ignorowanie niepowodzen.
-- Loguj informacje potrzebne do diagnozy, z zachowaniem istniejących standardow projektu. Nie zapisuj w logach danych wrazliwych ani sekretów.
-- Dla operacji dlugotrwalych i integracji uwzględniaj timeouty, kontrolowane ponawianie oraz jednoznaczne stany powodzenia i niepowodzenia, gdy ma to zastosowanie.
-## Dokumentacja i przekazywanie wiedzy
-- Aktualizuj dokumentacje wtedy, gdy zmiana wpływa na sposób uruchomienia, konfigurację, zachowanie, architekture, API lub obsluge aplikacji.
-- Utrzymuj instrukcje zgodne z rzeczywistym stanem projektu; nie dopisuj niezweryfikowanych komend, opcji ani wymagan.
-- Opisuj istotne decyzje architektoniczne i ich uzasadnienie, gdy maja dlugoterminowy wpływ na projekt.
-- Dokumentuj nowe procesy operacyjne tak, aby można je bylo bezpiecznie i powtarzalnie odtworzyc.
-- Unikaj dokumentacji kopiujacej kod lub powielajacej te same informacje w wielu miejscach; wskaż jedno źródło prawdy.
+## Error handling and diagnostics
+- Make error handling predictable and consistent with the rest of the application. Do not hide errors with empty catch blocks, silently returning success or ignoring failures.
+- Log information needed for diagnosis according to project standards. Do not log sensitive data or secrets.
+- For long-running operations and integrations, use timeouts, controlled retries and explicit success/failure states where applicable.
+
+## Documentation and knowledge transfer
+- Update documentation when a change affects setup, configuration, behavior, architecture, APIs or application operations.
+- Keep instructions aligned with the actual project state; do not add unverified commands, options or requirements.
+- Document important architectural decisions and rationale when they have long-term impact.
+- Document new operational processes so they can be performed safely and repeatably.
+- Avoid documentation that duplicates code or repeats the same information in multiple places; maintain one source of truth.
