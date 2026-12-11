@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux / Bash
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate Bash syntax
+        run: |
+          bash -n install.sh
+          bash -n uninstall.sh
+          bash -n tests/linux-installer-lifecycle.sh
+
+      - name: Validate package manifest
+        run: |
+          jq -e '
+            .schema_version == 1 and
+            .package == "claude-global-config" and
+            (.managed_components.skills | type == "array") and
+            (.managed_components.agents | type == "array")
+          ' CGC-MANIFEST.json
+
+      - name: Run installer audit in isolated directory
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          temp_root="$(mktemp -d)"
+          trap 'rm -rf -- "$temp_root"' EXIT
+          export CLAUDE_CONFIG_DIR="$temp_root/claude-config"
+          bash install.sh --audit
+          test ! -e "$CLAUDE_CONFIG_DIR"
+
+      - name: Run install and uninstall lifecycle smoke test
+        shell: bash
+        run: |
+          command -v script >/dev/null 2>&1 || { echo "util-linux script command is required" >&2; exit 1; }
+          bash tests/linux-installer-lifecycle.sh
+
+  windows-powershell:
+    name: Windows / Windows PowerShell 5.1
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Parse PowerShell scripts with Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $scripts = @('install.ps1', 'uninstall.ps1')
+          foreach ($script in $scripts) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              (Join-Path $PWD $script),
+              [ref]$tokens,
+              [ref]$errors
+            ) | Out-Null
+            if ($errors.Count -gt 0) {
+              $details = ($errors | ForEach-Object { $_.ToString() }) -join "`n"
+              throw "PowerShell parse errors in $script :`n$details"
+            }
+          }
+
+      - name: Validate package manifest
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $manifest = Get-Content -LiteralPath 'CGC-MANIFEST.json' -Raw | ConvertFrom-Json
+          if ($manifest.schema_version -ne 1 -or $manifest.package -ne 'claude-global-config') {
+            throw 'Invalid package manifest.'
+          }
+          if ($manifest.managed_components.skills.Count -eq 0 -or $manifest.managed_components.agents.Count -eq 0) {
+            throw 'Manifest must declare managed skills and agents.'
+          }
+
+      - name: Run installer audit in isolated directory
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tempRoot = Join-Path ([IO.Path]::GetTempPath()) ("cgc-ci-" + [guid]::NewGuid().ToString('N'))
+          $configRoot = Join-Path $tempRoot 'claude-config'
+          New-Item -ItemType Directory -Path $tempRoot | Out-Null
+          try {
+            $env:CLAUDE_CONFIG_DIR = $configRoot
+            & (Join-Path $PWD 'install.ps1') -Audit
+            if (Test-Path -LiteralPath $configRoot) {
+              throw 'Audit mode unexpectedly created the target configuration directory.'
+            }
+          }
+          finally {
+            Remove-Item Env:\CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue
+            if (Test-Path -LiteralPath $tempRoot) {
+              Remove-Item -LiteralPath $tempRoot -Recurse -Force
+            }
+          }
