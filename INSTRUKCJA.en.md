@@ -95,7 +95,19 @@ Linux / WSL: `./install.sh --audit`
 
 Windows PowerShell: `./install.ps1 -Audit`
 
-To audit the latest GitHub version without installing it, use the remote installer with `--audit` (Linux) or `-Audit` (PowerShell), using the installation commands above.
+To audit the latest GitHub version without installing it, use:
+
+Linux / WSL:
+```bash
+curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/install.sh | bash -s -- --audit
+```
+
+Windows PowerShell (execute in the current session without launching a second script file):
+```powershell
+$source = (Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1' -UseBasicParsing).Content
+$source = $source -replace '(?m)\A#requires[^\r\n]*\r?\n', ''
+& ([scriptblock]::Create($source)) -Audit
+```
 
 ## 5. Using skills in projects
 
@@ -149,7 +161,7 @@ curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/un
 irm https://raw.githubusercontent.com/vderka/claude-global-config/main/uninstall.ps1 | iex
 ```
 
-The uninstaller removes only skills listed in the package manifest. It creates a backup and requires confirmation before removal. It does not remove the global `CLAUDE.md` file or skills outside the manifest.
+The uninstaller removes only skills listed in the installed-skill manifest and agent definitions explicitly marked as managed by CGC. It creates a backup, requires confirmation and preserves the global `CLAUDE.md`, unmanaged skills and local agent definitions.
 
 ## 9. Available skills
 
@@ -173,7 +185,7 @@ The installer copies subagent definitions from `.claude/agents/` to `~/.claude/a
 
 The main session defaults to Opus. Haiku handles routine operations, Sonnet handles independent reviews and technical analysis, and Opus handles complex decisions and architecture advice. The technical advisor should run on Opus. See [MODEL_ROUTING.md](MODEL_ROUTING.md) for the full policy.
 
-## 11. Session context management
+## 12. Session context management
 
 - `/end-session` updates `PROJECT_CONTEXT.md` in the project root.
 - `/start-session` reads that file, checks the current project state and resumes unresolved tasks.
@@ -184,8 +196,8 @@ The main session defaults to Opus. Haiku handles routine operations, Sonnet hand
 - `/clear` starts a new conversation. Run `/end-session` first if you need to preserve project state.
 - Context compaction does not reset token usage or plan limits.
 
-## 12. Security and operational scope
+## 13. Security and operational scope
 
-The installer and uninstaller display their execution plan and require confirmation before modifying files. The uninstaller removes only skills managed by this package.
+The installer and uninstaller display their execution plan and require confirmation before modifying files. The uninstaller removes only manifest-listed skills and agent definitions explicitly marked as managed by CGC; unmanaged skills and local agent definitions are preserved.
 
 Installing skills does not authorize system-level changes, database operations, service modifications or application deployments.

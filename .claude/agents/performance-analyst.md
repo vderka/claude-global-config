@@ -5,6 +5,9 @@ model: sonnet
 tools: Read, Grep, Glob
 permissionMode: plan
 maxTurns: 18
+metadata:
+  owner: CGC
+  package: claude-global-config
 skills:
   - backend
   - frontend

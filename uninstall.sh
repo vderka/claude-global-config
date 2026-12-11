@@ -5,11 +5,8 @@ set -Eeuo pipefail
 
 SCRIPT_PATH="${BASH_SOURCE[0]:-}"
 SCRIPT_DIR=""
-if [[ -f "$SCRIPT_PATH" ]]; then
-  SCRIPT_DIR="$(cd -- "$(dirname -- "$SCRIPT_PATH")" && pwd -P)"
-fi
-
-if [[ -z "$SCRIPT_DIR" || ! -d "$SCRIPT_DIR/.claude/skills" ]]; then
+if [[ -f "$SCRIPT_PATH" ]]; then SCRIPT_DIR="$(cd -- "$(dirname -- "$SCRIPT_PATH")" && pwd -P)"; fi
+if [[ -z "$SCRIPT_DIR" || ! -d "$SCRIPT_DIR/.claude/skills" || ! -f "$SCRIPT_DIR/CGC-MANIFEST.json" ]]; then
   command -v curl >/dev/null 2>&1 || { echo "Wymagany jest curl." >&2; exit 1; }
   command -v tar >/dev/null 2>&1 || { echo "Wymagany jest tar." >&2; exit 1; }
   TMP_DIR="$(mktemp -d)"
@@ -24,65 +21,95 @@ fi
 
 DEST="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 TARGET="$DEST/skills"
+TARGET_AGENTS="$DEST/agents"
 MANIFEST="$DEST/.claude-global-config-managed-skills"
 PACKAGE_MANIFEST="$DEST/.claude-global-config-manifest.json"
-
 if [[ ! -f "$MANIFEST" ]]; then
   echo "Nie znaleziono manifestu instalacji: $MANIFEST"
   echo "Nie mozna bezpiecznie ustalic, ktore skille naleza do tego pakietu. Niczego nie usunieto."
   exit 0
 fi
-
 mapfile -t MANAGED < "$MANIFEST"
 declare -A SEEN=()
 for name in "${MANAGED[@]}"; do
-  [[ "$name" =~ ^[A-Za-z0-9._-]+$ && "$name" != "." && "$name" != ".." ]] || {
-    echo "Nieprawidlowa nazwa w manifescie: $name" >&2
-    exit 1
-  }
+  [[ "$name" =~ ^[A-Za-z0-9._-]+$ && "$name" != "." && "$name" != ".." ]] || { echo "Nieprawidlowa nazwa w manifescie: $name" >&2; exit 1; }
   [[ -z "${SEEN[$name]+x}" ]] || { echo "Powtorzona nazwa w manifescie: $name" >&2; exit 1; }
   SEEN["$name"]=1
 done
+AGENTS=()
+if [[ -d "$TARGET_AGENTS" ]]; then
+  while IFS= read -r -d '' file; do
+    if grep -Fq 'owner: CGC' "$file" && grep -Fq 'package: claude-global-config' "$file"; then AGENTS+=("${file##*/}"); fi
+  done < <(find "$TARGET_AGENTS" -maxdepth 1 -type f -name '*.md' -print0)
+fi
 
 echo "Konfiguracja: $DEST"
 echo "Skille zarzadzane przez ten pakiet:"
 if (("${#MANAGED[@]}" == 0)); then echo "  (brak)"; fi
 for name in "${MANAGED[@]}"; do
-  if [[ -d "$TARGET/$name" ]]; then
-    echo "  - $name (zostanie usuniety)"
-  else
-    echo "  - $name (nie istnieje)"
-  fi
+  if [[ -d "$TARGET/$name" ]]; then echo "  - $name (zostanie usuniety)"; else echo "  - $name (nie istnieje)"; fi
 done
-echo
+echo "Agenci oznaczeni jako zarzadzani przez CGC:"
+if (("${#AGENTS[@]}" == 0)); then echo "  (brak; pozostale definicje zostana zachowane)"; fi
+for name in "${AGENTS[@]}"; do echo "  - $name"; done
 echo "CLAUDE.md nie zostanie usuniety ani zmieniony."
-echo "Skille spoza manifestu pozostana nietkniete."
-printf 'Usunac wymienione skille i manifest? [t/N] ' > /dev/tty
+echo "Skille i agenci spoza pakietu pozostana nietkniete."
+[[ -r /dev/tty ]] || { echo "Brak terminala interaktywnego; niczego nie usunieto." >&2; exit 1; }
+printf 'Usunac wymienione skille, agenty i manifesty CGC? [t/N] ' > /dev/tty
 IFS= read -r answer < /dev/tty || answer=""
-[[ "$answer" =~ ^([tT]|[tT][aA][kK]|[yY]|[yY][eE][sS])$ ]] || {
-  echo "Anulowano. Nie wykonano zmian."
-  exit 0
-}
+[[ "$answer" =~ ^([tT]|[tT][aA][kK]|[yY]|[yY][eE][sS])$ ]] || { echo "Anulowano. Nie wykonano zmian."; exit 0; }
 
 mkdir -p "$DEST"
 LOCK="$DEST/.claude-global-config-uninstall.lock"
 mkdir "$LOCK" 2>/dev/null || { echo "Inna operacja moze juz dzialac (blokada: $LOCK)." >&2; exit 1; }
 STAMP="$(date +%Y%m%d-%H%M%S)-$$"
 BACKUP="$DEST/backup-claude-global-config-uninstall-$STAMP"
-cleanup() { rmdir "$LOCK" 2>/dev/null || true; }
-trap cleanup EXIT
+REMOVED_SKILLS=()
+REMOVED_AGENTS=()
+MANIFEST_REMOVED=0
+PACKAGE_MANIFEST_REMOVED=0
+rollback_uninstall() {
+  local status=$?
+  local failed=0
+  if (( status != 0 )); then
+    for name in "${REMOVED_SKILLS[@]}"; do
+      if [[ -d "$BACKUP/$name" ]]; then mkdir -p "$TARGET"; cp -a "$BACKUP/$name" "$TARGET/" || failed=1; fi
+    done
+    for name in "${REMOVED_AGENTS[@]}"; do
+      if [[ -f "$BACKUP/agents/$name" ]]; then mkdir -p "$TARGET_AGENTS"; cp -a "$BACKUP/agents/$name" "$TARGET_AGENTS/" || failed=1; fi
+    done
+    if (( MANIFEST_REMOVED == 1 )) && [[ -f "$BACKUP/managed-skills-manifest" ]]; then cp -a "$BACKUP/managed-skills-manifest" "$MANIFEST" || failed=1; fi
+    if (( PACKAGE_MANIFEST_REMOVED == 1 )) && [[ -f "$BACKUP/CGC-MANIFEST.json" ]]; then cp -a "$BACKUP/CGC-MANIFEST.json" "$PACKAGE_MANIFEST" || failed=1; fi
+    if (( failed == 0 )); then echo "Deinstalacja przerwana; przywrocono usuniete elementy. Backup: $BACKUP" >&2
+    else echo "BLAD KRYTYCZNY: rollback niepelny. Reczna weryfikacja wymagana. Backup: $BACKUP" >&2; fi
+  fi
+  rmdir "$LOCK" 2>/dev/null || true
+  return "$status"
+}
+trap rollback_uninstall EXIT
 mkdir -m 700 "$BACKUP"
-
+mkdir -p "$BACKUP/agents"
 for name in "${MANAGED[@]}"; do
   path="$TARGET/$name"
   if [[ -d "$path" ]]; then
-    cp -a -- "$path" "$BACKUP/"
+    cp -a "$path" "$BACKUP/"
+    REMOVED_SKILLS+=("$name")
     rm -rf -- "$path"
   fi
 done
-cp -a -- "$MANIFEST" "$BACKUP/managed-skills-manifest"
+for name in "${AGENTS[@]}"; do
+  path="$TARGET_AGENTS/$name"
+  cp -a "$path" "$BACKUP/agents/"
+  REMOVED_AGENTS+=("$name")
+  rm -f -- "$path"
+done
+cp -a "$MANIFEST" "$BACKUP/managed-skills-manifest"
 rm -f -- "$MANIFEST"
-if [[ -f "$PACKAGE_MANIFEST" ]]; then cp -a -- "$PACKAGE_MANIFEST" "$BACKUP/CGC-MANIFEST.json"; rm -f -- "$PACKAGE_MANIFEST"; fi
-
+MANIFEST_REMOVED=1
+if [[ -f "$PACKAGE_MANIFEST" ]]; then
+  cp -a "$PACKAGE_MANIFEST" "$BACKUP/CGC-MANIFEST.json"
+  rm -f -- "$PACKAGE_MANIFEST"
+  PACKAGE_MANIFEST_REMOVED=1
+fi
 echo "Deinstalacja zakonczona."
-echo "Backup usunietych skilli i manifestu: $BACKUP"
+echo "Backup usunietych skilli, agentow i manifestow: $BACKUP"

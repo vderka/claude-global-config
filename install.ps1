@@ -57,6 +57,25 @@ if (-not (Test-Path -LiteralPath $SourcePackageManifest -PathType Leaf)) { throw
 $Expected = @(Get-ChildItem -LiteralPath $Source -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') } | ForEach-Object Name | Sort-Object -Unique)
 $ExpectedAgents = @(Get-ChildItem -LiteralPath $SourceAgents -File -Filter '*.md' | ForEach-Object Name | Sort-Object -Unique)
 if ($ExpectedAgents.Count -eq 0) { throw 'Nie znaleziono definicji agentow.' }
+foreach ($AgentFile in $ExpectedAgents) {
+    $TargetAgent = Join-Path $TargetAgents $AgentFile
+    if (Test-Path -LiteralPath $TargetAgent -PathType Leaf) {
+        $IsCgcAgent = (Select-String -LiteralPath $TargetAgent -SimpleMatch 'owner: CGC' -Quiet) -and
+            (Select-String -LiteralPath $TargetAgent -SimpleMatch 'package: claude-global-config' -Quiet)
+        if (-not $IsCgcAgent) {
+            $LegacySource = [IO.File]::ReadAllText((Join-Path $SourceAgents $AgentFile))
+            $LegacySource = [regex]::Replace($LegacySource, '(?m)^metadata:\r?\n  owner: CGC\r?\n  package: claude-global-config\r?\n', '')
+            $ExistingContent = [IO.File]::ReadAllText($TargetAgent)
+            $CrLf = [string][char]13 + [char]10
+            $NewLine = [string][char]10
+            $LegacySource = $LegacySource.Replace($CrLf, $NewLine)
+            $ExistingContent = $ExistingContent.Replace($CrLf, $NewLine)
+            if ($ExistingContent -cne $LegacySource) {
+                throw "Conflict: unmanaged or locally modified agent '$AgentFile' already exists; it will not be overwritten."
+            }
+        }
+    }
+}
 if ($Expected.Count -eq 0) { throw 'Nie znaleziono skillow do instalacji.' }
 
 $Previous = @()

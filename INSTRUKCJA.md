@@ -95,7 +95,19 @@ Linux / WSL: `./install.sh --audit`
 
 Windows PowerShell: `./install.ps1 -Audit`
 
-Aby sprawdzić najnowszą wersję z GitHuba bez instalowania, użyj zdalnego instalatora z parametrem `--audit` (Linux) lub `-Audit` (PowerShell), zgodnie z poleceniami w sekcji instalacji.
+Aby sprawdzić najnowszą wersję z GitHuba bez instalowania:
+
+Linux / WSL:
+```bash
+curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/install.sh | bash -s -- --audit
+```
+
+Windows PowerShell (bez uruchamiania drugiego pliku .ps1):
+```powershell
+$source = (Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1' -UseBasicParsing).Content
+$source = $source -replace '(?m)\A#requires[^\r\n]*\r?\n', ''
+& ([scriptblock]::Create($source)) -Audit
+```
 
 ## 5. Używanie w projektach
 
@@ -149,7 +161,7 @@ curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/un
 irm https://raw.githubusercontent.com/vderka/claude-global-config/main/uninstall.ps1 | iex
 ```
 
-Deinstalator usuwa wyłącznie skille wymienione w manifeście pakietu. Przed usunięciem tworzy kopię zapasową i wymaga potwierdzenia. Nie usuwa globalnego pliku `CLAUDE.md` ani skilli spoza manifestu.
+Deinstalator usuwa wyłącznie skille wymienione w manifeście instalacyjnym oraz definicje agentów jawnie oznaczone jako zarządzane przez CGC. Przed usunięciem tworzy kopię zapasową i wymaga potwierdzenia. Zachowuje globalny plik `CLAUDE.md`, niezależne skille i lokalne definicje agentów.
 
 ## 9. Dostępne skille
 
@@ -188,6 +200,6 @@ Komendy wskazują zamiar i środowisko, ale nie stanowią zgody na zmianę stanu
 
 ## 14. Bezpieczeństwo i zakres operacji
 
-Instalator i deinstalator prezentują plan działania i wymagają potwierdzenia przed modyfikacją plików. Deinstalator usuwa tylko skille zarządzane przez ten pakiet.
+Instalator i deinstalator prezentują plan działania i wymagają potwierdzenia przed modyfikacją plików. Deinstalator usuwa tylko skille z manifestu oraz agentów oznaczonych jako zarządzani przez CGC; zachowuje lokalne definicje.
 
 Nie należy traktować instalacji skilli jako zgody na zmiany systemowe, operacje na bazach danych, modyfikacje usług ani wdrożenia aplikacji.
