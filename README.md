@@ -1,66 +1,72 @@
 # Claude Code - globalna konfiguracja i skille
 
-Repozytorium jest źródłem prawdy dla globalnych instrukcji i skillów Claude Code. Instalatory aktualizują skille zarządzane przez repozytorium, pozostawiając pozostałe lokalne skille bez zmian.
+Repozytorium jest źródłem prawdy dla globalnych instrukcji i skillów Claude Code. Skille instalowane są w katalogu użytkownika Claude Code, więc są dostępne w każdym projekcie.
 
-## Zawartość
+## Instalacja przez npm (zalecana)
 
-- `CLAUDE.md` - globalne zasady pracy;
-- `.claude/skills/` - skille zarządzane centralnie;
-- `install.sh` / `install.ps1` - interaktywny instalator i audyt;
-- `update.sh` / `update.ps1` - bezpieczna aktualizacja z gałęzi `main`;
-- `INSTRUKCJA.md` - instrukcja instalacji.
+Wymagany Node.js 18 lub nowszy oraz npm.
 
-## Instalacja
+```bash
+npm install --global claude-global-config
+claude-global install
+```
 
-### Linux / WSL
+Możesz też używać aliasu `claude-global-config` zamiast `claude-global`.
 
-    git clone https://github.com/vderka/claude-global-config.git ~/claude-global-config
-    cd ~/claude-global-config
-    chmod +x install.sh update.sh
-    ./install.sh --audit
-    ./install.sh
+## Komendy
 
-### Windows PowerShell 5.1+
+| Komenda | Działanie |
+|---|---|
+| `claude-global install` | Interaktywnie instaluje lub aktualizuje globalne skille |
+| `claude-global audit` | Pokazuje plan zmian bez modyfikowania plików |
+| `claude-global update` | Aktualizuje pakiet npm, a następnie uruchamia instalator |
+| `claude-global list` | Pokazuje skille dołączone do pakietu i zainstalowane lokalnie |
+| `claude-global version` | Wyświetla wersję pakietu |
 
-    git clone https://github.com/vderka/claude-global-config.git "$HOME\claude-global-config"
-    cd "$HOME\claude-global-config"
-    .\install.ps1 -Audit
-    .\install.ps1
+Instalator zachowuje dotychczasowe mechanizmy: manifest zarządzanych skilli, osobne pytania o usuwanie starych skilli, potwierdzenie planu, backup i staging. Skille spoza manifestu pozostają nietknięte.
 
-## Aktualizacja
+## Dostępność w każdym projekcie
 
-- Linux / WSL: `./update.sh`
-- Windows: `.\update.ps1`
+Instalacja jest globalna. Nie trzeba kopiować katalogu `.claude/skills` do poszczególnych repozytoriów ani uruchamiać instalatora ponownie.
 
-Aktualizatory działają wyłącznie na gałęzi `main`, wymagają czystego katalogu roboczego i wykonują `git pull --ff-only origin main`. Nie wykonają pulla, jeśli wykryją lokalne zmiany lub inną gałąź.
+```bash
+cd ~/projekty/moj-projekt
+claude
+```
 
-## Jak działa instalator
+## Katalog konfiguracji
 
-1. Porównuje skille w repozytorium z lokalnymi.
-2. Pokazuje nowe i aktualizowane skille, skille zarządzane wcześniej, których nie ma już w repozytorium, oraz dodatkowe skille lokalne.
-3. Dla każdego nieaktualnego skilla zarządzanego pyta osobno, czy go usunąć. Domyślna odpowiedź to pozostawienie.
-4. Pokazuje podsumowanie i wymaga potwierdzenia całego planu.
-5. Tworzy kopię zapasową, przygotowuje zmiany w katalogu tymczasowym i dopiero potem podmienia katalog skillów.
+Domyślnie używany jest katalog `~/.claude`. Można go zmienić zmienną środowiskową `CLAUDE_CONFIG_DIR`.
 
-Skille spoza manifestu nigdy nie są usuwane ani nadpisywane przez instalator. Jeśli manifest nie istnieje, istniejące katalogi nie są automatycznie uznawane za zarządzane. Usuwanie jest możliwe tylko dla nazw zapisanych w manifeście.
+## Instalacja ze źródeł (alternatywa)
 
-## Audyt
+Linux / WSL:
 
-- Linux: `./install.sh --audit`
-- Windows: `.\install.ps1 -Audit`
+```bash
+git clone https://github.com/vderka/claude-global-config.git ~/claude-global-config
+cd ~/claude-global-config
+chmod +x install.sh update.sh
+./install.sh --audit
+./install.sh
+```
 
-Audyt jest tylko do odczytu: nie tworzy katalogów, backupów ani plików. Nie pyta o usuwanie i nie modyfikuje konfiguracji.
+Windows PowerShell 5.1+:
+
+```powershell
+git clone https://github.com/vderka/claude-global-config.git "$HOME\claude-global-config"
+cd "$HOME\claude-global-config"
+.\install.ps1 -Audit
+.\install.ps1
+```
 
 ## Skille
 
-| Skill | Zastosowanie |
-|---|---|
-| `koniec-sesji` | zapis kontekstu i prompt wznowieniowy |
-| `php-mariadb` | PHP, MariaDB/MySQL, SQL Server, JavaScript i Bootstrap |
-| `environment-manager` | audyt wersji, bibliotek, pakietów i usług |
-| `test-runner` | rozpoznawanie i uruchamianie testów |
-| `project-bootstrap` | przygotowanie środowiska projektu |
+- `koniec-sesji` - zapis kontekstu i prompt wznowieniowy;
+- `php-mariadb` - PHP, MariaDB/MySQL, SQL Server, JavaScript i Bootstrap;
+- `environment-manager` - audyt wersji, bibliotek, pakietów i usług;
+- `test-runner` - rozpoznawanie i uruchamianie testów;
+- `project-bootstrap` - przygotowanie środowiska projektu.
 
-## Bezpieczeństwo
+## Wymagania platformowe
 
-Instalator nie usuwa pluginów, ustawień, uprawnień, historii ani skillów spoza manifestu. Backup pozostaje w katalogu konfiguracji. Nie zapisuj sekretów, tokenów ani kluczy prywatnych w repozytorium.
+Instalator npm uruchamia Bash na Linux/WSL oraz Windows PowerShell 5.1+ na Windows. Aktualizacja pakietu wymaga dostępu do npm registry. Instalacja ze źródeł pozostaje dostępna niezależnie od npm.

@@ -1,0 +1,38 @@
+{
+  "name": "claude-global-config",
+  "version": "1.0.0",
+  "description": "Global Claude Code instructions and skills installer",
+  "main": "bin/claude-global.js",
+  "bin": {
+    "claude-global": "bin/claude-global.js",
+    "claude-global-config": "bin/claude-global.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin/",
+    ".claude/",
+    "CLAUDE.md",
+    "install.sh",
+    "install.ps1"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vderka/claude-global-config.git"
+  },
+  "homepage": "https://github.com/vderka/claude-global-config#readme",
+  "bugs": {
+    "url": "https://github.com/vderka/claude-global-config/issues"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "skills",
+    "global-config",
+    "cli"
+  ]
+}
