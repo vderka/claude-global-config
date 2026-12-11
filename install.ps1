@@ -57,20 +57,20 @@ if (-not (Test-Path -LiteralPath $SourcePackageManifest -PathType Leaf)) { throw
 $Expected = @(Get-ChildItem -LiteralPath $Source -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') } | ForEach-Object Name | Sort-Object -Unique)
 $ExpectedAgents = @(Get-ChildItem -LiteralPath $SourceAgents -File -Filter '*.md' | ForEach-Object Name | Sort-Object -Unique)
 if ($ExpectedAgents.Count -eq 0) { throw 'Nie znaleziono definicji agentow.' }
-$LegacyPackageInstall = $false
-if (Test-Path -LiteralPath $PackageManifest -PathType Leaf) {
-    try {
-        $InstalledPackage = Get-Content -LiteralPath $PackageManifest -Raw | ConvertFrom-Json
-        $LegacyPackageInstall = ($InstalledPackage.package -eq 'claude-global-config')
-    } catch { throw "Nie mozna odczytac istniejacego manifestu pakietu: $_" }
-}
 foreach ($AgentFile in $ExpectedAgents) {
     $TargetAgent = Join-Path $TargetAgents $AgentFile
     if (Test-Path -LiteralPath $TargetAgent -PathType Leaf) {
         $IsCgcAgent = (Select-String -LiteralPath $TargetAgent -SimpleMatch 'owner: CGC' -Quiet) -and
             (Select-String -LiteralPath $TargetAgent -SimpleMatch 'package: claude-global-config' -Quiet)
-        if (-not $IsCgcAgent -and -not $LegacyPackageInstall) {
-            throw "Conflict: unmanaged agent '$AgentFile' already exists; it will not be overwritten."
+        if (-not $IsCgcAgent) {
+            $LegacySource = [IO.File]::ReadAllText((Join-Path $SourceAgents $AgentFile))
+            $LegacySource = [regex]::Replace($LegacySource, '(?m)^metadata:\r?\n  owner: CGC\r?\n  package: claude-global-config\r?\n', '')
+            $ExistingContent = [IO.File]::ReadAllText($TargetAgent)
+            $LegacySource = $LegacySource.Replace("\`r\`n", "\`n")
+            $ExistingContent = $ExistingContent.Replace("\`r\`n", "\`n")
+            if ($ExistingContent -cne $LegacySource) {
+                throw "Conflict: unmanaged or locally modified agent '$AgentFile' already exists; it will not be overwritten."
+            }
         }
     }
 }
