@@ -25,6 +25,7 @@ fi
 DEST="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 TARGET="$DEST/skills"
 MANIFEST="$DEST/.claude-global-config-managed-skills"
+PACKAGE_MANIFEST="$DEST/.claude-global-config-manifest.json"
 
 if [[ ! -f "$MANIFEST" ]]; then
   echo "Nie znaleziono manifestu instalacji: $MANIFEST"
@@ -81,6 +82,7 @@ for name in "${MANAGED[@]}"; do
 done
 cp -a -- "$MANIFEST" "$BACKUP/managed-skills-manifest"
 rm -f -- "$MANIFEST"
+if [[ -f "$PACKAGE_MANIFEST" ]]; then cp -a -- "$PACKAGE_MANIFEST" "$BACKUP/CGC-MANIFEST.json"; rm -f -- "$PACKAGE_MANIFEST"; fi
 
 echo "Deinstalacja zakonczona."
 echo "Backup usunietych skilli i manifestu: $BACKUP"
