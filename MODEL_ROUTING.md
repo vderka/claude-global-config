@@ -55,6 +55,40 @@ Nie eskaluj kazdego zadania. Rutynowe poprawki, proste CRUD, formatowanie, odczy
 - Alias modelu nie przypina konkretnej wersji. Claude Code rozwiazuje alias do aktualnie dostepnego modelu z danej rodziny.
 - Nie wpisuj na stale numerow wersji modeli w globalnej polityce. Weryfikuj aktualne mozliwosci w dokumentacji Claude Code i ustawieniach konta.
 
+## Agenci projektowi i routing funkcjonalny
+
+Repozytorium zawiera gotowe definicje subagentow w `.claude/agents/`. Instalator kopiuje je do `~/.claude/agents/` (albo do katalogu wskazanego przez `CLAUDE_CONFIG_DIR`), zachowujac pozostale lokalne definicje agentow.
+
+| Obszar / potrzeba | Agent | Model | Kiedy uruchamiac |
+|---|---|---|---|
+| Architektura i niezalezna opinia | `technical-advisor` | Opus | Decyzje wielowarstwowe, istotne ryzyko, trudny problem, druga opinia |
+| Code review | `code-reviewer` | Sonnet | Po istotnej implementacji, przed scaleniem lub przy diagnozie regresji |
+| Baza danych | `database-reviewer` | Sonnet | SQL, indeksy, transakcje, migracje, wspolbieznosc i integralnosc |
+| Bezpieczenstwo | `security-reviewer` | Sonnet | Uwierzytelnianie, autoryzacja, dane, API, integracje i powierzchnia ataku |
+| Wydajnosc | `performance-analyst` | Sonnet | Spowolnienia, kosztowne zapytania, API, renderowanie i zuzycie zasobow |
+
+### Granice agentow
+
+Wszyscy powyzsi agenci maja ograniczony zestaw narzedzi `Read, Grep, Glob` oraz `permissionMode: plan`. Nie dostaja narzedzi zapisu ani Bash. Ich zadaniem jest analiza i rekomendacja, nie implementacja. To techniczne ograniczenie narzedzi, a nie tylko deklaracja w promptach.
+
+Nie ma osobnego stalego agenta Haiku. Rutynowe operacje wykonuj bez delegowania, gdy to najtansze, albo deleguj do lekkiego agenta tylko wtedy, gdy dana konfiguracja i zadanie rzeczywiscie na tym zyskuja. Haiku pozostaje wyborem dla prostych zadan delegowanych, ale nie jest automatycznie wymuszany przez plik CLAUDE.md.
+
+### Reguly wyboru agenta
+
+- Backend/frontend: glowna sesja realizuje zadanie; `code-reviewer` wykonuje niezalezny przeglad istotnych zmian.
+- Architektura, integracje i decyzje o duzym wplywie: Opus; `technical-advisor` jako niezalezna kontrola, nie przy kazdym zadaniu.
+- SQL i zmiany danych: `database-reviewer`; eskalacja do Opus przy zmianie architektury danych, wysokim ryzyku lub zlozonej wspolbieznosci.
+- Bezpieczenstwo: `security-reviewer`; eskalacja do Opus przy krytycznym lub wielowarstwowym modelu zagrozen.
+- Wydajnosc: `performance-analyst`; wymagaj metryk/profilowania, gdy rekomendacja ma twierdzic, ze cos przyspieszy.
+- DevOps: Sonnet dla typowej diagnostyki; Opus dla zmian infrastruktury o duzym promieniu oddzialywania.
+- Nie uruchamiaj kilku agentow o nakladajacych sie rolach. Zwykle wystarczy jeden wyspecjalizowany reviewer; advisor dodawaj tylko przy istotnych decyzjach.
+
+### Uruchamianie i weryfikacja
+
+Subagenci sa dostepni globalnie po instalacji. W Claude Code wybieraj ich po nazwie (np. `technical-advisor`, `database-reviewer`) albo popros glowna sesje o delegowanie do konkretnego typu. Definicje sa ladowane przez Claude Code jako subagenci; po instalacji uruchom ponownie sesje, jesli nowi agenci nie pojawiaja sie na liscie.
+
+Model z frontmatter jest modelem docelowym agenta. Rzeczywisty model i dostepnosc zalezy od wersji Claude Code, konta i polityk organizacji; weryfikuj faktyczne wykonanie w interfejsie sesji lub `/tasks`. Nie raportuj delegowania, jesli nie zostalo wykonane.
+
 ## Dokumentacja Claude Code
 - [Custom subagents - model selection and configuration](https://code.claude.com/docs/en/sub-agents)
 - [Settings and model selection](https://code.claude.com/docs/en/settings)
