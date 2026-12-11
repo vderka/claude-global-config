@@ -12,18 +12,18 @@ $Target = Join-Path $Dest 'skills'
 $Manifest = Join-Path $Dest '.claude-global-config-managed-skills'
 $ClaudeSource = Join-Path $Root 'CLAUDE.md'
 
-if (-not (Test-Path -LiteralPath $Source -PathType Container)) { throw "Brak źródłowego katalogu: $Source" }
+if (-not (Test-Path -LiteralPath $Source -PathType Container)) { throw "Brak zrodlowego katalogu: $Source" }
 if (-not (Test-Path -LiteralPath $ClaudeSource -PathType Leaf)) { throw 'Brak CLAUDE.md.' }
 
 $Expected = @(Get-ChildItem -LiteralPath $Source -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') } | ForEach-Object Name | Sort-Object -Unique)
-if ($Expected.Count -eq 0) { throw 'Brak skillów w repozytorium.' }
+if ($Expected.Count -eq 0) { throw 'Brak skillow w repozytorium.' }
 
 $Previous = @()
 if (Test-Path -LiteralPath $Manifest -PathType Leaf) {
     $Previous = @(Get-Content -LiteralPath $Manifest | Where-Object { $_ -ne '' })
     foreach ($Name in $Previous) {
         if ($Name -in @('.', '..') -or $Name.Contains('/') -or $Name.Contains('\')) {
-            throw "Nieprawidłowy wpis w manifeście: $Name"
+            throw "Nieprawidlowy wpis w manifescie: $Name"
         }
     }
 }
@@ -58,24 +58,24 @@ foreach ($Name in $Expected) {
 if (-not (Test-Path -LiteralPath $Manifest -PathType Leaf)) { $Changed = $true }
 if ($Prune -and $Stale.Count -gt 0) { $Changed = $true }
 
-Write-Host "Źródło: $Source"
+Write-Host "Zrodlo: $Source"
 Write-Host "Cel: $Target"
 Write-Host "Skille repo: $($Expected -join ', ')"
-Write-Host "Skille zarządzane wcześniej: $(if ($Previous.Count) { $Previous -join ', ' } else { '(brak manifestu)' })"
-Write-Host "Nieaktualne skille zarządzane: $(if ($Stale.Count) { $Stale -join ', ' } else { '(brak)' })"
-Write-Host "Nieznane/lokalne skille (zostaną zachowane): $(if ($Extra.Count) { $Extra -join ', ' } else { '(brak)' })"
+Write-Host "Skille zarzadzane wczesniej: $(if ($Previous.Count) { $Previous -join ', ' } else { '(brak manifestu)' })"
+Write-Host "Nieaktualne skille zarzadzane: $(if ($Stale.Count) { $Stale -join ', ' } else { '(brak)' })"
+Write-Host "Nieznane/lokalne skille (zostana zachowane): $(if ($Extra.Count) { $Extra -join ', ' } else { '(brak)' })"
 if (-not (Test-Path -LiteralPath $Manifest -PathType Leaf)) {
-    Write-Warning 'Brak manifestu. Starsze instalacje nie są automatycznie uznawane za zarządzane.'
+    Write-Warning 'Brak manifestu. Starsze instalacje nie sa automatycznie uznawane za zarzadzane.'
 }
 
 if ($Audit) {
-    if ($Prune -and $Stale.Count -gt 0) { Write-Host "AUDYT: -Prune usunąłby: $($Stale -join ', ')" }
-    elseif ($Stale.Count -gt 0) { Write-Host 'AUDYT: wykryto nieaktualne skille; użyj -Audit -Prune, aby zobaczyć zakres czyszczenia.' }
+    if ($Prune -and $Stale.Count -gt 0) { Write-Host "AUDYT: -Prune usunalby: $($Stale -join ', ')" }
+    elseif ($Stale.Count -gt 0) { Write-Host 'AUDYT: wykryto nieaktualne skille; uzyj -Audit -Prune, aby zobaczyc zakres czyszczenia.' }
     elseif (-not $Changed) { Write-Host 'AUDYT: konfiguracja jest zgodna.' }
-    else { Write-Host 'AUDYT: wykryto brakujące lub różniące się pliki zarządzane.' }
+    else { Write-Host 'AUDYT: wykryto brakujace lub rozniace sie pliki zarzadzane.' }
     exit 0
 }
-if (-not $Changed) { Write-Host 'Brak zmian — instalacja nie jest potrzebna.'; exit 0 }
+if (-not $Changed) { Write-Host 'Brak zmian - instalacja nie jest potrzebna.'; exit 0 }
 
 $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $Backup = Join-Path $Dest "backup-claude-global-config-$Stamp"
@@ -100,7 +100,7 @@ if ($Prune) {
         $SkillTarget = Join-Path $Target $Name
         if (Test-Path -LiteralPath $SkillTarget -PathType Container) {
             Remove-Item -LiteralPath $SkillTarget -Recurse -Force
-            Write-Host "Usunięto nieaktualny skill zarządzany: $Name"
+            Write-Host "Usunieto nieaktualny skill zarzadzany: $Name"
         }
     }
     Set-Content -LiteralPath $Manifest -Value $Expected -Encoding utf8
@@ -111,6 +111,6 @@ else {
 }
 Copy-Item -LiteralPath $ClaudeSource -Destination $ClaudeTarget -Force
 Write-Host "Zainstalowano: $ClaudeTarget"
-Write-Host "Manifest zarządzanych skilli: $Manifest"
+Write-Host "Manifest zarzadzanych skilli: $Manifest"
 Write-Host 'Lokalne skille spoza manifestu pozostawiono bez zmian.'
-Write-Host 'Gotowe. Uruchom nową sesję Claude Code.'
+Write-Host 'Gotowe. Uruchom nowa sesje Claude Code.'

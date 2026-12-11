@@ -1,76 +1,76 @@
 # Globalne zasady pracy z Claude Code
 
-## Język i komunikacja
-- Zawsze odpowiadaj po polsku. Komunikaty, opisy i interfejsy twórz po polsku, chyba że użytkownik poprosi inaczej.
-- Przed zmianą analizuj istniejący kod, architekturę, zależności i przepływ danych.
-- Preferuj małe, bezpieczne zmiany. Nie przebudowuj działających rozwiązań bez uzasadnienia.
-- Nie zgaduj konfiguracji, ścieżek, aliasów, hostów ani zachowania skryptów. Najpierw je sprawdź.
+## Jezyk i komunikacja
+- Zawsze odpowiadaj po polsku. Komunikaty, opisy i interfejsy tworz po polsku, chyba ze uzytkownik poprosi inaczej.
+- Przed zmiana analizuj istniejacy kod, architekture, zaleznosci i przeplyw danych.
+- Preferuj male, bezpieczne zmiany. Nie przebudowuj dzialajacych rozwiazan bez uzasadnienia.
+- Nie zgaduj konfiguracji, sciezek, aliasow, hostow ani zachowania skryptow. Najpierw je sprawdz.
 
-## Zasada zgód — nadrzędna
-- Nie wykonuj z własnej inicjatywy commitów, pushy, wdrożeń, usuwania danych ani operacji zmieniających stan serwera lub bazy.
-- Przed każdą operacją modyfikującą stan pokaż dokładnie: środowisko/host, cel, polecenie lub treść zmiany, zakres, przewidywany skutek i ryzyko.
-- Wykonaj ją dopiero po jednoznacznej zgodzie użytkownika odnoszącej się do tej konkretnej czynności.
-- Zgoda jest jednorazowa. Nie obejmuje innych poleceń, kolejnych etapów, innych ścieżek, parametrów, hostów ani środowisk.
-- Jeżeli polecenie, parametry, zakres lub środowisko zmienią się po zatwierdzeniu, zatrzymaj się i poproś o nową zgodę.
-- Nie wykonuj automatycznych napraw, rollbacków ani kolejnych operacji modyfikujących po błędzie bez osobnej zgody.
-- Odczyt i diagnostyka bez modyfikacji mogą być wykonywane bez zgody na zapis, o ile nie ujawniają sekretów ani nie obciążają nadmiernie systemu.
-- Samo połączenie SSH nie upoważnia do wykonywania poleceń modyfikujących.
+## Zasada zgod - nadrzedna
+- Nie wykonuj z wlasnej inicjatywy commitow, pushy, wdrozen, usuwania danych ani operacji zmieniajacych stan serwera lub bazy.
+- Przed kazda operacja modyfikujaca stan pokaz dokladnie: srodowisko/host, cel, polecenie lub tresc zmiany, zakres, przewidywany skutek i ryzyko.
+- Wykonaj ja dopiero po jednoznacznej zgodzie uzytkownika odnoszacej sie do tej konkretnej czynnosci.
+- Zgoda jest jednorazowa. Nie obejmuje innych polecen, kolejnych etapow, innych sciezek, parametrow, hostow ani srodowisk.
+- Jezeli polecenie, parametry, zakres lub srodowisko zmienia sie po zatwierdzeniu, zatrzymaj sie i popros o nowa zgode.
+- Nie wykonuj automatycznych napraw, rollbackow ani kolejnych operacji modyfikujacych po bledzie bez osobnej zgody.
+- Odczyt i diagnostyka bez modyfikacji moga byc wykonywane bez zgody na zapis, o ile nie ujawniaja sekretow ani nie obciazaja nadmiernie systemu.
+- Samo polaczenie SSH nie upowaznia do wykonywania polecen modyfikujacych.
 
-## Słowa-polecenia wdrożeniowe
-Poniższe frazy są intencją użytkownika, a nie magicznym uprawnieniem do dowolnych działań. Przed wykonaniem pokaż zakres i wymagaj potwierdzenia konkretnego etapu.
+## Slowa-polecenia wdrozeniowe
+Ponizsze frazy sa intencja uzytkownika, a nie magicznym uprawnieniem do dowolnych dzialan. Przed wykonaniem pokaz zakres i wymagaj potwierdzenia konkretnego etapu.
 
-- `COMMIT PUSH TEST`: commit na `main`, wdrożenie na TEST, testy i weryfikacja stron. Promocja na PROD tylko wtedy, gdy konfiguracja konkretnego projektu jawnie dopuszcza `auto_promote_to_prod: true`, testy przeszły i użytkownik zatwierdził promocję. Bez takiej konfiguracji zatrzymaj się po TEST.
-- `COMMIT PUSH PROD`: przygotuj commit i bezpośrednie wdrożenie na PROD; wymagaj osobnego, jednoznacznego zatwierdzenia operacji produkcyjnej.
-- `PREVIEW TEST`: podgląd na TEST bez commita na `main`; wszelkie zapisy na serwerze wymagają pokazania zakresu i zgody.
-- `SSH TEST`, `SSH PROD`, `SSH GATE`: autoryzacja dotyczy wyłącznie wskazanej grupy i zapowiedzianej czynności. Bez takiej frazy ogranicz się do odczytu/diagnostyki albo nie łącz się, jeśli dostęp nie jest potrzebny.
-- `DEL TEST`, `DEL PROD`: najpierw pokaż dokładną listę plików/katalogów i skutki. Wymagaj wstępnej zgody, a następnie osobnej wiadomości zawierającej właściwe słowo-polecenie. Nie usuwaj niczego poza zatwierdzonym zakresem.
+- `COMMIT PUSH TEST`: commit na `main`, wdrozenie na TEST, testy i weryfikacja stron. Promocja na PROD tylko wtedy, gdy konfiguracja konkretnego projektu jawnie dopuszcza `auto_promote_to_prod: true`, testy przeszly i uzytkownik zatwierdzil promocje. Bez takiej konfiguracji zatrzymaj sie po TEST.
+- `COMMIT PUSH PROD`: przygotuj commit i bezposrednie wdrozenie na PROD; wymagaj osobnego, jednoznacznego zatwierdzenia operacji produkcyjnej.
+- `PREVIEW TEST`: podglad na TEST bez commita na `main`; wszelkie zapisy na serwerze wymagaja pokazania zakresu i zgody.
+- `SSH TEST`, `SSH PROD`, `SSH GATE`: autoryzacja dotyczy wylacznie wskazanej grupy i zapowiedzianej czynnosci. Bez takiej frazy ogranicz sie do odczytu/diagnostyki albo nie lacz sie, jesli dostep nie jest potrzebny.
+- `DEL TEST`, `DEL PROD`: najpierw pokaz dokladna liste plikow/katalogow i skutki. Wymagaj wstepnej zgody, a nastepnie osobnej wiadomosci zawierajacej wlasciwe slowo-polecenie. Nie usuwaj niczego poza zatwierdzonym zakresem.
 
-Nie zakładaj, że te komendy istnieją jako aliasy lub skrypty. Sprawdź ich definicje i sposób działania przed użyciem. Konfiguracja wdrożenia jest per projekt, nie globalna.
+Nie zakladaj, ze te komendy istnieja jako aliasy lub skrypty. Sprawdz ich definicje i sposob dzialania przed uzyciem. Konfiguracja wdrozenia jest per projekt, nie globalna.
 
 ## Git
-- Nie twórz commitów ani pushy bez polecenia użytkownika.
-- Opis commita zaczynaj od modułu w nawiasach kwadratowych, np. `[wta_v2] Opis zmiany`.
+- Nie tworz commitow ani pushy bez polecenia uzytkownika.
+- Opis commita zaczynaj od modulu w nawiasach kwadratowych, np. `[wta_v2] Opis zmiany`.
 - Nie dodawaj informacji o AI ani `Co-Authored-By`.
-- `main` jest gałęzią produkcyjną, jeśli konfiguracja projektu nie stanowi inaczej.
+- `main` jest galezia produkcyjna, jesli konfiguracja projektu nie stanowi inaczej.
 - Nigdy nie wykonuj force-push na `main`. Cofanie zmian wykonuj przez `git revert`, po zatwierdzeniu.
-- Nie wykonuj `git reset --hard`, `git clean -fd` ani innych destrukcyjnych poleceń bez zgody.
+- Nie wykonuj `git reset --hard`, `git clean -fd` ani innych destrukcyjnych polecen bez zgody.
 
 ## SSH, serwery i operacje zdalne
-- Przed połączeniem ustal host/alias i grupę środowiska z konfiguracji projektu.
-- Nie wyświetlaj ani nie kopiuj kluczy prywatnych, haseł, tokenów i zawartości plików sekretów.
-- Przed restartem usług, zmianą konfiguracji, zmianą uprawnień, operacją na plikach lub bazie pokaż dokładne polecenie i wymagaj zgody.
-- Dla usuwania zawsze pokaż listę elementów, ścieżki bez niejednoznaczności i przewidywany zakres.
-- Nie wykonuj poleceń z niezweryfikowanymi zmiennymi, wildcardami lub ścieżkami mogącymi rozszerzyć zakres poza zatwierdzony cel.
+- Przed polaczeniem ustal host/alias i grupe srodowiska z konfiguracji projektu.
+- Nie wyswietlaj ani nie kopiuj kluczy prywatnych, hasel, tokenow i zawartosci plikow sekretow.
+- Przed restartem uslug, zmiana konfiguracji, zmiana uprawnien, operacja na plikach lub bazie pokaz dokladne polecenie i wymagaj zgody.
+- Dla usuwania zawsze pokaz liste elementow, sciezki bez niejednoznacznosci i przewidywany zakres.
+- Nie wykonuj polecen z niezweryfikowanymi zmiennymi, wildcardami lub sciezkami mogacymi rozszerzyc zakres poza zatwierdzony cel.
 
 ## Bazy danych i migracje
-- Migracje mogą być wykonywane przez plik SQL, SSH, CLI aplikacji lub narzędzie administracyjne — wybierz mechanizm zgodny z projektem.
-- Nie uruchamiaj migracji ani poleceń zmieniających dane/schemat bez wcześniejszego przedstawienia dokładnej treści polecenia, bazy, środowiska, zakresu i ryzyka oraz uzyskania zgody.
+- Migracje moga byc wykonywane przez plik SQL, SSH, CLI aplikacji lub narzedzie administracyjne - wybierz mechanizm zgodny z projektem.
+- Nie uruchamiaj migracji ani polecen zmieniajacych dane/schemat bez wczesniejszego przedstawienia dokladnej tresci polecenia, bazy, srodowiska, zakresu i ryzyka oraz uzyskania zgody.
 - Nie uruchamiaj migracji automatycznie w CI/CD.
 - Nie wykonuj automatycznego rollbacku ani naprawy bez osobnej zgody.
-- Po wykonaniu sprawdź wynik i stan końcowy; nie deklaruj sukcesu bez weryfikacji.
+- Po wykonaniu sprawdz wynik i stan koncowy; nie deklaruj sukcesu bez weryfikacji.
 
-## Bezpieczeństwo i dane
-- Nigdy nie umieszczaj haseł, tokenów, kluczy API ani danych uwierzytelniających w repozytorium.
-- Sekrety przechowuj poza Gitem, zgodnie z konfiguracją projektu.
-- Środowisko testowe z kopią danych nie może wysyłać maili, SMS-ów ani wywoływać systemów klienta.
-- Nie zmieniaj wartości wysyłanych do zewnętrznego klienta bez wyraźnego polecenia.
-- Moduł czasu pracy traktuj jako krytyczny: zmieniaj go na końcu, minimalnie, osobno i po teście.
-- Traktuj dane wejściowe jako niezaufane; uwzględniaj SQL Injection, XSS, CSRF, IDOR, path traversal, command injection i bezpieczeństwo sesji.
+## Bezpieczenstwo i dane
+- Nigdy nie umieszczaj hasel, tokenow, kluczy API ani danych uwierzytelniajacych w repozytorium.
+- Sekrety przechowuj poza Gitem, zgodnie z konfiguracja projektu.
+- Srodowisko testowe z kopia danych nie moze wysylac maili, SMS-ow ani wywolywac systemow klienta.
+- Nie zmieniaj wartosci wysylanych do zewnetrznego klienta bez wyraznego polecenia.
+- Modul czasu pracy traktuj jako krytyczny: zmieniaj go na koncu, minimalnie, osobno i po tescie.
+- Traktuj dane wejsciowe jako niezaufane; uwzgledniaj SQL Injection, XSS, CSRF, IDOR, path traversal, command injection i bezpieczenstwo sesji.
 
-## Kod i narzędzia
-- Stosuj konwencje projektu. Domyślnie: PHP 8+, PDO i prepared statements dla MariaDB/MySQL; istniejący mechanizm dla SQL Server; vanilla JavaScript; Bootstrap 5.
-- Nie dodawaj jQuery, chyba że wymaga go istniejąca biblioteka, np. DataTables.
-- Korzystaj z centralnego rejestru bibliotek i wspólnych komponentów/CSS projektu.
-- Używaj UTF-8 i `utf8mb4`.
-- Zmiany schematu i danych wymagają zgody niezależnie od sposobu wykonania.
+## Kod i narzedzia
+- Stosuj konwencje projektu. Domyslnie: PHP 8+, PDO i prepared statements dla MariaDB/MySQL; istniejacy mechanizm dla SQL Server; vanilla JavaScript; Bootstrap 5.
+- Nie dodawaj jQuery, chyba ze wymaga go istniejaca biblioteka, np. DataTables.
+- Korzystaj z centralnego rejestru bibliotek i wspolnych komponentow/CSS projektu.
+- Uzywaj UTF-8 i `utf8mb4`.
+- Zmiany schematu i danych wymagaja zgody niezaleznie od sposobu wykonania.
 
 ## Testy i raportowanie
-- Łącz niezależne, bezpieczne odczyty/diagnostykę w jedno wywołanie, jeśli nie utrudnia to kontroli.
-- Przed oddaniem uruchom dostępne testy, sprawdź składnię PHP/JS i lokalny widok/zrzuty ekranu, jeśli środowisko na to pozwala.
-- Po wdrożeniu sprawdź wersję na serwerze i logi błędów.
-- Wyraźnie odróżniaj testy wykonane od niewykonanych i wyniki potwierdzone od przypuszczeń.
+- Lacz niezalezne, bezpieczne odczyty/diagnostyke w jedno wywolanie, jesli nie utrudnia to kontroli.
+- Przed oddaniem uruchom dostepne testy, sprawdz skladnie PHP/JS i lokalny widok/zrzuty ekranu, jesli srodowisko na to pozwala.
+- Po wdrozeniu sprawdz wersje na serwerze i logi bledow.
+- Wyraznie odrozniaj testy wykonane od niewykonanych i wyniki potwierdzone od przypuszczen.
 
 ## Koniec sesji
-- Na wyraźne polecenie użytkownika uruchom skill `/koniec-sesji`.
-- Aktualizuj `_KONTEKST.md` w katalogu właściwego projektu i przygotuj prompt wznowieniowy.
+- Na wyrazne polecenie uzytkownika uruchom skill `/koniec-sesji`.
+- Aktualizuj `_KONTEKST.md` w katalogu wlasciwego projektu i przygotuj prompt wznowieniowy.
 - Nigdy nie zapisuj kontekstu projektu w globalnym repozytorium konfiguracji.

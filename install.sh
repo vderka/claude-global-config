@@ -19,18 +19,18 @@ for arg in "$@"; do
   esac
 done
 
-[[ -d "$SOURCE" ]] || { echo "Brak źródłowego katalogu: $SOURCE" >&2; exit 1; }
+[[ -d "$SOURCE" ]] || { echo "Brak zrodlowego katalogu: $SOURCE" >&2; exit 1; }
 [[ -f "$ROOT/CLAUDE.md" ]] || { echo "Brak CLAUDE.md." >&2; exit 1; }
 
 mapfile -t EXPECTED < <(find "$SOURCE" -mindepth 2 -maxdepth 2 -type f -name SKILL.md -printf '%h\n' | xargs -r -n1 basename | sort -u)
-(("${#EXPECTED[@]}" > 0)) || { echo "Brak skillów w repozytorium." >&2; exit 1; }
+(("${#EXPECTED[@]}" > 0)) || { echo "Brak skillow w repozytorium." >&2; exit 1; }
 
 PREVIOUS=()
 if [[ -f "$MANIFEST" ]]; then
   mapfile -t PREVIOUS < "$MANIFEST"
   for name in "${PREVIOUS[@]}"; do
     [[ -n "$name" && "$name" != "." && "$name" != ".." && "$name" != */* ]] || {
-      echo "Nieprawidłowy wpis w manifeście: $name" >&2; exit 1;
+      echo "Nieprawidlowy wpis w manifescie: $name" >&2; exit 1;
     }
   done
 fi
@@ -62,31 +62,31 @@ done
 [[ -f "$MANIFEST" ]] || CHANGED=1
 if (( PRUNE == 1 )) && (("${#STALE[@]}" > 0)); then CHANGED=1; fi
 
-echo "Źródło: $SOURCE"
+echo "Zrodlo: $SOURCE"
 echo "Cel: $TARGET"
 echo "Skille repo: ${EXPECTED[*]}"
-echo "Skille zarządzane wcześniej: ${PREVIOUS[*]:-(brak manifestu)}"
-echo "Nieaktualne skille zarządzane: ${STALE[*]:-(brak)}"
-echo "Nieznane/lokalne skille (zostaną zachowane): ${EXTRA[*]:-(brak)}"
+echo "Skille zarzadzane wczesniej: ${PREVIOUS[*]:-(brak manifestu)}"
+echo "Nieaktualne skille zarzadzane: ${STALE[*]:-(brak)}"
+echo "Nieznane/lokalne skille (zostana zachowane): ${EXTRA[*]:-(brak)}"
 if [[ ! -f "$MANIFEST" ]]; then
-  echo "Uwaga: brak manifestu. Starsze instalacje nie są automatycznie uznawane za zarządzane."
+  echo "Uwaga: brak manifestu. Starsze instalacje nie sa automatycznie uznawane za zarzadzane."
 fi
 
 if [[ "$MODE" == "audit" ]]; then
   if (( PRUNE == 1 )) && (("${#STALE[@]}" > 0)); then
-    echo "AUDYT: --prune usunąłby: ${STALE[*]}"
+    echo "AUDYT: --prune usunalby: ${STALE[*]}"
   elif (("${#STALE[@]}" > 0)); then
-    echo "AUDYT: wykryto nieaktualne skille; użyj --audit --prune, aby zobaczyć zakres czyszczenia."
+    echo "AUDYT: wykryto nieaktualne skille; uzyj --audit --prune, aby zobaczyc zakres czyszczenia."
   elif [[ "$CHANGED" -eq 0 ]]; then
     echo "AUDYT: konfiguracja jest zgodna."
   else
-    echo "AUDYT: wykryto brakujące lub różniące się pliki zarządzane."
+    echo "AUDYT: wykryto brakujace lub rozniace sie pliki zarzadzane."
   fi
   exit 0
 fi
 
 if [[ "$CHANGED" -eq 0 ]]; then
-  echo "Brak zmian — instalacja nie jest potrzebna."
+  echo "Brak zmian - instalacja nie jest potrzebna."
   exit 0
 fi
 
@@ -113,7 +113,7 @@ if (( PRUNE == 1 )); then
   for name in "${STALE[@]}"; do
     if [[ -d "$TARGET/$name" ]]; then
       rm -rf -- "$TARGET/$name"
-      echo "Usunięto nieaktualny skill zarządzany: $name"
+      echo "Usunieto nieaktualny skill zarzadzany: $name"
     fi
   done
   printf '%s\n' "${EXPECTED[@]}" > "$MANIFEST"
@@ -124,6 +124,6 @@ fi
 
 install -m 0644 "$ROOT/CLAUDE.md" "$DEST/CLAUDE.md"
 echo "Zainstalowano: $DEST/CLAUDE.md"
-echo "Manifest zarządzanych skilli: $MANIFEST"
+echo "Manifest zarzadzanych skilli: $MANIFEST"
 echo "Lokalne skille spoza manifestu pozostawiono bez zmian."
-echo "Gotowe. Uruchom nową sesję Claude Code."
+echo "Gotowe. Uruchom nowa sesje Claude Code."

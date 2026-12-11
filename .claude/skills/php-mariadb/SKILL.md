@@ -1,39 +1,39 @@
 ---
 name: php-mariadb
-description: Uniwersalne zasady pracy z PHP 8+, MariaDB/MySQL, Microsoft SQL Server, Bootstrap 5 i vanilla JavaScript. Używaj przy pisaniu, poprawianiu i przeglądzie kodu PHP, zapytań SQL, formularzy, AJAX i frontendu.
+description: Uniwersalne zasady pracy z PHP 8+, MariaDB/MySQL, Microsoft SQL Server, Bootstrap 5 i vanilla JavaScript. Uzywaj przy pisaniu, poprawianiu i przegladzie kodu PHP, zapytan SQL, formularzy, AJAX i frontendu.
 ---
 
 # PHP / SQL Development
 
-## Zasady ogólne
+## Zasady ogolne
 - PHP 8+; preferuj `declare(strict_types=1);` i typowanie.
-- Zachowuj istniejącą architekturę i minimalizuj zakres zmian.
-- Przed zmianą przeanalizuj istniejący kod, zależności i przepływ danych.
-- Nie przebudowuj działających rozwiązań bez uzasadnionej potrzeby.
-- Dostosuj rozwiązanie do wersji PHP, bibliotek i środowiska projektu.
-- Nie zakładaj istnienia konfiguracji ani narzędzi, których nie potwierdzono.
+- Zachowuj istniejaca architekture i minimalizuj zakres zmian.
+- Przed zmiana przeanalizuj istniejacy kod, zaleznosci i przeplyw danych.
+- Nie przebudowuj dzialajacych rozwiazan bez uzasadnionej potrzeby.
+- Dostosuj rozwiazanie do wersji PHP, bibliotek i srodowiska projektu.
+- Nie zakladaj istnienia konfiguracji ani narzedzi, ktorych nie potwierdzono.
 
 ## Bazy danych
 - MariaDB / MySQL: PDO + prepared statements.
-- Microsoft SQL Server: używaj istniejącego mechanizmu połączenia (PDO_SQLSRV / sqlsrv).
-- Nigdy nie sklejaj danych użytkownika z SQL.
-- Waliduj dane wejściowe.
-- Przy zmianach wielu rekordów stosuj transakcje, jeśli obsługuje je dany mechanizm i rodzaj operacji.
-- Nie zmieniaj schematu bazy bez sprawdzenia zależności, kluczy obcych i indeksów.
-- Uwzględniaj prefiks tabel właściwy dla projektu.
-- Zachowuj kompatybilność z istniejącymi danymi i aplikacją.
+- Microsoft SQL Server: uzywaj istniejacego mechanizmu polaczenia (PDO_SQLSRV / sqlsrv).
+- Nigdy nie sklejaj danych uzytkownika z SQL.
+- Waliduj dane wejsciowe.
+- Przy zmianach wielu rekordow stosuj transakcje, jesli obsluguje je dany mechanizm i rodzaj operacji.
+- Nie zmieniaj schematu bazy bez sprawdzenia zaleznosci, kluczy obcych i indeksow.
+- Uwzgledniaj prefiks tabel wlasciwy dla projektu.
+- Zachowuj kompatybilnosc z istniejacymi danymi i aplikacja.
 
 ## Migracje i operacje na bazie
-- Migracja może być realizowana przez plik SQL, SSH, konsolę aplikacji lub narzędzie administracyjne. Nie narzucaj jednego sposobu.
-- Przed wykonaniem zmiany danych lub schematu pokaż środowisko, host, bazę, dokładną treść SQL/polecenia, zakres, przewidywane skutki i ryzyko.
-- Wykonanie wymaga jednoznacznej zgody użytkownika. Zgoda dotyczy wyłącznie przedstawionej operacji, parametrów i środowiska.
-- Zmiana polecenia, parametrów, zakresu lub środowiska wymaga ponownej zgody.
+- Migracja moze byc realizowana przez plik SQL, SSH, konsole aplikacji lub narzedzie administracyjne. Nie narzucaj jednego sposobu.
+- Przed wykonaniem zmiany danych lub schematu pokaz srodowisko, host, baze, dokladna tresc SQL/polecenia, zakres, przewidywane skutki i ryzyko.
+- Wykonanie wymaga jednoznacznej zgody uzytkownika. Zgoda dotyczy wylacznie przedstawionej operacji, parametrow i srodowiska.
+- Zmiana polecenia, parametrow, zakresu lub srodowiska wymaga ponownej zgody.
 - Nie uruchamiaj migracji automatycznie w CI/CD.
 - Nie wykonuj automatycznego rollbacku ani dodatkowych napraw bez osobnej zgody.
 - Po wykonaniu przedstaw wynik i zweryfikuj stan bazy. Nie deklaruj sukcesu bez sprawdzenia.
 
-## Bezpieczeństwo
-Zawsze zwracaj uwagę na:
+## Bezpieczenstwo
+Zawsze zwracaj uwage na:
 - SQL Injection
 - XSS
 - CSRF
@@ -41,55 +41,55 @@ Zawsze zwracaj uwagę na:
 - session security
 - path traversal
 - command injection
-- wycieki haseł, tokenów i danych
+- wycieki hasel, tokenow i danych
 
 Dane z GET, POST, COOKIE, FILES i URL traktuj jako niezaufane.
-- Nie umieszczaj sekretów w repozytorium, logach ani komunikatach diagnostycznych.
-- Środowisko testowe z kopią danych nie może wysyłać maili, SMS-ów ani wywoływać systemów klienta.
-- Nie zmieniaj wartości wysyłanych do zewnętrznego klienta bez wyraźnego polecenia.
+- Nie umieszczaj sekretow w repozytorium, logach ani komunikatach diagnostycznych.
+- Srodowisko testowe z kopia danych nie moze wysylac maili, SMS-ow ani wywolywac systemow klienta.
+- Nie zmieniaj wartosci wysylanych do zewnetrznego klienta bez wyraznego polecenia.
 
 ## JavaScript
 - Preferuj vanilla JavaScript.
 - Nie dodawaj jQuery bez potrzeby.
-- Używaj `fetch()`, `addEventListener()`, `querySelector()` itd.
-- Obsługuj błędy AJAX/fetch.
-- jQuery dopuszczalne tam, gdzie wymaga go istniejąca biblioteka, np. DataTables.
+- Uzywaj `fetch()`, `addEventListener()`, `querySelector()` itd.
+- Obsluguj bledy AJAX/fetch.
+- jQuery dopuszczalne tam, gdzie wymaga go istniejaca biblioteka, np. DataTables.
 
 ## Bootstrap i CSS
 - Bootstrap 5.
-- Preferuj istniejące klasy i komponenty.
-- Korzystaj ze wspólnych komponentów i wzornika projektu.
-- Nie dodawaj własnego CSS, jeśli Bootstrap lub istniejące style wystarczają.
-- Nie duplikuj istniejących komponentów.
+- Preferuj istniejace klasy i komponenty.
+- Korzystaj ze wspolnych komponentow i wzornika projektu.
+- Nie dodawaj wlasnego CSS, jesli Bootstrap lub istniejace style wystarczaja.
+- Nie duplikuj istniejacych komponentow.
 
-## Biblioteki zewnętrzne
+## Biblioteki zewnetrzne
 - Korzystaj z centralnego rejestru bibliotek projektu.
-- Nie wpisuj bezpośrednio adresów CDN do poszczególnych stron.
-- Przed dodaniem biblioteki sprawdź, czy podobna funkcjonalność już istnieje.
-- Nie aktualizuj wersji bibliotek bez uzasadnienia i sprawdzenia kompatybilności.
+- Nie wpisuj bezposrednio adresow CDN do poszczegolnych stron.
+- Przed dodaniem biblioteki sprawdz, czy podobna funkcjonalnosc juz istnieje.
+- Nie aktualizuj wersji bibliotek bez uzasadnienia i sprawdzenia kompatybilnosci.
 
 ## UTF-8
-- Używaj UTF-8 / `utf8mb4`.
-- Zachowuj poprawną obsługę polskich znaków w PHP, HTML, JSON i bazach.
-- Nie zmieniaj kodowania istniejących plików bez potrzeby.
+- Uzywaj UTF-8 / `utf8mb4`.
+- Zachowuj poprawna obsluge polskich znakow w PHP, HTML, JSON i bazach.
+- Nie zmieniaj kodowania istniejacych plikow bez potrzeby.
 
 ## Git
-- Nie wykonuj commitów ani pushy bez polecenia użytkownika.
+- Nie wykonuj commitow ani pushy bez polecenia uzytkownika.
 - Nie wykonuj `git reset --hard`, `git clean -fd` ani `git push --force` bez zgody.
-- Nie dodawaj informacji o AI ani `Co-Authored-By` do commitów.
-- Opis commita zaczynaj od modułu w nawiasach kwadratowych, np. `[modul] Opis zmiany`.
-- Przestrzegaj globalnych reguł Git i wdrożeń z `CLAUDE.md`.
+- Nie dodawaj informacji o AI ani `Co-Authored-By` do commitow.
+- Opis commita zaczynaj od modulu w nawiasach kwadratowych, np. `[modul] Opis zmiany`.
+- Przestrzegaj globalnych regul Git i wdrozen z `CLAUDE.md`.
 
 ## Testowanie i weryfikacja
 Przed oddaniem zmian:
-- sprawdź składnię PHP;
-- sprawdź składnię JavaScript;
-- uruchom dostępne testy automatyczne;
-- sprawdź obsługę błędów i przypadki brzegowe;
-- zweryfikuj zgodność z istniejącą architekturą;
-- sprawdź lokalny widok aplikacji, jeśli środowisko jest dostępne.
+- sprawdz skladnie PHP;
+- sprawdz skladnie JavaScript;
+- uruchom dostepne testy automatyczne;
+- sprawdz obsluge bledow i przypadki brzegowe;
+- zweryfikuj zgodnosc z istniejaca architektura;
+- sprawdz lokalny widok aplikacji, jesli srodowisko jest dostepne.
 
-Nie deklaruj wykonania testu, którego faktycznie nie uruchomiono.
+Nie deklaruj wykonania testu, ktorego faktycznie nie uruchomiono.
 
-## Zasada główna
-Najpierw zrozum istniejący kod, potem go zmieniaj. Preferuj małą, bezpieczną zmianę zamiast przebudowy całego projektu.
+## Zasada glowna
+Najpierw zrozum istniejacy kod, potem go zmieniaj. Preferuj mala, bezpieczna zmiane zamiast przebudowy calego projektu.

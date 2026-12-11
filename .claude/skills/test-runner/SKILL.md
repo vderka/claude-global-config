@@ -1,21 +1,21 @@
 ---
 name: test-runner
-description: Rozpoznaje strukturę testów projektu, dobiera polecenia dla PHP, JavaScript/Node.js i Python, uruchamia bezpieczne testy i raportuje wyniki.
+description: Rozpoznaje strukture testow projektu, dobiera polecenia dla PHP, JavaScript/Node.js i Python, uruchamia bezpieczne testy i raportuje wyniki.
 ---
 # Test Runner
 
 ## Rozpoznanie
-Sprawdź instrukcje projektu i pliki: composer.json/lock, phpunit.xml, pest.php, package.json i lockfile, pyproject.toml, pytest.ini, tox.ini, Makefile, README i CI. Odczytaj definicje skryptów przed uruchomieniem. Nie zakładaj, że narzędzia istnieją.
+Sprawdz instrukcje projektu i pliki: composer.json/lock, phpunit.xml, pest.php, package.json i lockfile, pyproject.toml, pytest.ini, tox.ini, Makefile, README i CI. Odczytaj definicje skryptow przed uruchomieniem. Nie zakladaj, ze narzedzia istnieja.
 
 ## Plan
-Przedstaw polecenie, katalog roboczy, zakres i możliwe skutki uboczne. Preferuj testy jednostkowe i statyczne. Używaj istniejących narzędzi projektu: php -l, composer test, vendor/bin/phpunit, vendor/bin/pest, npm test, npm run lint, pytest — tylko jeśli potwierdzisz ich dostępność i konfigurację.
+Przedstaw polecenie, katalog roboczy, zakres i mozliwe skutki uboczne. Preferuj testy jednostkowe i statyczne. Uzywaj istniejacych narzedzi projektu: php -l, composer test, vendor/bin/phpunit, vendor/bin/pest, npm test, npm run lint, pytest - tylko jesli potwierdzisz ich dostepnosc i konfiguracje.
 
-## Bezpieczeństwo
-- Nie uruchamiaj testów integracyjnych, migracji, seedów, resetów fixture, E2E ani skryptów wysyłających wiadomości lub wywołujących API klienta bez sprawdzenia konfiguracji i uzyskania zgody.
-- Środowisko testowe z kopią danych produkcyjnych nie może wysyłać maili/SMS ani wywoływać systemów klienta.
-- Nie uruchamiaj testów na produkcji.
-- Nie wykonuj composer update, npm install ani aktualizacji pakietów jako domyślnego kroku. Preferuj lockfile i deterministyczne instalacje (composer install, npm ci) po przedstawieniu polecenia.
-- Nie naprawiaj automatycznie błędów ani nie zmieniaj kodu, żeby test przeszedł.
+## Bezpieczenstwo
+- Nie uruchamiaj testow integracyjnych, migracji, seedow, resetow fixture, E2E ani skryptow wysylajacych wiadomosci lub wywolujacych API klienta bez sprawdzenia konfiguracji i uzyskania zgody.
+- Srodowisko testowe z kopia danych produkcyjnych nie moze wysylac maili/SMS ani wywolywac systemow klienta.
+- Nie uruchamiaj testow na produkcji.
+- Nie wykonuj composer update, npm install ani aktualizacji pakietow jako domyslnego kroku. Preferuj lockfile i deterministyczne instalacje (composer install, npm ci) po przedstawieniu polecenia.
+- Nie naprawiaj automatycznie bledow ani nie zmieniaj kodu, zeby test przeszedl.
 
 ## Wynik
-Raportuj dokładne polecenia faktycznie uruchomione, status, liczbę testów (jeśli dostępna), najważniejsze błędy i pominięte testy. Oddziel wynik potwierdzony od przypuszczeń. Jeśli testów nie uruchomiono, wyjaśnij dlaczego.
+Raportuj dokladne polecenia faktycznie uruchomione, status, liczbe testow (jesli dostepna), najwazniejsze bledy i pominiete testy. Oddziel wynik potwierdzony od przypuszczen. Jesli testow nie uruchomiono, wyjasnij dlaczego.

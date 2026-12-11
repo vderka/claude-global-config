@@ -1,97 +1,97 @@
 ---
 name: koniec-sesji
-description: Zamyka bieżącą sesję Claude Code: aktualizuje plik _KONTEKST.md we właściwym projekcie, porządkuje priorytety i otwarte zadania oraz przygotowuje prompt wznowieniowy. Uruchamiaj ręcznie na końcu pracy poleceniem /koniec-sesji.
-argument-hint: "[projekt] | [cel następnej sesji]"
+description: Zamyka biezaca sesje Claude Code: aktualizuje plik _KONTEKST.md we wlasciwym projekcie, porzadkuje priorytety i otwarte zadania oraz przygotowuje prompt wznowieniowy. Uruchamiaj recznie na koncu pracy poleceniem /koniec-sesji.
+argument-hint: "[projekt] | [cel nastepnej sesji]"
 disable-model-invocation: true
 ---
 
 # Koniec sesji
 
-Zapisz trwały, zwięzły stan pracy, aby kolejna sesja mogła kontynuować bez odtwarzania ustaleń. Głównym artefaktem jest jeden plik `_KONTEKST.md` w katalogu każdego projektu.
+Zapisz trwaly, zwiezly stan pracy, aby kolejna sesja mogla kontynuowac bez odtwarzania ustalen. Glownym artefaktem jest jeden plik `_KONTEKST.md` w katalogu kazdego projektu.
 
-## Zasady bezpieczeństwa i jakości
+## Zasady bezpieczenstwa i jakosci
 
-- Skill uruchamia użytkownik. Nie uruchamiaj go samodzielnie ani nie zapisuj kontekstu bez wyraźnego polecenia.
-- Aktualizuj plik bezpośrednio, ale przed edycją przeczytaj jego aktualną treść. Nie zastępuj go pustym szablonem, jeśli już zawiera informacje.
-- Zachowuj tylko aktualne, użyteczne informacje. Usuwaj nieaktualne priorytety i sprzeczne ustalenia; nie twórz historii sesji ani duplikatów.
-- Nie zapisuj haseł, tokenów, kluczy API, danych uwierzytelniających ani zbędnych danych osobowych. W razie potrzeby zapisz wyłącznie lokalizację sekretu, np. „token znajduje się w .env”.
-- Nie usuwaj ani nie przenoś starych plików kontekstowych bez osobnej zgody użytkownika.
-- Nie wykonuj `git add`, `git commit`, `git push`, `git reset`, `git checkout` ani innych operacji zmieniających historię lub zdalne repozytorium. Synchronizacja jest opisana niżej; decyzję o commicie i pushu podejmuje użytkownik.
-- Nie twierdź, że plik został zapisany lub skopiowany do schowka, dopóki nie zweryfikujesz wyniku.
+- Skill uruchamia uzytkownik. Nie uruchamiaj go samodzielnie ani nie zapisuj kontekstu bez wyraznego polecenia.
+- Aktualizuj plik bezposrednio, ale przed edycja przeczytaj jego aktualna tresc. Nie zastepuj go pustym szablonem, jesli juz zawiera informacje.
+- Zachowuj tylko aktualne, uzyteczne informacje. Usuwaj nieaktualne priorytety i sprzeczne ustalenia; nie tworz historii sesji ani duplikatow.
+- Nie zapisuj hasel, tokenow, kluczy API, danych uwierzytelniajacych ani zbednych danych osobowych. W razie potrzeby zapisz wylacznie lokalizacje sekretu, np. "token znajduje sie w .env".
+- Nie usuwaj ani nie przenos starych plikow kontekstowych bez osobnej zgody uzytkownika.
+- Nie wykonuj `git add`, `git commit`, `git push`, `git reset`, `git checkout` ani innych operacji zmieniajacych historie lub zdalne repozytorium. Synchronizacja jest opisana nizej; decyzje o commicie i pushu podejmuje uzytkownik.
+- Nie twierdz, ze plik zostal zapisany lub skopiowany do schowka, dopoki nie zweryfikujesz wyniku.
 
 ## 1. Ustal projekt lub projekty
 
-Ustal bieżącą datę i katalog roboczy. Następnie określ, którego projektu dotyczyła sesja:
+Ustal biezaca date i katalog roboczy. Nastepnie okresl, ktorego projektu dotyczyla sesja:
 
 1. Argument podany po `/koniec-sesji`.
-2. Katalogi i pliki projektu faktycznie używane lub zmieniane w tej sesji.
-3. Kontekst rozmowy dopasowany do istniejącego katalogu projektu.
+2. Katalogi i pliki projektu faktycznie uzywane lub zmieniane w tej sesji.
+3. Kontekst rozmowy dopasowany do istniejacego katalogu projektu.
 
-Jeśli nadal istnieje kilka realnych możliwości, zadaj jedno krótkie pytanie i wymień kandydatów. Nie zgaduj. Nie twórz nowego katalogu projektu tylko po to, aby umieścić w nim notatkę.
+Jesli nadal istnieje kilka realnych mozliwosci, zadaj jedno krotkie pytanie i wymien kandydatow. Nie zgaduj. Nie tworz nowego katalogu projektu tylko po to, aby umiescic w nim notatke.
 
-Jeśli sesja dotyczyła kilku projektów, aktualizuj osobny `_KONTEKST.md` w każdym z nich. Nie łącz kontekstów różnych projektów.
+Jesli sesja dotyczyla kilku projektow, aktualizuj osobny `_KONTEKST.md` w kazdym z nich. Nie lacz kontekstow roznych projektow.
 
 ## 2. Zlokalizuj plik
 
-Dla każdego projektu:
+Dla kazdego projektu:
 
-- Jeśli istnieje `_KONTEKST.md` w katalogu głównym projektu — odczytaj i zaktualizuj go.
-- Jeśli go nie ma, ale istnieje `STATUS.md`, `kontekst.md` lub inna notatka przekazania — odczytaj ją i przenieś do nowego `_KONTEKST.md` tylko informacje nadal aktualne. Stary plik pozostaw; ewentualne usunięcie zaproponuj osobno.
-- Jeśli nie ma żadnego pliku kontekstu — utwórz `_KONTEKST.md` według szablonu poniżej.
-- Nie traktuj `README.md` opisującego instalację lub architekturę jako notatki sesyjnej i nie zastępuj go.
+- Jesli istnieje `_KONTEKST.md` w katalogu glownym projektu - odczytaj i zaktualizuj go.
+- Jesli go nie ma, ale istnieje `STATUS.md`, `kontekst.md` lub inna notatka przekazania - odczytaj ja i przenies do nowego `_KONTEKST.md` tylko informacje nadal aktualne. Stary plik pozostaw; ewentualne usuniecie zaproponuj osobno.
+- Jesli nie ma zadnego pliku kontekstu - utworz `_KONTEKST.md` wedlug szablonu ponizej.
+- Nie traktuj `README.md` opisujacego instalacje lub architekture jako notatki sesyjnej i nie zastepuj go.
 
-## 3. Zaktualizuj zawartość
+## 3. Zaktualizuj zawartosc
 
-Na początku pliku umieść datę aktualizacji oraz priorytety następnej sesji. Zachowaj następujące sekcje:
+Na poczatku pliku umiesc date aktualizacji oraz priorytety nastepnej sesji. Zachowaj nastepujace sekcje:
 
-### Priorytety następnej sesji
-Wypisz 1–5 konkretnych kroków. Pierwszy krok ma mówić dokładnie, co zrobić po wznowieniu. Jeśli zadanie pozostało niedokończone, kontynuacja tego zadania ma pierwszeństwo. Nie wpisuj ogólników typu „kontynuować prace”.
+### Priorytety nastepnej sesji
+Wypisz 1-5 konkretnych krokow. Pierwszy krok ma mowic dokladnie, co zrobic po wznowieniu. Jesli zadanie pozostalo niedokonczone, kontynuacja tego zadania ma pierwszenstwo. Nie wpisuj ogolnikow typu "kontynuowac prace".
 
 ### Stan obecny
-Opisz krótko, co działa, co zostało wykonane i jaki jest rzeczywisty stan projektu. Oddziel fakty potwierdzone od rzeczy jeszcze niesprawdzonych.
+Opisz krotko, co dziala, co zostalo wykonane i jaki jest rzeczywisty stan projektu. Oddziel fakty potwierdzone od rzeczy jeszcze niesprawdzonych.
 
 ### Decyzje i ustalenia
-Zapisz trwałe decyzje wraz z krótkim uzasadnieniem. Usuń decyzje, które zostały jawnie zmienione.
+Zapisz trwale decyzje wraz z krotkim uzasadnieniem. Usun decyzje, ktore zostaly jawnie zmienione.
 
-### Parametry, ścieżki i pułapki
-Zachowaj tylko informacje potrzebne do kontynuacji: ważne ścieżki, komendy, nazwy usług, zależności i znane problemy. Bez sekretów.
+### Parametry, sciezki i pulapki
+Zachowaj tylko informacje potrzebne do kontynuacji: wazne sciezki, komendy, nazwy uslug, zaleznosci i znane problemy. Bez sekretow.
 
 ### Otwarte
-Wypisz nierozwiązane problemy, brakujące informacje, decyzje do podjęcia i zależności od innych osób. Usuń pozycje zamknięte.
+Wypisz nierozwiazane problemy, brakujace informacje, decyzje do podjecia i zaleznosci od innych osob. Usun pozycje zamkniete.
 
 ### Cel projektu
-Zachowaj 1–3 zdania określające, po co projekt istnieje i jaki jest oczekiwany rezultat.
+Zachowaj 1-3 zdania okreslajace, po co projekt istnieje i jaki jest oczekiwany rezultat.
 
-Nie dopisuj sekcji, które nie wnoszą informacji. Nie wymyślaj statusów, wyników testów, dat ani decyzji. Jeśli czegoś nie wiadomo, oznacz to jako niezweryfikowane.
+Nie dopisuj sekcji, ktore nie wnosza informacji. Nie wymyslaj statusow, wynikow testow, dat ani decyzji. Jesli czegos nie wiadomo, oznacz to jako niezweryfikowane.
 
-## 4. Obsługa Git i synchronizacja między komputerami
+## 4. Obsluga Git i synchronizacja miedzy komputerami
 
-Jeżeli projekt znajduje się w repozytorium Git:
+Jezeli projekt znajduje sie w repozytorium Git:
 
-1. Sprawdź `git status --short` i ustal, czy `_KONTEKST.md` jest śledzony, nieśledzony lub ignorowany.
-2. Nie nadpisuj cudzych zmian i nie zmieniaj ustawień repozytorium.
-3. Jeżeli plik jest ignorowany, poinformuj o tym. Nie modyfikuj automatycznie `.gitignore`.
-4. Jeśli plik nie jest ignorowany, wyjaśnij, że aby synchronizować kontekst między komputerami, użytkownik powinien dodać go do repozytorium i zatwierdzić razem z innymi zmianami, o ile polityka projektu na to pozwala.
-5. Nigdy nie wykonuj commita ani pushu bez osobnego, jednoznacznego polecenia użytkownika.
+1. Sprawdz `git status --short` i ustal, czy `_KONTEKST.md` jest sledzony, niesledzony lub ignorowany.
+2. Nie nadpisuj cudzych zmian i nie zmieniaj ustawien repozytorium.
+3. Jezeli plik jest ignorowany, poinformuj o tym. Nie modyfikuj automatycznie `.gitignore`.
+4. Jesli plik nie jest ignorowany, wyjasnij, ze aby synchronizowac kontekst miedzy komputerami, uzytkownik powinien dodac go do repozytorium i zatwierdzic razem z innymi zmianami, o ile polityka projektu na to pozwala.
+5. Nigdy nie wykonuj commita ani pushu bez osobnego, jednoznacznego polecenia uzytkownika.
 
-Jeśli projekt nie jest repozytorium Git, poinformuj, że plik pozostaje lokalny i nie zsynchronizuje się automatycznie. Nie wysyłaj go do globalnego repozytorium konfiguracji Claude — kontekst należy do repozytorium danego projektu.
+Jesli projekt nie jest repozytorium Git, poinformuj, ze plik pozostaje lokalny i nie zsynchronizuje sie automatycznie. Nie wysylaj go do globalnego repozytorium konfiguracji Claude - kontekst nalezy do repozytorium danego projektu.
 
 ## 5. Raport zmian
 
 Po zapisie podaj:
-- pełną ścieżkę każdego zaktualizowanego pliku;
-- krótko, co zostało dodane, zmienione i usunięte;
-- pierwszy priorytet następnej sesji;
-- stan Git: śledzony / nieśledzony / ignorowany / poza Git;
-- ewentualne ograniczenia lub informacje, których nie udało się zweryfikować.
+- pelna sciezke kazdego zaktualizowanego pliku;
+- krotko, co zostalo dodane, zmienione i usuniete;
+- pierwszy priorytet nastepnej sesji;
+- stan Git: sledzony / niesledzony / ignorowany / poza Git;
+- ewentualne ograniczenia lub informacje, ktorych nie udalo sie zweryfikowac.
 
 ## 6. Przygotuj prompt wznowieniowy
 
-Utwórz krótki prompt zawierający nazwę projektu, ścieżkę do `_KONTEKST.md` i konkretny pierwszy krok. Nie kopiuj całej notatki do promptu — kolejna sesja ma ją odczytać.
+Utworz krotki prompt zawierajacy nazwe projektu, sciezke do `_KONTEKST.md` i konkretny pierwszy krok. Nie kopiuj calej notatki do promptu - kolejna sesja ma ja odczytac.
 
-Pokaż prompt w bloku kodu. Spróbuj skopiować go do schowka, dobierając polecenie do środowiska:
+Pokaz prompt w bloku kodu. Sprobuj skopiowac go do schowka, dobierajac polecenie do srodowiska:
 
-| Środowisko | Kopiowanie | Weryfikacja |
+| Srodowisko | Kopiowanie | Weryfikacja |
 |---|---|---|
 | macOS | `pbcopy < plik` | `pbpaste` |
 | Windows PowerShell | `Get-Content -Raw plik | Set-Clipboard` | `Get-Clipboard` |
@@ -99,39 +99,39 @@ Pokaż prompt w bloku kodu. Spróbuj skopiować go do schowka, dobierając polec
 | Linux X11 | `xclip -selection clipboard < plik` | `xclip -selection clipboard -o` |
 | Linux Wayland | `wl-copy < plik` | `wl-paste` |
 
-Użyj pliku tymczasowego poza repozytorium projektu i usuń go po zweryfikowanym skopiowaniu. Jeśli narzędzie schowka nie jest dostępne albo środowisko nie udostępnia schowka, nie instaluj pakietów bez zgody. Powiedz wprost, że kopiowanie się nie udało, i pozostaw prompt widoczny w czacie.
+Uzyj pliku tymczasowego poza repozytorium projektu i usun go po zweryfikowanym skopiowaniu. Jesli narzedzie schowka nie jest dostepne albo srodowisko nie udostepnia schowka, nie instaluj pakietow bez zgody. Powiedz wprost, ze kopiowanie sie nie udalo, i pozostaw prompt widoczny w czacie.
 
-Na koniec poinstruuj użytkownika: rozpocząć nową sesję lub użyć `/clear`, a następnie wkleić prompt. Nie uruchamiaj `/clear` samodzielnie.
+Na koniec poinstruuj uzytkownika: rozpoczac nowa sesje lub uzyc `/clear`, a nastepnie wkleic prompt. Nie uruchamiaj `/clear` samodzielnie.
 
 ## Szablon `_KONTEKST.md`
 
 ```markdown
-# <Nazwa projektu> — kontekst
+# <Nazwa projektu> - kontekst
 
 > Aktualizacja: <RRRR-MM-DD>
 
-## Priorytety następnej sesji
+## Priorytety nastepnej sesji
 
 1. <konkretny pierwszy krok>
 2. <kolejny krok>
 
 ## Stan obecny
 
-<Co zostało wykonane, co działa, co wymaga sprawdzenia.>
+<Co zostalo wykonane, co dziala, co wymaga sprawdzenia.>
 
 ## Decyzje i ustalenia
 
-- **<decyzja>** — <krótkie uzasadnienie>.
+- **<decyzja>** - <krotkie uzasadnienie>.
 
-## Parametry, ścieżki i pułapki
+## Parametry, sciezki i pulapki
 
-- <ważna informacja, bez sekretów>
+- <wazna informacja, bez sekretow>
 
 ## Otwarte
 
-- <nierozwiązany temat / zależność>
+- <nierozwiazany temat / zaleznosc>
 
 ## Cel projektu
 
-<1–3 zdania.>
+<1-3 zdania.>
 ```
