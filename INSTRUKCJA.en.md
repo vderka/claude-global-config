@@ -4,6 +4,8 @@
 
 This repository provides global instructions and reusable skills for Claude Code. Once installed, the skills are available across the user's projects without copying them into individual repositories.
 
+Technical guidance is split into three focused skills: backend (PHP and APIs), frontend (HTML, JavaScript and Bootstrap), and database (MariaDB, MySQL and SQL Server).
+
 Documentation:
 - [README - EN](README.en.md)
 - [README - PL](README.md)
@@ -147,9 +149,11 @@ The uninstaller removes only skills listed in the package manifest. It creates a
 
 ## 9. Available skills
 
+- `backend` - PHP 8+, HTTP endpoints and APIs, business logic, validation, authentication, authorization and server-side security;
+- `frontend` - semantic HTML, vanilla JavaScript, Bootstrap 5, CSS, accessibility, forms and asynchronous browser interactions;
+- `database` - MariaDB, MySQL, Microsoft SQL Server and PDO, SQL safety, transactions, migrations, indexing and performance;
 - `end-session` - writes and updates `PROJECT_CONTEXT.md` and prepares a work handover;
 - `start-session` - reads the handover, verifies project state and resumes work;
-- `php-mariadb` - PHP, MariaDB/MySQL, SQL Server, JavaScript and Bootstrap practices;
 - `environment-manager` - environment, runtime and dependency auditing;
 - `test-runner` - test discovery and execution;
 - `project-environment-provisioning` - technical assessment and controlled project-environment provisioning.
