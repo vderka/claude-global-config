@@ -1,6 +1,6 @@
 ---
 name: frontend
-description: Frontend implementation and review standards for semantic HTML, vanilla JavaScript, Bootstrap 5, CSS, accessible UI components, forms, client-side validation and asynchronous browser interactions.
+description: Frontend implementation and review standards for semantic HTML, vanilla JavaScript, the latest stable Bootstrap release, CSS, accessible UI components, forms, client-side validation and asynchronous browser interactions.
 ---
 
 # Frontend Development Standards
@@ -31,7 +31,9 @@ description: Frontend implementation and review standards for semantic HTML, van
 - Keep UI state predictable and avoid unnecessary DOM manipulation.
 
 ## 4. Bootstrap, CSS and responsive layout
-- Use Bootstrap 5 when it is the project's established UI framework.
+- Use the latest stable Bootstrap release for new projects and new Bootstrap integrations.
+- Check the current official Bootstrap documentation and use APIs, components and utility classes supported by that release; do not assume an older major version.
+- When modifying an existing project, inspect its installed Bootstrap version first. Preserve compatibility unless the task explicitly includes upgrading Bootstrap.
 - Prefer Bootstrap utility classes, components and existing design tokens.
 - Avoid custom CSS when the same result can be achieved with Bootstrap or existing styles.
 - Keep responsive behavior usable on mobile, tablet and desktop.
@@ -68,4 +70,4 @@ description: Frontend implementation and review standards for semantic HTML, van
 - Report which checks were actually performed.
 
 ## Core rule
-Keep the frontend accessible, consistent with the existing application and as simple as possible. Prefer native browser capabilities and Bootstrap 5 over unnecessary dependencies.
+Keep the frontend accessible, consistent with the existing application and as simple as possible. Prefer native browser capabilities and the latest stable Bootstrap release over unnecessary dependencies.
