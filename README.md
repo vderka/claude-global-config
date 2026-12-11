@@ -5,7 +5,7 @@ Prywatne repozytorium jest źródłem prawdy dla globalnych instrukcji i skilló
 ## Zawartość
 - CLAUDE.md — globalne zasady pracy;
 - .claude/skills/ — skille zarządzane centralnie;
-- install.sh / install.ps1 — instalacja i audyt;
+- install.sh / install.ps1 — instalacja, audyt i opcjonalne czyszczenie nieaktualnych skilli;
 - update.sh / update.ps1 — fast-forward z Git i bezpieczna instalacja;
 - INSTRUKCJA.md — instrukcja instalacji.
 
@@ -40,10 +40,14 @@ Aktualizatory wykonują git pull --ff-only, a następnie uruchamiają instalator
 ## Audyt i synchronizacja
 - install.sh --audit / install.ps1 -Audit — raport bez tworzenia katalogów i bez zapisu.
 - install.sh / install.ps1 — kopiuje lub aktualizuje skille zarządzane przez repozytorium oraz CLAUDE.md.
-- --sync / -Sync pozostaje aliasem zgodnościowym bezpiecznej instalacji; nie usuwa dodatkowych lokalnych skillów.
-- Dodatkowe katalogi skillów, których nie ma w repozytorium, pozostają bez zmian.
+- install.sh --audit --prune / install.ps1 -Audit -Prune — pokazuje, które nieaktualne skille zostałyby usunięte.
+- install.sh --prune / install.ps1 -Prune — aktualizuje skille i usuwa wyłącznie nieaktualne skille zapisane wcześniej w manifeście.
+- --sync / -Sync pozostaje aliasem bezpiecznej instalacji; nie usuwa skilli.
+- Dodatkowe katalogi skillów, których nie ma w repozytorium ani w manifeście, pozostają bez zmian.
 
-Przed nadpisaniem istniejącej konfiguracji instalator tworzy kopię zapasową. Jeśli nie ma różnic, nie tworzy backupu ani nie wykonuje zapisów. Zakres zarządzania obejmuje CLAUDE.md i katalogi skillów o nazwach występujących w repozytorium. Instalator nie usuwa pluginów, ustawień, uprawnień, historii ani lokalnych skillów spoza repo.
+Instalator zapisuje manifest `.claude-global-config-managed-skills` w katalogu docelowym. Przy zwykłej instalacji zachowuje w nim historię nazw zarządzanych skilli, dzięki czemu późniejszy tryb `--prune` może rozpoznać skille usunięte z repozytorium. Tryb `--prune` tworzy backup przed usuwaniem. Jeśli manifestu jeszcze nie ma, starsze skille nie są automatycznie uznawane za zarządzane — pierwsza instalacja zapisuje manifest bez usuwania istniejących dodatkowych katalogów.
+
+Przed nadpisaniem istniejącej konfiguracji instalator tworzy kopię zapasową. Jeśli nie ma różnic, nie tworzy backupu ani nie wykonuje zapisów. Zakres zarządzania obejmuje CLAUDE.md i katalogi skillów zapisane w manifeście. Instalator nie usuwa pluginów, ustawień, uprawnień, historii ani lokalnych skillów spoza manifestu.
 
 ## Bezpieczeństwo
 Audyt jest tylko do odczytu. Instalatory nie instalują pakietów systemowych i nie wykonują operacji na serwerach. Nie zapisuj sekretów, tokenów ani kluczy prywatnych w repozytorium.
