@@ -121,7 +121,7 @@ Write-Host "Lokalne skille spoza manifestu (zostana zachowane): $(if ($Extra.Cou
 Write-Host "Agenci (dodanie/aktualizacja): $(if ($AgentsToInstall.Count) { $AgentsToInstall -join ', ' } else { '(brak)' })"
 Write-Host "CLAUDE.md: $(if ($ClaudeChanged) { 'wymaga aktualizacji' } else { 'bez zmian' })"
 if (-not (Test-Path -LiteralPath $Manifest)) { Write-Host 'Brak manifestu: istniejace skille nie beda uznawane za zarzadzane.' }
-if ($Audit) { Write-Host 'AUDYT: tryb tylko do odczytu; nie wykonano zmian.'; exit 0 }
+if ($Audit) { Write-Host 'AUDYT: tryb tylko do odczytu; nie wykonano zmian.'; return }
 
 $Remove = @()
 foreach ($Name in $Stale) {
@@ -134,9 +134,9 @@ Write-Host "  Aktualizacja skills: $(if ($ToInstall.Count) { $ToInstall -join ',
 Write-Host "  Aktualizacja agentow: $(if ($AgentsToInstall.Count) { $AgentsToInstall -join ', ' } else { '(brak)' })"
 Write-Host "  Usuwanie: $(if ($Remove.Count) { $Remove -join ', ' } else { '(brak)' })"
 Write-Host "  CLAUDE.md: $(if ($ClaudeChanged) { 'aktualizacja' } else { 'bez zmian' })"
-if (-not $WouldChange -and $Remove.Count -eq 0) { Write-Host 'Konfiguracja jest aktualna.'; exit 0 }
+if (-not $WouldChange -and $Remove.Count -eq 0) { Write-Host 'Konfiguracja jest aktualna.'; return }
 $Confirm = Read-Host 'Wykonac powyzszy plan? [t/N]'
-if ($Confirm -notmatch '^(t|tak|y|yes)$') { Write-Host 'Anulowano. Nie wykonano zmian.'; exit 0 }
+if ($Confirm -notmatch '^(t|tak|y|yes)$') { Write-Host 'Anulowano. Nie wykonano zmian.'; return }
 
 New-Item -ItemType Directory -Force -Path $Dest | Out-Null
 $Lock = Join-Path $Dest '.claude-global-config-install.lock'
