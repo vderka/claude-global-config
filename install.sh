@@ -9,7 +9,13 @@ if [[ ! -f "${BASH_SOURCE[0]:-}" ]]; then
   trap cleanup_download EXIT
   ARCHIVE_URL="https://github.com/vderka/claude-global-config/archive/refs/heads/main.tar.gz"
   echo "Pobieranie Claude Global Config z GitHuba..."
-  curl -fsSL "$ARCHIVE_URL" | tar -xz --strip-components=1 -C "$TMP_DIR"
+  ARCHIVE_FILE="$TMP_DIR/claude-global-config.tar.gz"
+  curl -fsSL "$ARCHIVE_URL" -o "$ARCHIVE_FILE"
+  tar -xzf "$ARCHIVE_FILE" --strip-components=1 -C "$TMP_DIR"
+  if ! bash -n "$TMP_DIR/install.sh"; then
+    echo "Pobrany install.sh ma niepoprawna skladnie Bash. Przerwano przed instalacja." >&2
+    exit 1
+  fi
   bash "$TMP_DIR/install.sh" "$@"
   exit $?
 fi
