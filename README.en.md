@@ -1,6 +1,8 @@
 # Claude Code - Global Configuration and Skills
 
-This repository provides global instructions and reusable skills for Claude Code. Each skill carries metadata identifying CGC, and `CGC-MANIFEST.json` describes the package and its managed components. Skills are installed in the user's Claude configuration directory and are available across projects.
+This repository provides global instructions and reusable skills for Claude Code.
+
+**Package status: final (stable).** Each skill carries metadata identifying CGC, and `CGC-MANIFEST.json` describes the package and its managed components. Skills are installed in the user's Claude configuration directory and are available across projects.
 
 Skills cover backend, frontend, design systems, databases, DevOps and testing. The Haiku/Sonnet/Opus task split is documented in the [model routing policy](MODEL_ROUTING.md).
 
