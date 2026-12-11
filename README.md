@@ -1,68 +1,42 @@
-# Claude Code — global skills
+# Claude Code — global config i skille
 
-Prywatne repozytorium z globalnymi skillami Claude Code. Instalator kopiuje katalogi skillów do `~/.claude/skills/` (lub do `CLAUDE_CONFIG_DIR/skills/`).
+Prywatne repozytorium jest jedynym źródłem prawdy dla globalnych instrukcji i skillów Claude Code. Instalatory synchronizują jego zawartość z lokalnym katalogiem konfiguracji.
 
-## Dostępny skill
+## Zawartość
+- CLAUDE.md — globalne zasady pracy;
+- .claude/skills/ — skille zarządzane centralnie;
+- install.sh / install.ps1 — instalacja, audyt i synchronizacja;
+- update.sh / update.ps1 — fast-forward z Git i pełna synchronizacja;
+- INSTRUKCJA.md — instrukcja instalacji.
 
-- `koniec-sesji` — aktualizuje plik `_KONTEKST.md` w katalogu projektu, porządkuje priorytety i przygotowuje prompt wznowieniowy. Nie wykonuje automatycznie commita ani pushu.
+## Skille
+| Skill | Zastosowanie |
+|---|---|
+| koniec-sesji | zapis kontekstu i prompt wznowieniowy |
+| php-mariadb | PHP, MariaDB/MySQL, SQL Server, JS i Bootstrap |
+| environment-manager | audyt wersji, bibliotek, pakietów i usług |
+| test-runner | rozpoznawanie i uruchamianie testów |
+| project-bootstrap | przygotowanie środowiska projektu |
 
-## Instalacja
+## Instalacja — Linux / WSL
+    git clone https://github.com/vderka/claude-global-config.git ~/claude-global-config
+    cd ~/claude-global-config
+    chmod +x install.sh update.sh
+    ./install.sh --audit
+    ./install.sh
 
-### Linux / macOS / WSL
+## Instalacja — Windows PowerShell
+    git clone https://github.com/vderka/claude-global-config.git "$HOME\claude-global-config"
+    cd "$HOME\claude-global-config"
+    .\install.ps1 -Audit
+    .\install.ps1
 
-```bash
-git clone https://github.com/vderka/claude-global-config.git ~/claude-global-config
-cd ~/claude-global-config
-chmod +x install.sh update.sh
-./install.sh
-```
+## Synchronizacja
+- install.sh --audit / install.ps1 -Audit — tylko raport, bez zmian.
+- install.sh --sync / install.ps1 -Sync — synchronizacja; po pokazaniu listy i potwierdzeniu usuwa dodatkowe katalogi skillów.
+- update.sh / update.ps1 — pobiera zmiany przez git pull --ff-only i uruchamia pełną synchronizację.
 
-### Windows PowerShell
+Przed modyfikacją instalator tworzy backup katalogu skills i pliku CLAUDE.md. Zarządzane są wyłącznie CLAUDE.md oraz katalogi skillów bezpośrednio w ~/.claude/skills/ (lub CLAUDE_CONFIG_DIR). Synchronizacja nie usuwa pluginów, ustawień, uprawnień, historii ani innych danych Claude Code.
 
-```powershell
-git clone https://github.com/vderka/claude-global-config.git "$HOME\claude-global-config"
-cd "$HOME\claude-global-config"
-Set-ExecutionPolicy -Scope Process Bypass
-.\install.ps1
-```
-
-## Użycie
-
-W katalogu projektu, w końcowej fazie pracy, uruchom:
-
-```text
-/koniec-sesji
-```
-
-Możesz doprecyzować projekt i cel kolejnej sesji:
-
-```text
-/koniec-sesji projekt-klienta | dokończyć integrację API i uruchomić testy
-```
-
-Skill zapisuje lub aktualizuje `_KONTEKST.md` w katalogu głównym każdego projektu, którego dotyczyła sesja. Jeśli sesja obejmowała kilka projektów, tworzy/aktualizuje osobny plik w każdym z nich. Gdy nie potrafi jednoznacznie ustalić projektu, powinien zapytać zamiast zgadywać.
-
-Po zapisie sprawdza status Git i przygotowuje prompt wznowieniowy. Nie wykonuje `git add`, commita ani pushu. Aby przenosić kontekst między komputerami, commituj `_KONTEKST.md` do repozytorium danego projektu, o ile nie zawiera informacji, których nie wolno tam publikować.
-
-## Aktualizacja
-
-Linux / macOS / WSL:
-
-```bash
-./update.sh
-```
-
-Windows PowerShell:
-
-```powershell
-.\update.ps1
-```
-
-Aktualizacja wykonuje `git pull --ff-only`, a następnie ponownie instaluje skille.
-
-## Uwagi
-
-- Skill jest przeznaczony dla Claude Code. Używa frontmatter `disable-model-invocation: true`, aby Claude nie uruchamiał operacji zapisu samodzielnie.
-- Nie zapisuj sekretów, tokenów, haseł ani kluczy API w `_KONTEKST.md`.
-- Instalator wykonuje kopie zapasowe istniejących katalogów skillów przed ich zastąpieniem.
-- Repozytorium pozostaje prywatne. Nie umieszczaj tu kontekstów poszczególnych projektów — te należą do ich własnych repozytoriów.
+## Bezpieczeństwo
+Audyt jest tylko do odczytu. Instalatory nie czyszczą systemu ani nie usuwają pakietów. Zmiany systemowe i globalne wymagają osobnej zgody. Nie zapisuj sekretów w repozytorium.
