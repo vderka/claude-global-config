@@ -72,7 +72,7 @@ mapfile -t EXPECTED_AGENTS < <(find "$SOURCE_AGENTS" -maxdepth 1 -type f -name "
 (("${#EXPECTED_AGENTS[@]}" > 0)) || { echo "Nie znaleziono definicji agentow." >&2; exit 1; }
 LEGACY_PACKAGE_INSTALL=0
 if [[ -f "$PACKAGE_MANIFEST" ]] && grep -Fq '"package": "claude-global-config"' "$PACKAGE_MANIFEST"; then LEGACY_PACKAGE_INSTALL=1; fi
-for name in "\${EXPECTED_AGENTS[@]}"; do
+for name in "${EXPECTED_AGENTS[@]}"; do
   target_agent="$TARGET_AGENTS/$name"
   [[ -f "$target_agent" ]] || continue
   if ! grep -Fq 'owner: CGC' "$target_agent" || ! grep -Fq 'package: claude-global-config' "$target_agent"; then
