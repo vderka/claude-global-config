@@ -65,7 +65,7 @@ done
 [[ -d "$SOURCE" ]] || { echo "Brak katalogu zrodlowego: $SOURCE" >&2; exit 1; }
 [[ -d "$SOURCE_AGENTS" ]] || { echo "Brak katalogu agentow: $SOURCE_AGENTS" >&2; exit 1; }
 [[ -f "$ROOT/CLAUDE.md" ]] || { echo "Brak pliku CLAUDE.md." >&2; exit 1; }
-mapfile -t EXPECTED_AGENTS < <(find "$SOURCE_AGENTS" -maxdepth 1 -type f -name "*.md" -printf "%f\\n" | sort)
+mapfile -t EXPECTED_AGENTS < <(find "$SOURCE_AGENTS" -maxdepth 1 -type f -name "*.md" -printf "%f\n" | sort)
 (("${#EXPECTED_AGENTS[@]}" > 0)) || { echo "Nie znaleziono definicji agentow." >&2; exit 1; }
 mapfile -t EXPECTED < <(find "$SOURCE" -mindepth 2 -maxdepth 2 -type f -name SKILL.md -printf '%h\n' | sed "s#^$SOURCE/##" | sort -u)
 (("${#EXPECTED[@]}" > 0)) || { echo "Nie znaleziono skillow do instalacji." >&2; exit 1; }
