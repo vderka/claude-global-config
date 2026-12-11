@@ -158,7 +158,7 @@ Deinstalatory usuwaja wylacznie skille wymienione w manifeście tego pakietu, tw
 
 ## Agenci specjalistyczni
 
-Instalator udostepnia rowniez subagentow Claude Code w `~/.claude/agents`: `technical-advisor` (Opus), `code-reviewer` (Sonnet), `database-reviewer` (Sonnet), `security-reviewer` (Sonnet) i `performance-analyst` (Sonnet). Definicje maja ograniczone narzedzia odczytu i tryb planowania. Instalator aktualizuje pliki zarzadzane przez pakiet, zachowujac inne lokalne definicje agentow. Pelny opis: [MODEL_ROUTING.md](MODEL_ROUTING.md).
+Instalator udostepnia rowniez subagentow Claude Code w `~/.claude/agents`: `technical-advisor` (Opus), `code-reviewer` (Sonnet), `database-reviewer` (Sonnet), `security-reviewer` (Sonnet) i `performance-analyst` (Sonnet). Agenci maja angielskie opisy i instrukcje, pre-loaduja tylko skille potrzebne do swojej roli (z wyjatkiem lekkiego `technical-advisor`) oraz maja ograniczone narzedzia odczytu i tryb planowania. Glowna sesja otrzymuje instrukcje proaktywnego delegowania zadan do najlepiej dopasowanego agenta; wybor pozostaje heurystyczny i zalezy od Claude Code. Instalator aktualizuje pliki zarzadzane przez pakiet, zachowujac inne lokalne definicje agentow. Pelny opis: [MODEL_ROUTING.md](MODEL_ROUTING.md).
 
 
 
