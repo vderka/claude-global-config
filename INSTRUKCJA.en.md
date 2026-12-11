@@ -106,7 +106,7 @@ Skills are installed globally. You do not need to copy the `.claude/skills` dire
 
 ## 6. Configuration directory
 
-The default Claude Code configuration directory is `~/.claude`.
+The default configuration directory is `~/.claude`.
 
 To use a different location, set the `CLAUDE_CONFIG_DIR` environment variable before running the installer or Claude Code.
 
@@ -150,7 +150,7 @@ The uninstaller removes only skills listed in the package manifest. It creates a
 ## 9. Available skills
 
 - `backend` - PHP 8+, HTTP endpoints and APIs, business logic, validation, authentication, authorization and server-side security;
-- `frontend` - semantic HTML, vanilla JavaScript, Bootstrap 5, CSS, accessibility, forms and asynchronous browser interactions;
+- `frontend` - semantic HTML, vanilla JavaScript, the latest stable Bootstrap release, CSS, accessibility, forms and asynchronous browser interactions;
 - `database` - MariaDB, MySQL, Microsoft SQL Server and PDO, SQL safety, transactions, migrations, indexing and performance;
 - `end-session` - writes and updates `PROJECT_CONTEXT.md` and prepares a work handover;
 - `start-session` - reads the handover, verifies project state and resumes work;
@@ -161,11 +161,11 @@ The uninstaller removes only skills listed in the package manifest. It creates a
 ## 10. Session context management
 
 - `/end-session` updates `PROJECT_CONTEXT.md` in the project root.
-- `/start-session` reads that file, checks the current project state and resumes unresolved work.
+- `/start-session` reads that file, checks the current project state and resumes unresolved tasks.
 - `/context` displays context-window usage and helps identify what consumes the most space.
 - `/compact` compacts the conversation. Provide focus instructions describing what to preserve, such as the goal, decisions, open tasks and current change state, and what to omit, such as old logs and repetition.
 - Auto-compaction can run as the context window approaches its limit.
-- Use subagents for independent, substantial investigations and multi-file reviews; the main session receives a summary.
+- Use subagents for independent, substantial investigations and multi-file reviews; the main session receives a summary instead of the full tool trace.
 - `/clear` starts a new conversation. Run `/end-session` first if you need to preserve project state.
 - Context compaction does not reset token usage or plan limits.
 
