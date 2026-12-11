@@ -69,29 +69,31 @@ irm https://raw.githubusercontent.com/vderka/claude-global-config/main/install.p
 
 ### Z lokalnego klona
 
-Jeśli repozytorium jest już sklonowane, użyj aktualizatora. Sprawdzi on, czy aktywna jest gałąź `main` i czy katalog roboczy jest czysty. Następnie wykona `git pull --ff-only` i uruchomi instalator.
+Jeśli repozytorium jest już sklonowane, najpierw pobierz najnowsze zmiany, a następnie uruchom instalator.
 
 Linux / WSL:
 
 ```bash
 cd ~/claude-global-config
-./update.sh
+git pull --ff-only origin main
+./install.sh
 ```
 
 Windows PowerShell:
 
 ```powershell
 Set-Location "$HOME\claude-global-config"
-.\update.ps1
+git pull --ff-only origin main
+.\install.ps1
 ```
 
 ### Audyt lokalnego klona
 
-Audyt porównuje pliki z lokalnego klona z konfiguracją zainstalowaną. Nie wykonuje `git pull` i nie modyfikuje plików.
+Audyt porównuje pliki z lokalnego klona z konfiguracją zainstalowaną. Nie pobiera zmian i nie modyfikuje plików.
 
-Linux / WSL: `./update.sh --audit`
+Linux / WSL: `./install.sh --audit`
 
-Windows PowerShell: `./update.ps1 -Audit`
+Windows PowerShell: `./install.ps1 -Audit`
 
 Aby sprawdzić najnowszą wersję z GitHuba bez instalowania, użyj zdalnego instalatora z parametrem `--audit` (Linux) lub `-Audit` (PowerShell), zgodnie z poleceniami w sekcji instalacji.
 
@@ -119,7 +121,7 @@ Aby użyć innej lokalizacji, ustaw zmienną środowiskową `CLAUDE_CONFIG_DIR` 
 ```bash
 git clone https://github.com/vderka/claude-global-config.git ~/claude-global-config
 cd ~/claude-global-config
-chmod +x install.sh update.sh
+chmod +x install.sh
 ./install.sh --audit
 ./install.sh
 ```

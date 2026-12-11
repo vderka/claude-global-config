@@ -42,9 +42,9 @@ The installer downloads the current repository into a temporary directory, displ
 Preview the planned changes without installing:
 
 ```powershell
-$script = Join-Path $env:TEMP 'claude-global-config-install.ps1'
-Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1' -OutFile $script
-& $script -Audit
+$source = (irm https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1) -join "`n"
+$source = $source -replace '(?m)\A#requires[^\r\n]*\r?\n', ''
+& ([scriptblock]::Create($source)) -Audit
 ```
 
 ## Updating
@@ -63,27 +63,29 @@ Windows PowerShell:
 irm https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1 | iex
 ```
 
-**From a local clone:** if you cloned the repository, use the dedicated updater. It checks that the current branch is `main` and the working tree is clean, performs a fast-forward-only pull, then runs the installer.
+**From a local clone:** pull the latest changes, then run the installer.
 
 Linux / WSL:
 
 ```bash
 cd ~/claude-global-config
-./update.sh
+git pull --ff-only origin main
+./install.sh
 ```
 
 Windows PowerShell:
 
 ```powershell
 Set-Location "$HOME\claude-global-config"
-.\update.ps1
+git pull --ff-only origin main
+.\install.ps1
 ```
 
-**Audit a local clone:** compares the checked-out files with the installed configuration. It does not run `git pull` or modify files.
+**Audit a local clone:** compares the checked-out files with the installed configuration. It does not pull changes or modify files.
 
-Linux / WSL: `./update.sh --audit`
+Linux / WSL: `./install.sh --audit`
 
-Windows PowerShell: `./update.ps1 -Audit`
+Windows PowerShell: `./install.ps1 -Audit`
 
 A local-clone audit checks the version already present in that clone. To audit the latest GitHub version without installing it, use the remote installer in audit mode:
 
@@ -115,7 +117,7 @@ Linux / WSL:
 ```bash
 git clone https://github.com/vderka/claude-global-config.git ~/claude-global-config
 cd ~/claude-global-config
-chmod +x install.sh update.sh
+chmod +x install.sh
 ./install.sh --audit
 ./install.sh
 ```
