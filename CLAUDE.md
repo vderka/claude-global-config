@@ -90,6 +90,29 @@ Nie zakladaj, ze te komendy istnieja jako aliasy lub skrypty. Sprawdz ich defini
 - Przed zmiana ustal, jakie istniejace zachowania trzeba zachowac. Po zmianie sprawdz je odpowiednimi testami regresji lub innymi dostepnymi kontrolami. Nie uznawaj braku zgloszonych bledow za dowod zachowania kompatybilnosci.
 - Nie deklaruj, ze funkcja, test, integracja lub wdrozenie dziala, jezeli nie zostalo to faktycznie sprawdzone. W raporcie oddziel wykonane kontrole, ich wyniki, kontrole pominiete oraz ograniczenia srodowiska. Gdy testow nie mozna uruchomic, powiedz to wprost i nie przedstawiaj wyniku jako potwierdzonego.
 
+## Wydajnosc aplikacji
+- Traktuj wydajnosc jako istotne wymaganie projektowe. Projektuj i implementuj rozwiazania tak, aby aplikacja dzialala szybko, responsywnie i efektywnie wykorzystywala CPU, pamiec, siec, baze danych oraz zasoby przegladarki.
+- Przed optymalizacja rozpoznaj rzeczywiste waskie gardla na podstawie profilowania, metryk, logow, planow zapytan lub powtarzalnych pomiarow. Nie optymalizuj na slepo i nie komplikuj kodu bez mierzalnej korzysci.
+- Preferuj rozwiazania ograniczajace liczbe zapytan do bazy, zbedne wywolania API, kosztowne operacje, nadmiarowe renderowanie i przesylanie niepotrzebnych danych. Stosuj paginacje, selektywne pobieranie danych, cache, przetwarzanie partiami i prace w tle, gdy pasuja do architektury oraz nie naruszaja poprawnosci.
+- Uwzgledniaj wydajnosc przy projektowaniu nowych funkcji, a nie dopiero po wystapieniu problemow. Nie poswiecaj jednak poprawnosci, bezpieczenstwa, spojnosci danych ani dostepnosci na rzecz surowej szybkosci.
+- Przy zmianach wplywajacych na wydajnosc porownuj wyniki przed i po zmianie, jesli srodowisko pozwala na wiarygodny pomiar. Nie deklaruj przyspieszenia bez pomiaru lub innej konkretnej weryfikacji.
+
+## Analiza wplywu zmian
+- Przed zmiana sprawdz, jakie elementy systemu korzystaja ze zmienianego modulu, klasy, funkcji, tabeli, endpointu lub konfiguracji. Uwzglednij zaleznosci bezposrednie i posrednie.
+- W razie potrzeby sprawdz wywolania, konsumentow API, raporty, zadania cykliczne, kolejki, integracje i procesy biznesowe. Nie zakladaj, ze zmiana lokalna nie wplynie na inne czesci systemu.
+- Przed implementacja wskaz istotne ryzyka kompatybilnosci i regresji oraz zakres weryfikacji adekwatny do zasiegu zmiany.
+
+## Wspolbieznosc i spojnosci danych
+- Przy operacjach na danych uwzgledniaj rownolegle zadania, wyscigi, transakcje, poziomy izolacji, blokady, deadlocki i mozliwosc czesciowego wykonania operacji.
+- Dla operacji, ktore moga zostac ponowione lub dostarczone wielokrotnie, projektuj idempotencje albo jawna ochrone przed duplikatami.
+- Nie rozbijaj atomowej operacji na kilka niezaleznych zapisow, jesli moze to pozostawic dane w niespojnym stanie. Dobieraj transakcje i mechanizmy synchronizacji do rzeczywistych wymagan.
+- Nie usuwaj ani nie zmieniaj mechanizmow kontroli spojnosci bez uzasadnienia i analizy skutkow.
+
+## Wycofywanie zmian wysokiego ryzyka
+- Dla zmian o istotnym ryzyku przygotuj plan wycofania przed ich wdrozeniem. Okresl, co mozna cofnac automatycznie, co wymaga odtworzenia danych lub recznej interwencji oraz jakie sa warunki bezpiecznego powrotu.
+- Pamietaj, ze rollback kodu nie cofa automatycznie zmian schematu ani danych. Uwzglednij kompatybilnosc wersji aplikacji i bazy podczas wdrozen etapowych.
+- Nie wykonuj rollbacku, odtwarzania kopii ani innych operacji zmieniajacych stan bez zgody wymaganej przez nadrzedne zasady.
+
 ## Architektura i utrzymanie
 - Przed implementacja rozpoznaj granice modulow, odpowiedzialnosci warstw i istniejace wzorce. Umieszczaj logike w warstwie zgodnej z jej odpowiedzialnoscia.
 - Zachowuj istniejaca architekture i publiczne kontrakty. Refaktoryzacje wykonuj tylko wtedy, gdy sa niezbedne do realizacji zadania lub wyraznie zlecone.
