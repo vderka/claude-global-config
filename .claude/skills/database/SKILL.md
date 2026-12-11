@@ -1,6 +1,9 @@
 ---
 name: database
 description: Database engineering for SQL schema design, MariaDB, MySQL and Microsoft SQL Server, query writing and optimization, indexing, transactions, migrations, data integrity, production data diagnostics and database operations.
+metadata:
+  owner: CGC
+  package: claude-global-config
 ---
 
 # Database Engineering Standards

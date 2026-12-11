@@ -1,6 +1,9 @@
 ---
 name: environment-manager
 description: Performs a read-only audit of the local development environment, including operating-system details, runtimes, package managers, PHP extensions, installed packages and system services. Produces evidence-based recommendations without making unapproved changes.
+metadata:
+  owner: CGC
+  package: claude-global-config
 ---
 
 # Environment Manager

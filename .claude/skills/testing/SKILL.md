@@ -1,6 +1,9 @@
 ---
 name: testing
 description: Software testing strategy and quality engineering for test planning, unit tests, integration tests, API tests, end-to-end tests, regression testing, test automation, fixtures, mocks and CI quality gates.
+metadata:
+  owner: CGC
+  package: claude-global-config
 ---
 
 # Testing and Quality Engineering Standards

@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "package": "claude-global-config",
+  "display_name": "Claude Global Config",
+  "owner": "CGC",
+  "repository": "https://github.com/vderka/claude-global-config",
+  "managed_components": {
+    "skills": [
+      "backend",
+      "database",
+      "design-system",
+      "devops",
+      "end-session",
+      "environment-manager",
+      "frontend",
+      "project-environment-provisioning",
+      "start-session",
+      "test-runner",
+      "testing"
+    ],
+    "agents": [
+      "code-reviewer",
+      "database-reviewer",
+      "performance-analyst",
+      "security-reviewer",
+      "technical-advisor"
+    ]
+  },
+  "skill_metadata": {
+    "owner": "CGC",
+    "package": "claude-global-config"
+  },
+  "installed_skills_manifest": ".claude-global-config-managed-skills"
+}
