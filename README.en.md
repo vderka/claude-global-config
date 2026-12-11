@@ -1,0 +1,163 @@
+# Claude Code - Global Configuration and Skills
+
+This repository provides global instructions and reusable skills for Claude Code. Skills are installed in the user's Claude configuration directory and are available across projects.
+
+Documentation:
+- [Polish documentation](README.md)
+- [Detailed instructions - PL](INSTRUKCJA.md)
+- [Detailed instructions - EN](INSTRUKCJA.en.md)
+
+## Installation (Linux / WSL)
+
+Requirements: Bash, curl and tar. Node.js, npm and a repository clone are not required.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/install.sh | bash
+```
+
+The installer downloads the current repository into a temporary directory, displays the proposed changes and requires confirmation before modifying files.
+
+Preview the planned changes without installing:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/install.sh | bash -s -- --audit
+```
+
+## Installation (Windows PowerShell)
+
+Requires Windows PowerShell 5.1 or later.
+
+```powershell
+irm https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1 | iex
+```
+
+The installer downloads the current repository into a temporary directory, displays the proposed changes and requires confirmation before modifying files.
+
+Preview the planned changes without installing:
+
+```powershell
+$script = Join-Path $env:TEMP 'claude-global-config-install.ps1'
+Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1' -OutFile $script
+& $script -Audit
+```
+
+## Updating
+
+**Without a local clone (recommended):** run the same one-line installer command again. It downloads the current repository version and updates managed skills.
+
+Linux / WSL:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/install.sh | bash
+```
+
+Windows PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1 | iex
+```
+
+**From a local clone:** if you cloned the repository, use the dedicated updater. It checks that the current branch is `main` and the working tree is clean, performs a fast-forward-only pull, then runs the installer.
+
+Linux / WSL:
+
+```bash
+cd ~/claude-global-config
+./update.sh
+```
+
+Windows PowerShell:
+
+```powershell
+Set-Location "$HOME\claude-global-config"
+.\update.ps1
+```
+
+**Audit a local clone:** compares the checked-out files with the installed configuration. It does not run `git pull` or modify files.
+
+Linux / WSL: `./update.sh --audit`
+
+Windows PowerShell: `./update.ps1 -Audit`
+
+A local-clone audit checks the version already present in that clone. To audit the latest GitHub version without installing it, use the remote installer in audit mode:
+
+```powershell
+$script = Join-Path $env:TEMP 'claude-global-config-install.ps1'
+Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1' -OutFile $script
+& $script -Audit
+```
+
+## Using skills in other projects
+
+Installation is global. You do not need to copy the skills directory into individual repositories.
+
+```bash
+cd ~/projects/my-project
+claude
+```
+
+## Configuration directory
+
+The default configuration directory is `~/.claude`. Override it by setting the `CLAUDE_CONFIG_DIR` environment variable.
+
+## Installing from source
+
+Alternatively, clone the repository and run the installer locally.
+
+Linux / WSL:
+
+```bash
+git clone https://github.com/vderka/claude-global-config.git ~/claude-global-config
+cd ~/claude-global-config
+chmod +x install.sh update.sh
+./install.sh --audit
+./install.sh
+```
+
+Windows PowerShell:
+
+```powershell
+git clone https://github.com/vderka/claude-global-config.git "$HOME\claude-global-config"
+Set-Location "$HOME\claude-global-config"
+.\install.ps1 -Audit
+.\install.ps1
+```
+
+## Uninstallation
+
+Linux / WSL:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/uninstall.sh | bash
+```
+
+Windows PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/vderka/claude-global-config/main/uninstall.ps1 | iex
+```
+
+The uninstallers remove only skills listed in this package's manifest, create a backup and require confirmation. They do not remove `CLAUDE.md` or skills that are not managed by this package.
+
+## Available skills
+
+- `end-session` - verifies work state, updates `PROJECT_CONTEXT.md`, maintains open tasks and generates a session-resumption prompt;
+- `start-session` - reads `PROJECT_CONTEXT.md`, verifies current project state and identifies or performs the next safe step;
+- `php-mariadb` - guidance for PHP, MariaDB/MySQL, SQL Server, JavaScript and Bootstrap;
+- `environment-manager` - audits environments, runtime versions, libraries, packages and services;
+- `test-runner` - discovers test configuration and selects and runs relevant tests;
+- `project-environment-provisioning` - technical assessment and controlled project-environment provisioning.
+
+## Managing Claude Code context
+
+- `/context` shows what is consuming the context window.
+- `/compact` summarizes the conversation. Add a focus, for example: `/compact preserve the goal, architecture decisions, open tasks and current change state; omit old logs and repetition`.
+- Auto-compaction - Claude Code can compact the conversation automatically as the context window fills.
+- Subagents - delegate independent, large investigations or multi-file reviews; the main session receives a summary instead of the full tool trace.
+- `/clear` starts a new conversation. Run `/end-session` first if you need to preserve project continuity.
+
+Compaction does not reset token usage or plan limits.
+
+## Installation model
+
+The installer maintains a managed-skills manifest, displays its execution plan, creates backups and uses a staging phase. Skills not listed in the manifest are left untouched.

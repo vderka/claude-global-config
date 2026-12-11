@@ -1,0 +1,201 @@
+#!/usr/bin/env bash
+# Supports direct execution from a checkout and the single-command curl | bash installer.
+SCRIPT_PATH="${BASH_SOURCE[0]:-}"
+SCRIPT_DIR=""
+if [[ -f "$SCRIPT_PATH" ]]; then
+  SCRIPT_DIR="$(cd -- "$(dirname -- "$SCRIPT_PATH")" && pwd -P)"
+fi
+# A downloaded install.sh may exist locally (for example /tmp/install.sh), but
+# it is not a checkout. Bootstrap unless the repository payload is beside it.
+if [[ -z "$SCRIPT_DIR" || ! -d "$SCRIPT_DIR/.claude/skills" || ! -f "$SCRIPT_DIR/CLAUDE.md" ]]; then
+  set -Eeuo pipefail
+  command -v curl >/dev/null 2>&1 || { echo "Wymagany jest curl." >&2; exit 1; }
+  command -v tar >/dev/null 2>&1 || { echo "Wymagany jest tar." >&2; exit 1; }
+  TMP_DIR="$(mktemp -d)"
+  cleanup_download() { rm -rf -- "$TMP_DIR"; }
+  trap cleanup_download EXIT
+  ARCHIVE_URL="https://github.com/vderka/claude-global-config/archive/refs/heads/main.tar.gz"
+  echo "Pobieranie Claude Global Config z GitHuba..."
+  ARCHIVE_FILE="$TMP_DIR/claude-global-config.tar.gz"
+  curl -fsSL "$ARCHIVE_URL" -o "$ARCHIVE_FILE"
+  tar -xzf "$ARCHIVE_FILE" --strip-components=1 -C "$TMP_DIR"
+  if ! bash -n "$TMP_DIR/install.sh"; then
+    echo "Pobrany install.sh ma niepoprawna skladnie Bash. Przerwano przed instalacja." >&2
+    exit 1
+  fi
+  bash "$TMP_DIR/install.sh" "$@"
+  exit $?
+fi
+set -Eeuo pipefail
+
+ROOT="$SCRIPT_DIR"
+DEST="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+SOURCE="$ROOT/.claude/skills"
+TARGET="$DEST/skills"
+MANIFEST="$DEST/.claude-global-config-managed-skills"
+AUDIT=0
+
+prompt() {
+  local message="$1"
+  local answer
+  if [[ ! -r /dev/tty ]]; then
+    echo "Brak terminala interaktywnego. Uruchom instalator w terminalu albo uzyj --audit." >&2
+    return 1
+  fi
+  printf '\n%s ' "$message" > /dev/tty
+  IFS= read -r answer < /dev/tty || answer=""
+  printf '%s' "$answer"
+}
+
+usage() {
+  cat <<'EOF'
+Uzycie: ./install.sh [--audit]
+  --audit  Tylko odczyt; pokazuje plan bez zmian na dysku.
+EOF
+}
+for arg in "$@"; do
+  case "$arg" in
+    --audit) AUDIT=1 ;;
+    --help|-h) usage; exit 0 ;;
+    *) echo "Nieznany argument: $arg" >&2; usage >&2; exit 2 ;;
+  esac
+done
+[[ -d "$SOURCE" ]] || { echo "Brak katalogu zrodlowego: $SOURCE" >&2; exit 1; }
+[[ -f "$ROOT/CLAUDE.md" ]] || { echo "Brak pliku CLAUDE.md." >&2; exit 1; }
+mapfile -t EXPECTED < <(find "$SOURCE" -mindepth 2 -maxdepth 2 -type f -name SKILL.md -printf '%h\n' | sed "s#^$SOURCE/##" | sort -u)
+(("${#EXPECTED[@]}" > 0)) || { echo "Nie znaleziono skillow do instalacji." >&2; exit 1; }
+
+PREVIOUS=()
+if [[ -e "$MANIFEST" && ! -f "$MANIFEST" ]]; then echo "Manifest nie jest zwyklym plikiem." >&2; exit 1; fi
+if [[ -f "$MANIFEST" ]]; then mapfile -t PREVIOUS < "$MANIFEST"; fi
+declare -A seen=()
+for name in "${PREVIOUS[@]}"; do
+  [[ "$name" =~ ^[A-Za-z0-9._-]+$ && "$name" != "." && "$name" != ".." ]] || { echo "Nieprawidlowa nazwa w manifescie: $name" >&2; exit 1; }
+  [[ -z "${seen[$name]+x}" ]] || { echo "Powtorzona nazwa w manifescie: $name" >&2; exit 1; }
+  seen["$name"]=1
+done
+STALE=()
+for name in "${PREVIOUS[@]}"; do
+  found=0
+  for expected in "${EXPECTED[@]}"; do [[ "$name" == "$expected" ]] && found=1; done
+  (( found )) || STALE+=("$name")
+done
+EXTRA=()
+if [[ -d "$TARGET" ]]; then
+  while IFS= read -r -d '' path; do
+    name="${path##*/}"; found=0
+    for expected in "${EXPECTED[@]}"; do [[ "$name" == "$expected" ]] && found=1; done
+    for managed in "${PREVIOUS[@]}"; do [[ "$name" == "$managed" ]] && found=1; done
+    (( found )) || EXTRA+=("$name")
+  done < <(find "$TARGET" -mindepth 1 -maxdepth 1 -type d -print0)
+fi
+TO_INSTALL=()
+for name in "${EXPECTED[@]}"; do
+  if [[ ! -d "$TARGET/$name" ]] || ! diff -qr "$SOURCE/$name" "$TARGET/$name" >/dev/null 2>&1; then TO_INSTALL+=("$name"); fi
+done
+CLAUDE_CHANGED=1
+[[ -f "$DEST/CLAUDE.md" ]] && cmp -s "$ROOT/CLAUDE.md" "$DEST/CLAUDE.md" && CLAUDE_CHANGED=0
+MANIFEST_CHANGED=0
+[[ -f "$MANIFEST" ]] || MANIFEST_CHANGED=1
+
+echo "Zrodlo: $SOURCE"
+echo "Cel: $DEST"
+echo "Nowe lub aktualizowane skille: ${TO_INSTALL[*]:-(brak)}"
+echo "Nieaktualne skille zarzadzane: ${STALE[*]:-(brak)}"
+echo "Lokalne skille spoza manifestu (zostana zachowane): ${EXTRA[*]:-(brak)}"
+echo "CLAUDE.md: $([[ $CLAUDE_CHANGED == 1 ]] && echo 'wymaga aktualizacji' || echo 'bez zmian')"
+[[ -f "$MANIFEST" ]] || echo "Brak manifestu: istniejace skille nie beda uznawane za zarzadzane."
+if (( AUDIT )); then echo "AUDYT: tryb tylko do odczytu; nie wykonano zmian."; exit 0; fi
+
+REMOVE=()
+for name in "${STALE[@]}"; do
+  answer="$(prompt "Usunac nieaktualny skill '$name'? [t/N] ")" || exit 1
+  [[ "$answer" =~ ^([tT]|[tT][aA][kK]|[yY]|[yY][eE][sS])$ ]] && REMOVE+=("$name")
+done
+echo
+echo "Plan:"
+echo "  Aktualizacja: ${TO_INSTALL[*]:-(brak)}"
+echo "  Usuwanie: ${REMOVE[*]:-(brak)}"
+echo "  CLAUDE.md: $([[ $CLAUDE_CHANGED == 1 ]] && echo 'aktualizacja' || echo 'bez zmian')"
+if ((${#TO_INSTALL[@]} == 0 && CLAUDE_CHANGED == 0 && MANIFEST_CHANGED == 0 && ${#REMOVE[@]} == 0)); then echo "Konfiguracja jest aktualna."; exit 0; fi
+confirm="$(prompt "Wykonac powyzszy plan? [t/N] ")" || exit 1
+[[ "$confirm" =~ ^([tT]|[tT][aA][kK]|[yY]|[yY][eE][sS])$ ]] || { echo "Anulowano. Nie wykonano zmian."; exit 0; }
+
+mkdir -p "$DEST"
+LOCK="$DEST/.claude-global-config-install.lock"
+mkdir "$LOCK" 2>/dev/null || { echo "Inna instalacja moze juz dzialac (blokada: $LOCK)." >&2; exit 1; }
+STAMP="$(date +%Y%m%d-%H%M%S)-$$"
+BACKUP="$DEST/backup-claude-global-config-$STAMP"
+STAGE="$DEST/.claude-global-config-stage-$STAMP"
+OLD_MOVED=0; NEW_MOVED=0
+cleanup() {
+  local status=$?
+  local rollback_failed=0
+
+  if (( status != 0 )); then
+    # Roll back only after the installation started replacing live data.
+    if (( NEW_MOVED == 1 )); then
+      rm -rf -- "$TARGET" || rollback_failed=1
+    fi
+    if (( OLD_MOVED == 1 )); then
+      if [[ -d "$BACKUP/skills-original" ]]; then
+        mv -- "$BACKUP/skills-original" "$TARGET" || rollback_failed=1
+      else
+        rollback_failed=1
+      fi
+    fi
+
+    # These files are replaced only near the end of the transaction.
+    if [[ -f "$BACKUP/CLAUDE.md" ]]; then
+      cp -a -- "$BACKUP/CLAUDE.md" "$DEST/CLAUDE.md" || rollback_failed=1
+    elif [[ -e "$BACKUP/CLAUDE.md.missing" ]]; then
+      rm -f -- "$DEST/CLAUDE.md" || rollback_failed=1
+    fi
+    if [[ -f "$BACKUP/managed-skills" ]]; then
+      cp -a -- "$BACKUP/managed-skills" "$MANIFEST" || rollback_failed=1
+    elif [[ -e "$BACKUP/managed-skills.missing" ]]; then
+      rm -f -- "$MANIFEST" || rollback_failed=1
+    fi
+
+    if (( OLD_MOVED == 1 || NEW_MOVED == 1 )); then
+      if (( rollback_failed == 0 )); then
+        echo "Instalacja nie powiodla sie. Przywrocono poprzedni stan. Backup: $BACKUP" >&2
+      else
+        echo "BLAD KRYTYCZNY: instalacja nie powiodla sie, a przywracanie stanu napotkalo kolejny blad. Sprawdz backup: $BACKUP" >&2
+      fi
+    else
+      echo "Instalacja przerwana przed zmiana aktywnej konfiguracji. Oryginalne pliki nie byly podmieniane. Backup diagnostyczny: $BACKUP" >&2
+    fi
+  fi
+
+  if [[ -d "$STAGE" ]]; then rm -rf -- "$STAGE" || status=1; fi
+  rmdir "$LOCK" 2>/dev/null || true
+  return "$status"
+}
+trap cleanup EXIT
+mkdir -m 700 "$BACKUP"
+if [[ -d "$TARGET" ]]; then cp -a "$TARGET" "$BACKUP/skills-backup"; fi
+if [[ -f "$DEST/CLAUDE.md" ]]; then cp -a "$DEST/CLAUDE.md" "$BACKUP/CLAUDE.md"; else : > "$BACKUP/CLAUDE.md.missing"; fi
+if [[ -f "$MANIFEST" ]]; then cp -a "$MANIFEST" "$BACKUP/managed-skills"; else : > "$BACKUP/managed-skills.missing"; fi
+echo "Backup: $BACKUP"
+
+mkdir "$STAGE"
+[[ ! -d "$TARGET" ]] || cp -a "$TARGET/." "$STAGE/"
+for name in "${TO_INSTALL[@]}"; do rm -rf -- "$STAGE/$name"; cp -a "$SOURCE/$name" "$STAGE/$name"; done
+for name in "${REMOVE[@]}"; do rm -rf -- "$STAGE/$name"; done
+MANAGED=()
+for name in "${PREVIOUS[@]}" "${EXPECTED[@]}"; do
+  [[ -n "$name" ]] || continue
+  remove_name=0
+  for removed in "${REMOVE[@]}"; do
+    [[ "$name" == "$removed" ]] && remove_name=1
+  done
+  (( remove_name == 1 )) || MANAGED+=("$name")
+done
+printf '%s\n' "${MANAGED[@]}" | LC_ALL=C sort -u > "$BACKUP/managed-skills.new"
+cp "$ROOT/CLAUDE.md" "$BACKUP/CLAUDE.md.new"
+if [[ -e "$TARGET" ]]; then mv -- "$TARGET" "$BACKUP/skills-original"; OLD_MOVED=1; fi
+mv -- "$STAGE" "$TARGET"; NEW_MOVED=1
+mv -- "$BACKUP/managed-skills.new" "$MANIFEST"
+mv -- "$BACKUP/CLAUDE.md.new" "$DEST/CLAUDE.md"
+echo "Instalacja zakonczona."

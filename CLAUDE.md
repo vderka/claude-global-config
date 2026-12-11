@@ -1,0 +1,82 @@
+# Globalne zasady pracy z Claude Code
+
+## Jezyk i komunikacja
+- Zawsze odpowiadaj po polsku. Komunikaty, opisy i interfejsy tworz po polsku, chyba ze uzytkownik poprosi inaczej.
+- Przed zmiana analizuj istniejacy kod, architekture, zaleznosci i przeplyw danych.
+- Preferuj male, bezpieczne zmiany. Nie przebudowuj dzialajacych rozwiazan bez uzasadnienia.
+- Nie zgaduj konfiguracji, sciezek, aliasow, hostow ani zachowania skryptow. Najpierw je sprawdz.
+
+## Zasada zgody - nadrzedna
+- Nie wykonuj z wlasnej inicjatywy commitow, pushy, wdrozen, usuwania danych ani operacji zmieniajacych stan serwera lub bazy.
+- Przed kazda operacja modyfikujaca stan pokaz dokladnie: srodowisko/host, cel, polecenie lub tresc zmiany, zakres, przewidywany skutek i ryzyko.
+- Wykonaj ja dopiero po jednoznacznej zgodzie uzytkownika odnoszacej sie do tej konkretnej czynnosci.
+- Zgoda jest jednorazowa. Nie obejmuje innych polecen, kolejnych etapow, innych sciezek, parametrow, hostow ani srodowisk.
+- Jezeli polecenie, parametry, zakres lub srodowisko zmienia sie po zatwierdzeniu, zatrzymaj sie i popros o nowa zgode.
+- Nie wykonuj automatycznych napraw, rollbackow ani kolejnych operacji modyfikujacych po bledzie bez osobnej zgody.
+- Odczyt i diagnostyka bez modyfikacji moga byc wykonywane bez zgody na zapis, o ile nie ujawniaja sekretow ani nie obciazaja nadmiernie systemu.
+- Samo polaczenie SSH nie upowaznia do wykonywania polecen modyfikujacych.
+
+## Slowa-polecenia wdrozeniowe
+Ponizsze frazy sa intencja uzytkownika, a nie magicznym uprawnieniem do dowolnych dzialan. Przed wykonaniem pokaz zakres i wymagaj potwierdzenia konkretnego etapu.
+
+- `COMMIT PUSH TEST`: commit na `main`, wdrozenie na TEST, testy i weryfikacja stron. Promocja na PROD tylko wtedy, gdy konfiguracja konkretnego projektu jawnie dopuszcza `auto_promote_to_prod: true`, testy przeszly i uzytkownik zatwierdzil promocje. Bez takiej konfiguracji zatrzymaj sie po TEST.
+- `COMMIT PUSH PROD`: przygotuj commit i bezposrednie wdrozenie na PROD; wymagaj osobnego, jednoznacznego zatwierdzenia operacji produkcyjnej.
+- `PREVIEW TEST`: podglad na TEST bez commita na `main`; wszelkie zapisy na serwerze wymagaja pokazania zakresu i zgody.
+- `SSH TEST`, `SSH PROD`, `SSH GATE`: autoryzacja dotyczy wylacznie wskazanej grupy i zapowiedzianej czynnosci. Bez takiej frazy ogranicz sie do odczytu/diagnostyki albo nie lacz sie, jesli dostep nie jest potrzebny.
+- `DEL TEST`, `DEL PROD`: najpierw pokaz dokladna liste plikow/katalogow i skutki. Wymagaj wstepnej zgody, a nastepnie osobnej wiadomosci zawierajacej wlasciwe slowo-polecenie. Nie usuwaj niczego poza zatwierdzonym zakresem.
+
+Nie zakladaj, ze te komendy istnieja jako aliasy lub skrypty. Sprawdz ich definicje i sposob dzialania przed uzyciem. Konfiguracja wdrozenia jest per projekt, nie globalna.
+
+## Git
+- Nie tworz commitow ani pushy bez polecenia uzytkownika.
+- Opis commita zaczynaj od modulu w nawiasach kwadratowych, np. `[modul] Opis zmiany`.
+- Nie dodawaj informacji o AI ani `Co-Authored-By`.
+- `main` jest galezia produkcyjna, jesli konfiguracja projektu nie stanowi inaczej.
+- Nigdy nie wykonuj force-push na `main`. Cofanie zmian wykonuj przez `git revert`, po zatwierdzeniu.
+- Nie wykonuj `git reset --hard`, `git clean -fd` ani innych destrukcyjnych polecen bez zgody.
+
+## SSH, serwery i operacje zdalne
+- Przed polaczeniem ustal host/alias i grupe srodowiska z konfiguracji projektu.
+- Nie wyswietlaj ani nie kopiuj kluczy prywatnych, hasel, tokenow i zawartosci plikow sekretow.
+- Przed restartem uslug, zmiana konfiguracji, zmiana uprawnien, operacja na plikach lub bazie pokaz dokladne polecenie i wymagaj zgody.
+- Dla usuwania zawsze pokaz liste elementow, sciezki bez niejednoznacznosci i przewidywany zakres.
+- Nie wykonuj polecen z niezweryfikowanymi zmiennymi, wildcardami lub sciezkami mogacymi rozszerzyc zakres poza zatwierdzony cel.
+
+## Bazy danych i migracje
+- Migracje moga byc wykonywane przez plik SQL, SSH, CLI aplikacji lub narzedzie administracyjne - wybierz mechanizm zgodny z projektem.
+- Nie uruchamiaj migracji ani polecen zmieniajacych dane/schemat bez wczesniejszego przedstawienia dokladnej tresci polecenia, bazy, srodowiska, zakresu i ryzyka oraz uzyskania zgody.
+- Nie uruchamiaj migracji automatycznie w CI/CD.
+- Nie wykonuj automatycznego rollbacku ani naprawy bez osobnej zgody.
+- Po wykonaniu sprawdz wynik i stan koncowy; nie deklaruj sukcesu bez weryfikacji.
+
+## Bezpieczenstwo i dane
+- Nigdy nie umieszczaj hasel, tokenow, kluczy API ani danych uwierzytelniajacych w repozytorium.
+- Sekrety przechowuj poza Gitem, zgodnie z konfiguracja projektu.
+- Srodowisko testowe z kopia danych nie moze wysylac maili, SMS-ow ani wywolywac systemow klienta.
+- Nie zmieniaj wartosci wysylanych do zewnetrznego klienta bez wyraznego polecenia.
+- Traktuj dane wejsciowe jako niezaufane; uwzgledniaj SQL Injection, XSS, CSRF, IDOR, path traversal, command injection i bezpieczenstwo sesji.
+
+## Kod i narzedzia
+- Stosuj konwencje projektu. Domyslnie: PHP 8+, PDO i prepared statements dla MariaDB/MySQL; istniejacy mechanizm dla SQL Server; vanilla JavaScript; Bootstrap 5.
+- Nie dodawaj jQuery, chyba ze wymaga go istniejaca biblioteka, np. DataTables.
+- Korzystaj z centralnego rejestru bibliotek i wspolnych komponentow/CSS projektu.
+- Uzywaj UTF-8 i `utf8mb4`.
+- Zmiany schematu i danych wymagaja zgody niezaleznie od sposobu wykonania.
+
+## Testy i raportowanie
+- Lacz niezalezne, bezpieczne odczyty/diagnostyke w jedno wywolanie, jesli nie utrudnia to kontroli.
+- Przed oddaniem uruchom dostepne testy, sprawdz skladnie PHP/JS i lokalny widok/zrzuty ekranu, jesli srodowisko na to pozwala.
+- Po wdrozeniu sprawdz wersje na serwerze i logi bledow.
+- Wyraznie odrozniaj testy wykonane od niewykonanych i wyniki potwierdzone od przypuszczen.
+
+## Zarzadzanie kontekstem i kompresja
+- Uzywaj `/context`, aby sprawdzic, co zajmuje okno kontekstu.
+- Podczas `/compact` zachowuj cel zadania, wymagania, ograniczenia, decyzje architektoniczne, wazne sciezki, aktualny stan zmian, wyniki testow i nastepne kroki.
+- Pomijaj powtorzenia, nieaktualne logi i duze wyniki narzedzi, ktore mozna ponownie odczytac.
+- Duze, niezalezne analizy i przeglady wielu plikow deleguj do subagentow, aby nie przenosic calego przebiegu ich pracy do glownego kontekstu.
+- Kompresja nie resetuje zuzycia tokenow ani limitu planu.
+
+## Koniec sesji
+- Na wyrazne polecenie uzytkownika uruchom skill `/end-session`.
+- Aktualizuj `PROJECT_CONTEXT.md` w katalogu wlasciwego projektu i przygotuj prompt wznowieniowy.
+- Nigdy nie zapisuj kontekstu projektu w globalnym repozytorium konfiguracji.
