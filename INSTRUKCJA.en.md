@@ -164,7 +164,7 @@ The uninstaller removes only skills listed in the package manifest. It creates a
 
 ## 10. Specialist agents
 
-The installer copies subagent definitions from `.claude/agents/` to `~/.claude/agents/` (or `CLAUDE_CONFIG_DIR/agents`). Available agents: `technical-advisor` (Opus), `code-reviewer` (Sonnet), `database-reviewer` (Sonnet), `security-reviewer` (Sonnet), and `performance-analyst` (Sonnet). Their tools are restricted to reading, and `permissionMode: plan` prevents them from carrying out changes. Other local agent definitions are preserved. See [MODEL_ROUTING.md](MODEL_ROUTING.md) for routing details.
+The installer copies subagent definitions from `.claude/agents/` to `~/.claude/agents/` (or `CLAUDE_CONFIG_DIR/agents`). Available agents: `technical-advisor` (Opus), `code-reviewer` (Sonnet), `database-reviewer` (Sonnet), `security-reviewer` (Sonnet), and `performance-analyst` (Sonnet). Agent descriptions and instructions are written in English. Specialist agents preload only the skills assigned to their roles through `skills:`; `technical-advisor` has no mandatory skill preload. The main session is instructed to proactively delegate matching tasks to the best-fit agent, although Claude Code's agent selection remains heuristic. Agent tools are restricted to reading, and `permissionMode: plan` prevents them from carrying out changes. Other local agent definitions are preserved. See [MODEL_ROUTING.md](MODEL_ROUTING.md) for routing details.
 
 ## 11. Model selection
 
