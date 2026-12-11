@@ -1,5 +1,18 @@
 # Globalne zasady pracy z Claude Code
 
+## Routing modeli i delegowanie zadan
+- Domyslnie glowna sesja pracuje na Claude Opus. Opus odpowiada za rozumienie zadania, plan, architekture, implementacje, refaktoryzacje, trudne debugowanie i decyzje techniczne.
+- Dobieraj model subagenta do zlozonosci i ryzyka, zamiast uruchamiac wszystkie zadania na najmocniejszym modelu:
+  - **Haiku**: rutynowe operacje Git, odczyt/listowanie plikow, proste polecenia Bash, mechaniczne i dobrze zdefiniowane czynnosci.
+  - **Sonnet**: code review, analiza bezpieczenstwa, przeglad SQL, analiza wydajnosci, testow, integracji i srednio zlozonych problemow.
+  - **Opus**: doradztwo architektoniczne, ocena kilku wariantow rozwiazania, trudne debugowanie, zlozone decyzje techniczne, ryzykowne zmiany i niezalezna druga opinia dla glownej sesji.
+- Gdy potrzebna jest niezalezna opinia ekspercka, uruchom subagenta w roli **technical advisor** z `model: opus`. Advisor ma krytycznie ocenic zalozenia, architekture, kompromisy, ryzyka, wydajnosc, bezpieczenstwo i mozliwe alternatywy. Nie powinien automatycznie wdrazac swojej propozycji ani zmieniac kodu, chyba ze uzytkownik wyraznie zleci implementacje.
+- Dla review preferuj Sonnet jako niezaleznego recenzenta; eskaluj do Opus, gdy zmiana dotyczy architektury, krytycznego bezpieczenstwa, danych produkcyjnych, zlozonej wspolbieznosci lub trudnego problemu.
+- Nie deleguj prostych zadan tylko po to, aby uzywac subagentow. Laczenie zadan i delegowanie ma ograniczac koszt i kontekst, a nie generowac dodatkowa prace.
+- Model jest wskazowka doboru, nie gwarancja dostepnosci. Uzywaj aliasow `haiku`, `sonnet`, `opus` zamiast przypinania numeru wersji; dostepnosc aliasu zalezy od konta, konfiguracji i aktualnej oferty Claude Code.
+- Przy wywolaniu subagenta jawnie przekaz model zgodny z ta polityka, jesli mechanizm delegowania na to pozwala. Nie zakladaj, ze subagent automatycznie odziedziczy model Opus ani ze opis roli sam wymusi wybor modelu.
+- Zasady zgody, dostepu i bezpiecznego wykonywania operacji z tego pliku obowiazuja rowniez subagentow.
+
 ## Jezyk i komunikacja
 - Zawsze odpowiadaj po polsku. Komunikaty, opisy i interfejsy tworz po polsku, chyba ze uzytkownik poprosi inaczej.
 - Przed zmiana analizuj istniejacy kod, architekture, zaleznosci i przeplyw danych.
