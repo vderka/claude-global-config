@@ -2,19 +2,30 @@
 
 ## Wymagania
 
-- Node.js 18+ i npm - dla instalacji przez npm;
 - Claude Code;
-- Linux/WSL z Bash 4+ i GNU coreutils albo Windows z PowerShell 5.1+.
+- Linux/WSL z Bash 4+, curl, tar i GNU coreutils albo Windows z PowerShell 5.1+.
 
-## Instalacja przez npm
+## Instalacja (Linux / WSL)
+
+Nie wymaga Node.js, npm ani klonowania repozytorium.
 
 ```bash
-npm install --global claude-global-config
-claude-global audit
-claude-global install
+curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/install.sh | bash
 ```
 
-Polecenie `audit` pokazuje plan bez zmian na dysku. Polecenie `install` uruchamia interaktywny instalator.
+Podgląd planowanych zmian bez modyfikowania plików:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/install.sh | bash -s -- --audit
+```
+
+## Aktualizacja
+
+Uruchom ponownie polecenie instalacyjne. Instalator pobierze najnowszą wersję i porówna skille z lokalną konfiguracją.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/install.sh | bash
+```
 
 ## Używanie w innym projekcie
 
@@ -27,25 +38,11 @@ claude
 
 Nie trzeba kopiować skilli do repozytorium projektu.
 
-## Aktualizacja
-
-```bash
-claude-global update
-```
-
-Komenda aktualizuje globalny pakiet npm, a następnie uruchamia instalator z nowej wersji. Instalator ponownie porównuje skille i wymaga potwierdzenia planu zmian.
-
-## Pozostałe komendy
-
-- `claude-global list` - lista skillów dołączonych do pakietu i zainstalowanych;
-- `claude-global version` - wersja pakietu;
-- `claude-global --help` - pomoc.
-
 ## Katalog konfiguracji
 
-Domyślny katalog to `~/.claude`. Jeśli używasz innego katalogu, ustaw `CLAUDE_CONFIG_DIR` przed uruchomieniem komendy.
+Domyślny katalog to `~/.claude`. Jeśli używasz innego katalogu, ustaw `CLAUDE_CONFIG_DIR` przed uruchomieniem polecenia.
 
-## Instalacja bez npm
+## Instalacja ze źródeł
 
 Linux / WSL:
 
