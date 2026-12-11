@@ -66,8 +66,10 @@ foreach ($AgentFile in $ExpectedAgents) {
             $LegacySource = [IO.File]::ReadAllText((Join-Path $SourceAgents $AgentFile))
             $LegacySource = [regex]::Replace($LegacySource, '(?m)^metadata:\r?\n  owner: CGC\r?\n  package: claude-global-config\r?\n', '')
             $ExistingContent = [IO.File]::ReadAllText($TargetAgent)
-            $LegacySource = $LegacySource.Replace("\`r\`n", "\`n")
-            $ExistingContent = $ExistingContent.Replace("\`r\`n", "\`n")
+            $CrLf = [string][char]13 + [char]10
+            $NewLine = [string][char]10
+            $LegacySource = $LegacySource.Replace($CrLf, $NewLine)
+            $ExistingContent = $ExistingContent.Replace($CrLf, $NewLine)
             if ($ExistingContent -cne $LegacySource) {
                 throw "Conflict: unmanaged or locally modified agent '$AgentFile' already exists; it will not be overwritten."
             }
