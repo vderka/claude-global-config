@@ -74,7 +74,9 @@ for name in "${EXPECTED_AGENTS[@]}"; do
   target_agent="$TARGET_AGENTS/$name"
   [[ -f "$target_agent" ]] || continue
   if ! grep -Fq 'owner: CGC' "$target_agent" || ! grep -Fq 'package: claude-global-config' "$target_agent"; then
-    if ! diff -q <(sed '/^metadata:$/,/^  package: claude-global-config$/d' "$SOURCE_AGENTS/$name") "$target_agent" >/dev/null; then
+    # Accept the exact pre-namespace CGC agent as a legacy-owned file.
+    # Normalize known old skill references; any other local edit remains a conflict.
+    if ! diff -q <(sed '/^metadata:$/,/^  package: claude-global-config$/d' "$SOURCE_AGENTS/$name" | sed -e 's/^  - backend$/  - cgc-backend/' -e 's/^  - database$/  - cgc-database/' -e 's/^  - design-system$/  - cgc-design-system/' -e 's/^  - devops$/  - cgc-devops/' -e 's/^  - end-session$/  - cgc-end-session/' -e 's/^  - environment-manager$/  - cgc-environment-manager/' -e 's/^  - frontend$/  - cgc-frontend/' -e 's/^  - project-environment-provisioning$/  - cgc-project-environment-provisioning/' -e 's/^  - start-session$/  - cgc-start-session/' -e 's/^  - test-runner$/  - cgc-test-runner/' -e 's/^  - testing$/  - cgc-testing/') "$target_agent" >/dev/null; then
       echo "Conflict: unmanaged or locally modified agent '$name' already exists; it will not be overwritten." >&2
       exit 1
     fi
