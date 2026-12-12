@@ -24,7 +24,13 @@ cd "$ROOT"
 bash -n install.sh
 bash -n uninstall.sh
 
-# Install into an isolated configuration directory.
+# Seed the exact previous CGC agent format: no ownership metadata and old skill names.
+mkdir -p "$CONFIG_ROOT/agents"
+sed '/^metadata:$/,/^  package: claude-global-config$/d; s/^  - cgc-/  - /' \
+  "$ROOT/.claude/agents/code-reviewer.md" > "$CONFIG_ROOT/agents/code-reviewer.md"
+
+# Install into an isolated configuration directory. The legacy CGC agent
+# must be recognized, safely upgraded, and not treated as an unmanaged conflict.
 run_interactive "bash '$ROOT/install.sh'"
 
 test -f "$CONFIG_ROOT/.claude-global-config-managed-skills"
@@ -32,6 +38,7 @@ test -f "$CONFIG_ROOT/.claude-global-config-manifest.json"
 test -f "$CONFIG_ROOT/CLAUDE.md"
 test -d "$CONFIG_ROOT/skills/cgc-backend"
 test -f "$CONFIG_ROOT/agents/code-reviewer.md"
+cmp -s "$ROOT/.claude/agents/code-reviewer.md" "$CONFIG_ROOT/agents/code-reviewer.md"
 test -f "$CONFIG_ROOT/skills/local-user-skill/SKILL.md"
 test -f "$CONFIG_ROOT/agents/local-user-agent.md"
 test -f "$CONFIG_ROOT/CLAUDE.md.user-backup"

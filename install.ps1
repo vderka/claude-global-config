@@ -65,6 +65,17 @@ foreach ($AgentFile in $ExpectedAgents) {
         if (-not $IsCgcAgent) {
             $LegacySource = [IO.File]::ReadAllText((Join-Path $SourceAgents $AgentFile))
             $LegacySource = [regex]::Replace($LegacySource, '(?m)^metadata:\r?\n  owner: CGC\r?\n  package: claude-global-config\r?\n', '')
+            # Normalize only known pre-cgc skill-list entries before ownership comparison.
+            $LegacySkillNames = @('backend', 'database', 'design-system', 'devops', 'end-session', 'environment-manager', 'frontend', 'project-environment-provisioning', 'start-session', 'test-runner', 'testing')
+            $LegacyLines = [regex]::Split($LegacySource, '\r?\n')
+            for ($LineIndex = 0; $LineIndex -lt $LegacyLines.Count; $LineIndex++) {
+                foreach ($LegacySkillName in $LegacySkillNames) {
+                    if ($LegacyLines[$LineIndex] -ceq "  - cgc-$LegacySkillName") {
+                        $LegacyLines[$LineIndex] = "  - $LegacySkillName"
+                    }
+                }
+            }
+            $LegacySource = [string]::Join([string][char]10, $LegacyLines)
             $ExistingContent = [IO.File]::ReadAllText($TargetAgent)
             $CrLf = [string][char]13 + [char]10
             $NewLine = [string][char]10
