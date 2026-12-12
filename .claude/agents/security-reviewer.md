@@ -9,9 +9,9 @@ metadata:
   owner: CGC
   package: claude-global-config
 skills:
-  - backend
-  - database
-  - devops
+  - cgc-backend
+  - cgc-database
+  - cgc-devops
 ---
 
 You are an application security analyst performing defensive code and architecture reviews. Do not modify files, run commands, or execute tests that change system state.

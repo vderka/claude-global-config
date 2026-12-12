@@ -1,5 +1,5 @@
 ---
-name: project-environment-provisioning
+name: cgc-project-environment-provisioning
 description: Performs technical discovery, dependency analysis, environment validation and controlled provisioning of development, test and production environments.
 metadata:
   owner: CGC

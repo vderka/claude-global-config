@@ -1,5 +1,5 @@
 ---
-name: test-runner
+name: cgc-test-runner
 description: Discovers a project's test architecture, determines safe and applicable test commands for PHP, JavaScript/Node.js and Python, executes authorized checks and reports verifiable results.
 metadata:
   owner: CGC

@@ -1,5 +1,5 @@
 ---
-name: design-system
+name: cgc-design-system
 description: Cross-project design-system architecture, visual consistency, reusable UI components, design tokens, application shells and role-aware interface patterns.
 metadata:
   owner: CGC

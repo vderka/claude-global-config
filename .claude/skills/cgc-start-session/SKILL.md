@@ -1,6 +1,6 @@
 ---
-name: start-session
-description: Resumes work in the current project by reading PROJECT_CONTEXT.md, verifying the actual project state and identifying the next concrete task. Run explicitly with /start-session.
+name: cgc-start-session
+description: Resumes work in the current project by reading PROJECT_CONTEXT.md, verifying the actual project state and identifying the next concrete task. Run explicitly with /cgc-start-session.
 argument-hint: "[project] | [focus or question]"
 disable-model-invocation: true
 metadata:
@@ -14,7 +14,7 @@ metadata:
 
 Resume work in an existing project using its durable handover document, without assuming that the previous session's recorded state is still current.
 
-The primary handover artifact is `PROJECT_CONTEXT.md` in the project root. It is maintained by `/end-session`.
+The primary handover artifact is `PROJECT_CONTEXT.md` in the project root. It is maintained by `/cgc-end-session`.
 
 All user-facing communication and reports must be in Polish unless the user explicitly requests another language. Keep code, command names, file paths, configuration keys and established technical terminology unchanged.
 
@@ -38,7 +38,7 @@ Do not search unrelated directories or guess a project path. If the user names a
 
 Read `PROJECT_CONTEXT.md` from the project root.
 
-- If neither file exists, do not invent project history. Inspect the project structure and ask whether the user wants to start without a handover file or create one with `/end-session`.
+- If neither file exists, do not invent project history. Inspect the project structure and ask whether the user wants to start without a handover file or create one with `/cgc-end-session`.
 
 Read the sections that exist, especially:
 - Next-session priorities

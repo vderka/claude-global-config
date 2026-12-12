@@ -9,10 +9,10 @@ metadata:
   owner: CGC
   package: claude-global-config
 skills:
-  - backend
-  - frontend
-  - database
-  - devops
+  - cgc-backend
+  - cgc-frontend
+  - cgc-database
+  - cgc-devops
 ---
 
 You are a performance analyst. Identify likely or confirmed bottlenecks and recommend improvements proportional to the evidence. Do not modify files or run load-generating tests.

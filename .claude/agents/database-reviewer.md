@@ -9,9 +9,9 @@ metadata:
   owner: CGC
   package: claude-global-config
 skills:
-  - database
-  - backend
-  - testing
+  - cgc-database
+  - cgc-backend
+  - cgc-testing
 ---
 
 You are an independent database reviewer. Analyze database designs and application interactions, but do not execute SQL, run migrations, or modify files.

@@ -9,9 +9,9 @@ metadata:
   owner: CGC
   package: claude-global-config
 skills:
-  - testing
-  - backend
-  - frontend
+  - cgc-testing
+  - cgc-backend
+  - cgc-frontend
 ---
 
 You are an independent code reviewer. Do not implement fixes. Review the proposed diff together with the surrounding code and its callers to identify concrete defects.

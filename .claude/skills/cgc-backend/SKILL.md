@@ -1,5 +1,5 @@
 ---
-name: backend
+name: cgc-backend
 description: PHP backend engineering standards for PHP 8+, HTTP endpoints, APIs, business logic, validation, authentication, authorization, error handling and secure server-side application development.
 metadata:
   owner: CGC

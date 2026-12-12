@@ -165,17 +165,17 @@ Deinstalator usuwa wyłącznie skille wymienione w manifeście instalacyjnym ora
 
 ## 9. Dostępne skille
 
-- `design-system` – uniwersalny system projektowy, tokeny, wspólne komponenty, szablony, spójność UI oraz wzorce interfejsów zależne od ról i uprawnień;
-- `backend` – standardy PHP 8+, endpointów HTTP/API, logiki biznesowej, walidacji, uwierzytelniania, autoryzacji i bezpieczeństwa backendu;
-- `frontend` – standardy HTML, vanilla JavaScript, najnowszego stabilnego Bootstrap, CSS, dostępności, formularzy i interakcji asynchronicznych;
-- `database` – standardy MariaDB, MySQL, Microsoft SQL Server i PDO, bezpieczeństwa SQL, transakcji, migracji, indeksów i wydajności;
-- `devops` – Linux, SSH, sieci, DNS, TLS, Docker, CI/CD, wdrożenia, monitoring, kopie zapasowe i niezawodność infrastruktury;
-- `testing` – proporcjonalne testy jednostkowe, integracyjne, API, E2E i regresyjne bez niepotrzebnego rozbudowywania zestawu testów;
-- `end-session` – zapis i aktualizacja `PROJECT_CONTEXT.md` oraz przygotowanie przekazania pracy;
-- `start-session` – odczyt kontekstu, weryfikacja stanu projektu i wznowienie pracy;
-- `environment-manager` – audyt środowiska, wersji i zależności;
-- `test-runner` – rozpoznawanie i uruchamianie testów;
-- `project-environment-provisioning` – analiza techniczna i kontrolowane przygotowanie środowisk projektowych.
+- `cgc-design-system` – uniwersalny system projektowy, tokeny, wspólne komponenty, szablony, spójność UI oraz wzorce interfejsów zależne od ról i uprawnień;
+- `cgc-backend` – standardy PHP 8+, endpointów HTTP/API, logiki biznesowej, walidacji, uwierzytelniania, autoryzacji i bezpieczeństwa backendu;
+- `cgc-frontend` – standardy HTML, vanilla JavaScript, najnowszego stabilnego Bootstrap, CSS, dostępności, formularzy i interakcji asynchronicznych;
+- `cgc-database` – standardy MariaDB, MySQL, Microsoft SQL Server i PDO, bezpieczeństwa SQL, transakcji, migracji, indeksów i wydajności;
+- `cgc-devops` – Linux, SSH, sieci, DNS, TLS, Docker, CI/CD, wdrożenia, monitoring, kopie zapasowe i niezawodność infrastruktury;
+- `cgc-testing` – proporcjonalne testy jednostkowe, integracyjne, API, E2E i regresyjne bez niepotrzebnego rozbudowywania zestawu testów;
+- `cgc-end-session` – zapis i aktualizacja `PROJECT_CONTEXT.md` oraz przygotowanie przekazania pracy;
+- `cgc-start-session` – odczyt kontekstu, weryfikacja stanu projektu i wznowienie pracy;
+- `cgc-environment-manager` – audyt środowiska, wersji i zależności;
+- `cgc-test-runner` – rozpoznawanie i uruchamianie testów;
+- `cgc-project-environment-provisioning` – analiza techniczna i kontrolowane przygotowanie środowisk projektowych.
 
 ## 10. Agenci specjalistyczni
 
@@ -187,10 +187,10 @@ Domyślnie główna sesja korzysta z Opus. Haiku służy do rutynowych operacji,
 
 ## 12. Zarządzanie kontekstem sesji
 
-- `/end-session` aktualizuje `PROJECT_CONTEXT.md` w katalogu głównym projektu.
-- `/start-session` odczytuje ten plik, sprawdza aktualny stan projektu i wraca do nierozpoczętych zadań.
+- `/cgc-end-session` aktualizuje `PROJECT_CONTEXT.md` w katalogu głównym projektu.
+- `/cgc-start-session` odczytuje ten plik, sprawdza aktualny stan projektu i wraca do nierozpoczętych zadań.
 - Wbudowane `/compact` kompresuje kontekst rozmowy w trakcie pracy; nie resetuje licznika zużycia tokenów ani limitu planu.
-- `/clear` rozpoczyna nową rozmowę bez dotychczasowego kontekstu. Przed jego użyciem warto uruchomić `/end-session`.
+- `/clear` rozpoczyna nową rozmowę bez dotychczasowego kontekstu. Przed jego użyciem warto uruchomić `/cgc-end-session`.
 
 ## 13. Komendy operacyjne
 

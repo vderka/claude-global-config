@@ -1,5 +1,5 @@
 ---
-name: devops
+name: cgc-devops
 description: DevOps and infrastructure operations for Linux servers, SSH, networking, DNS, TLS certificates, web servers, Docker, CI/CD, deployments, monitoring, backups and environment configuration.
 metadata:
   owner: CGC

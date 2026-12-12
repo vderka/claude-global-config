@@ -6,17 +6,17 @@
   "repository": "https://github.com/vderka/claude-global-config",
   "managed_components": {
     "skills": [
-      "backend",
-      "database",
-      "design-system",
-      "devops",
-      "end-session",
-      "environment-manager",
-      "frontend",
-      "project-environment-provisioning",
-      "start-session",
-      "test-runner",
-      "testing"
+      "cgc-backend",
+      "cgc-database",
+      "cgc-design-system",
+      "cgc-devops",
+      "cgc-end-session",
+      "cgc-environment-manager",
+      "cgc-frontend",
+      "cgc-project-environment-provisioning",
+      "cgc-start-session",
+      "cgc-test-runner",
+      "cgc-testing"
     ],
     "agents": [
       "code-reviewer",

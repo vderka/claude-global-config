@@ -62,10 +62,10 @@ The repository contains ready-to-use subagent definitions in `.claude/agents/`. 
 | Area / need | Agent | Model | Preloaded skills | When to use |
 |---|---|---|---|---|
 | Architecture and independent opinion | `technical-advisor` | Opus | None by default | Cross-layer decisions, material risk, difficult problems, second opinion |
-| Code review | `code-reviewer` | Sonnet | `testing`, `backend`, `frontend` | After material implementation, before merging or when diagnosing regressions |
-| Database | `database-reviewer` | Sonnet | `database`, `backend`, `testing` | SQL, indexes, transactions, migrations, concurrency and integrity |
-| Security | `security-reviewer` | Sonnet | `backend`, `database`, `devops` | Authentication, authorization, data, APIs, integrations and attack surface |
-| Performance | `performance-analyst` | Sonnet | `backend`, `frontend`, `database`, `devops` | Slowdowns, expensive queries, APIs, rendering and resource consumption |
+| Code review | `code-reviewer` | Sonnet | `cgc-testing`, `cgc-backend`, `cgc-frontend` | After material implementation, before merging or when diagnosing regressions |
+| Database | `database-reviewer` | Sonnet | `cgc-database`, `cgc-backend`, `cgc-testing` | SQL, indexes, transactions, migrations, concurrency and integrity |
+| Security | `security-reviewer` | Sonnet | `cgc-backend`, `cgc-database`, `cgc-devops` | Authentication, authorization, data, APIs, integrations and attack surface |
+| Performance | `performance-analyst` | Sonnet | `cgc-backend`, `cgc-frontend`, `cgc-database`, `cgc-devops` | Slowdowns, expensive queries, APIs, rendering and resource consumption |
 
 ### How agents use skills
 - Specialized agents preload only the skills required for their role through the `skills:` field in YAML frontmatter.

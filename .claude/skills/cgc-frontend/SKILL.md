@@ -1,5 +1,5 @@
 ---
-name: frontend
+name: cgc-frontend
 description: Frontend implementation and review standards for semantic HTML, vanilla JavaScript, the latest stable Bootstrap release, CSS, accessible UI components, forms, client-side validation and asynchronous browser interactions.
 metadata:
   owner: CGC
