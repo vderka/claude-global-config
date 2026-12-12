@@ -118,7 +118,7 @@ Do not assume these patterns exist as shell commands, aliases or scripts. Inspec
 - Compaction does not reset token usage or plan limits.
 
 ## End of session
-- Run the `/end-session` skill only when explicitly requested by the user.
+- Run the `/cgc-end-session` skill only when explicitly requested by the user.
 - Update `PROJECT_CONTEXT.md` in the relevant project directory and prepare a resumption prompt.
 - Never store project context in the global configuration repository.
 
