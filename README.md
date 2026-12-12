@@ -149,17 +149,17 @@ Deinstalatory usuwają wyłącznie skille wymienione w manifeście instalacyjnym
 
 ## Dostępne skille
 
-- `design-system` – uniwersalny system projektowy, tokeny, wspólne komponenty, szablony, spójność UI oraz wzorce interfejsów zależne od ról i uprawnień;
-- `backend` – standardy PHP 8+, endpointów HTTP/API, logiki biznesowej, walidacji, uwierzytelniania, autoryzacji i bezpieczeństwa backendu;
-- `frontend` – standardy HTML, vanilla JavaScript, najnowszego stabilnego Bootstrap, CSS, dostępności, formularzy i interakcji asynchronicznych;
-- `database` – standardy MariaDB, MySQL, Microsoft SQL Server i PDO, bezpieczeństwa SQL, transakcji, migracji, indeksów i wydajności;
-- `devops` – Linux, SSH, sieci, DNS, TLS, Docker, CI/CD, wdrożenia, monitoring, kopie zapasowe i niezawodność infrastruktury;
-- `testing` – proporcjonalna strategia testów jednostkowych, integracyjnych, API, E2E i regresyjnych, bez nadmiernego rozbudowywania testów;
-- `end-session` – weryfikuje stan pracy, aktualizuje `PROJECT_CONTEXT.md`, porządkuje otwarte zadania i generuje prompt do wznowienia sesji;
-- `start-session` – odczytuje `PROJECT_CONTEXT.md`, sprawdza aktualny stan projektu i wskazuje lub podejmuje kolejny bezpieczny krok;
-- `environment-manager` – audyt środowiska, wersji runtime, bibliotek, pakietów i usług;
-- `test-runner` – rozpoznawanie konfiguracji testów, dobieranie i uruchamianie testów;
-- `project-environment-provisioning` – analiza techniczna i kontrolowane przygotowanie środowisk projektowych.
+- `cgc-design-system` – uniwersalny system projektowy, tokeny, wspólne komponenty, szablony, spójność UI oraz wzorce interfejsów zależne od ról i uprawnień;
+- `cgc-backend` – standardy PHP 8+, endpointów HTTP/API, logiki biznesowej, walidacji, uwierzytelniania, autoryzacji i bezpieczeństwa backendu;
+- `cgc-frontend` – standardy HTML, vanilla JavaScript, najnowszego stabilnego Bootstrap, CSS, dostępności, formularzy i interakcji asynchronicznych;
+- `cgc-database` – standardy MariaDB, MySQL, Microsoft SQL Server i PDO, bezpieczeństwa SQL, transakcji, migracji, indeksów i wydajności;
+- `cgc-devops` – Linux, SSH, sieci, DNS, TLS, Docker, CI/CD, wdrożenia, monitoring, kopie zapasowe i niezawodność infrastruktury;
+- `cgc-testing` – proporcjonalna strategia testów jednostkowych, integracyjnych, API, E2E i regresyjnych, bez nadmiernego rozbudowywania testów;
+- `cgc-end-session` – weryfikuje stan pracy, aktualizuje `PROJECT_CONTEXT.md`, porządkuje otwarte zadania i generuje prompt do wznowienia sesji;
+- `cgc-start-session` – odczytuje `PROJECT_CONTEXT.md`, sprawdza aktualny stan projektu i wskazuje lub podejmuje kolejny bezpieczny krok;
+- `cgc-environment-manager` – audyt środowiska, wersji runtime, bibliotek, pakietów i usług;
+- `cgc-test-runner` – rozpoznawanie konfiguracji testów, dobieranie i uruchamianie testów;
+- `cgc-project-environment-provisioning` – analiza techniczna i kontrolowane przygotowanie środowisk projektowych.
 
 ## Agenci specjalistyczni
 
@@ -179,10 +179,10 @@ Komendy wskazują zamiar i środowisko, ale nie stanowią zgody na modyfikację.
 - `/compact` – kompresuje dotychczasową rozmowę. Możesz podać priorytet, np. `/compact zachowaj cel, decyzje architektoniczne, otwarte zadania i bieżący stan zmian; pomiń stare logi i powtórzenia`.
 - Automatyczna kompresja – Claude Code może samodzielnie kompresować kontekst, gdy zbliża się do limitu.
 - Subagenci – zlecaj im niezależne, duże analizy lub przegląd wielu plików; do głównej sesji wraca podsumowanie zamiast całego przebiegu pracy.
-- `/clear` – rozpoczyna nową rozmowę. Wcześniej zapisz stan przez `/end-session`, jeśli chcesz zachować ciągłość pracy.
+- `/clear` – rozpoczyna nową rozmowę. Wcześniej zapisz stan przez `/cgc-end-session`, jeśli chcesz zachować ciągłość pracy.
 
 Kompresja nie resetuje zużycia tokenów ani limitu planu.
 
 ## Model instalacji
 
-Instalator prowadzi listę zainstalowanych skilli w `~/.claude/.claude-global-config-managed-skills`. Metadane `owner: CGC` i `package: claude-global-config` w każdym `SKILL.md` identyfikują pochodzenie skilla, a `CGC-MANIFEST.json` opisuje pakiet źródłowy. Nazwy funkcjonalne (`backend`, `frontend`, `database` itd.) pozostają krótkie i bez prefiksu. Skille spoza manifestu instalacyjnego pozostają nietknięte.
+Instalator prowadzi listę zainstalowanych skilli w `~/.claude/.claude-global-config-managed-skills`. Metadane `owner: CGC` i `package: claude-global-config` w każdym `SKILL.md` identyfikują pochodzenie skilla, a `CGC-MANIFEST.json` opisuje pakiet źródłowy. Wszystkie skille pakietu używają prefiksu `cgc-`, aby uniknąć kolizji nazw z lokalnymi skillami i innymi pakietami. Skille spoza manifestu instalacyjnego pozostają nietknięte.
