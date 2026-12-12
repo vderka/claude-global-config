@@ -165,17 +165,17 @@ The uninstaller removes only skills listed in the installed-skill manifest and a
 
 ## 9. Available skills
 
-- `design-system` - reusable design tokens, UI components, templates, visual consistency and role-aware interface patterns;
-- `backend` - PHP 8+, HTTP endpoints and APIs, business logic, validation, authentication, authorization and server-side security;
-- `frontend` - semantic HTML, vanilla JavaScript, the latest stable Bootstrap release, CSS, accessibility, forms and asynchronous browser interactions;
-- `database` - MariaDB, MySQL, Microsoft SQL Server and PDO, SQL safety, transactions, migrations, indexing and performance;
-- `devops` - Linux, SSH, networking, DNS, TLS, Docker, CI/CD, deployments, monitoring, backups and infrastructure reliability;
-- `testing` - proportional unit, integration, API, E2E and regression testing without unnecessary test-suite growth;
-- `end-session` - writes and updates `PROJECT_CONTEXT.md` and prepares a work handover;
-- `start-session` - reads the handover, verifies project state and resumes work;
-- `environment-manager` - environment, runtime and dependency auditing;
-- `test-runner` - test discovery and execution;
-- `project-environment-provisioning` - technical assessment and controlled project-environment provisioning.
+- `cgc-design-system` - reusable design tokens, UI components, templates, visual consistency and role-aware interface patterns;
+- `cgc-backend` - PHP 8+, HTTP endpoints and APIs, business logic, validation, authentication, authorization and server-side security;
+- `cgc-frontend` - semantic HTML, vanilla JavaScript, the latest stable Bootstrap release, CSS, accessibility, forms and asynchronous browser interactions;
+- `cgc-database` - MariaDB, MySQL, Microsoft SQL Server and PDO, SQL safety, transactions, migrations, indexing and performance;
+- `cgc-devops` - Linux, SSH, networking, DNS, TLS, Docker, CI/CD, deployments, monitoring, backups and infrastructure reliability;
+- `cgc-testing` - proportional unit, integration, API, E2E and regression testing without unnecessary test-suite growth;
+- `cgc-end-session` - writes and updates `PROJECT_CONTEXT.md` and prepares a work handover;
+- `cgc-start-session` - reads the handover, verifies project state and resumes work;
+- `cgc-environment-manager` - environment, runtime and dependency auditing;
+- `cgc-test-runner` - test discovery and execution;
+- `cgc-project-environment-provisioning` - technical assessment and controlled project-environment provisioning.
 
 ## 10. Specialist agents
 
@@ -187,13 +187,13 @@ The main session defaults to Opus. Haiku handles routine operations, Sonnet hand
 
 ## 12. Session context management
 
-- `/end-session` updates `PROJECT_CONTEXT.md` in the project root.
-- `/start-session` reads that file, checks the current project state and resumes unresolved tasks.
+- `/cgc-end-session` updates `PROJECT_CONTEXT.md` in the project root.
+- `/cgc-start-session` reads that file, checks the current project state and resumes unresolved tasks.
 - `/context` displays context-window usage and helps identify what consumes the most space.
 - `/compact` compacts the conversation. Provide focus instructions describing what to preserve, such as the goal, decisions, open tasks and current change state, and what to omit, such as old logs and repetition.
 - Auto-compaction can run as the context window approaches its limit.
 - Use subagents for independent, substantial investigations and multi-file reviews; the main session receives a summary instead of the full tool trace.
-- `/clear` starts a new conversation. Run `/end-session` first if you need to preserve project state.
+- `/clear` starts a new conversation. Run `/cgc-end-session` first if you need to preserve project state.
 - Context compaction does not reset token usage or plan limits.
 
 ## 13. Security and operational scope
