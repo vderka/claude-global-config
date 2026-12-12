@@ -97,7 +97,7 @@ jobs:
             $skillFile = Join-Path (Join-Path $PWD '.claude/skills') (Join-Path $skillName 'SKILL.md')
             if (-not (Test-Path -LiteralPath $skillFile -PathType Leaf)) { throw "Missing skill file: $skillFile" }
             $skillContent = Get-Content -LiteralPath $skillFile -Raw
-            if ($skillContent -notmatch "(?m)^name: $([regex]::Escape($skillName))$") { throw "Skill frontmatter name mismatch: $skillName" }
+            if ($skillContent -notmatch "(?m)^name: $([regex]::Escape($skillName))\r?$") { throw "Skill frontmatter name mismatch: $skillName" }
           }
           $skillDirectories = @(Get-ChildItem -LiteralPath '.claude/skills' -Directory | ForEach-Object Name | Sort-Object)
           $manifestSkills = @($manifest.managed_components.skills | Sort-Object)
