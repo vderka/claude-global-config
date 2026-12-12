@@ -149,17 +149,17 @@ The uninstallers remove only manifest-listed skills and agent definitions explic
 
 ## Available skills
 
-- `design-system` - reusable design tokens, UI components, templates, visual consistency and role-aware interface patterns;
-- `backend` - PHP 8+, HTTP endpoints and APIs, business logic, validation, authentication, authorization and server-side security;
-- `frontend` - semantic HTML, vanilla JavaScript, the latest stable Bootstrap release, CSS, accessibility, forms and asynchronous browser interactions;
-- `database` - MariaDB, MySQL, Microsoft SQL Server and PDO, SQL safety, transactions, migrations, indexing and performance;
-- `devops` - Linux, SSH, networking, DNS, TLS, Docker, CI/CD, deployments, monitoring, backups and infrastructure reliability;
-- `testing` - proportional unit, integration, API, E2E and regression testing without unnecessary test-suite growth;
-- `end-session` - verifies work state, updates `PROJECT_CONTEXT.md`, maintains open tasks and generates a session-resumption prompt;
-- `start-session` - reads `PROJECT_CONTEXT.md`, verifies current project state and identifies or performs the next safe step;
-- `environment-manager` - audits environments, runtime versions, libraries, packages and services;
-- `test-runner` - discovers test configuration and selects and runs relevant tests;
-- `project-environment-provisioning` - technical assessment and controlled project-environment provisioning.
+- `cgc-design-system` - reusable design tokens, UI components, templates, visual consistency and role-aware interface patterns;
+- `cgc-backend` - PHP 8+, HTTP endpoints and APIs, business logic, validation, authentication, authorization and server-side security;
+- `cgc-frontend` - semantic HTML, vanilla JavaScript, the latest stable Bootstrap release, CSS, accessibility, forms and asynchronous browser interactions;
+- `cgc-database` - MariaDB, MySQL, Microsoft SQL Server and PDO, SQL safety, transactions, migrations, indexing and performance;
+- `cgc-devops` - Linux, SSH, networking, DNS, TLS, Docker, CI/CD, deployments, monitoring, backups and infrastructure reliability;
+- `cgc-testing` - proportional unit, integration, API, E2E and regression testing without unnecessary test-suite growth;
+- `cgc-end-session` - verifies work state, updates `PROJECT_CONTEXT.md`, maintains open tasks and generates a session-resumption prompt;
+- `cgc-start-session` - reads `PROJECT_CONTEXT.md`, verifies current project state and identifies or performs the next safe step;
+- `cgc-environment-manager` - audits environments, runtime versions, libraries, packages and services;
+- `cgc-test-runner` - discovers test configuration and selects and runs relevant tests;
+- `cgc-project-environment-provisioning` - technical assessment and controlled project-environment provisioning.
 
 ## Specialist agents
 
@@ -175,10 +175,10 @@ The main session defaults to Opus. Haiku handles routine operations, Sonnet hand
 - `/compact` summarizes the conversation. Add a focus, for example: `/compact preserve the goal, architecture decisions, open tasks and current change state; omit old logs and repetition`.
 - Auto-compaction - Claude Code can compact the conversation automatically as the context window fills.
 - Subagents - delegate independent, large investigations or multi-file reviews; the main session receives a summary instead of the full tool trace.
-- `/clear` starts a new conversation. Run `/end-session` first if you need to preserve project continuity.
+- `/clear` starts a new conversation. Run `/cgc-end-session` first if you need to preserve project continuity.
 
 Compaction does not reset token usage or plan limits.
 
 ## Installation model
 
-The installer maintains the installed-skill list at `~/.claude/.claude-global-config-managed-skills`. The `owner: CGC` and `package: claude-global-config` metadata in each `SKILL.md` identifies skill provenance, while `CGC-MANIFEST.json` describes the source package. Functional skill names (`backend`, `frontend`, `database`, etc.) remain short and unprefixed. Skills outside the installed manifest are left untouched.
+The installer maintains the installed-skill list at `~/.claude/.claude-global-config-managed-skills`. The `owner: CGC` and `package: claude-global-config` metadata in each `SKILL.md` identifies skill provenance, while `CGC-MANIFEST.json` describes the source package. All package skills use the `cgc-` prefix to avoid name collisions with local skills and other packages. Skills outside the installed manifest are left untouched.
