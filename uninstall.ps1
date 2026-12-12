@@ -44,11 +44,27 @@ if (-not (Test-Path -LiteralPath $Manifest -PathType Leaf)) {
 $Managed = @(Get-Content -LiteralPath $Manifest | Where-Object { $_ -ne '' } | Sort-Object -Unique)
 foreach ($Name in $Managed) { if ($Name -notmatch '^[A-Za-z0-9._-]+$' -or $Name -in @('.', '..')) { throw "Nieprawidlowa nazwa w manifescie: $Name" } }
 foreach ($Name in $AgentNames) { if ($Name -notmatch '^[A-Za-z0-9._-]+$' -or $Name -in @('.', '..')) { throw "Nieprawidlowa nazwa agenta w manifescie: $Name" } }
+function ConvertTo-LegacyAgentContent([string]$Path) {
+    $Content = [IO.File]::ReadAllText($Path)
+    $Content = [regex]::Replace($Content, '(?m)^metadata:\\r?\\n  owner: CGC\\r?\\n  package: claude-global-config\\r?\\n', '')
+    $LegacySkillNames = @('backend', 'database', 'design-system', 'devops', 'end-session', 'environment-manager', 'frontend', 'project-environment-provisioning', 'start-session', 'test-runner', 'testing')
+    $Lines = [regex]::Split($Content, '\\r?\\n')
+    for ($Index = 0; $Index -lt $Lines.Count; $Index++) {
+        foreach ($SkillName in $LegacySkillNames) {
+            if ($Lines[$Index] -ceq "  - cgc-$SkillName") { $Lines[$Index] = "  - $SkillName" }
+        }
+    }
+    return [string]::Join([string][char]10, $Lines).Replace(([string][char]13 + [char]10), [string][char]10)
+}
 $ManagedAgents = @()
 foreach ($Name in $AgentNames) {
     $Path = Join-Path $TargetAgents ($Name + '.md')
+    $SourceAgent = Join-Path (Join-Path $Root '.claude\\agents') ($Name + '.md')
     if (Test-Path -LiteralPath $Path -PathType Leaf) {
         $Owned = (Select-String -LiteralPath $Path -SimpleMatch 'owner: CGC' -Quiet) -and (Select-String -LiteralPath $Path -SimpleMatch 'package: claude-global-config' -Quiet)
+        if (-not $Owned -and (Test-Path -LiteralPath $SourceAgent -PathType Leaf)) {
+            $Owned = [string]::Equals((ConvertTo-LegacyAgentContent $Path), (ConvertTo-LegacyAgentContent $SourceAgent), [StringComparison]::Ordinal)
+        }
         if ($Owned) { $ManagedAgents += ($Name + '.md') }
     }
 }
