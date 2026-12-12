@@ -29,9 +29,15 @@ jobs:
           jq -e '
             .schema_version == 1 and
             .package == "claude-global-config" and
-            (.managed_components.skills | type == "array") and
+            (.managed_components.skills | type == "array" and all(.[]; startswith("cgc-"))) and
             (.managed_components.agents | type == "array")
           ' CGC-MANIFEST.json
+          test "$(find .claude/skills -mindepth 2 -maxdepth 2 -type f -name SKILL.md | wc -l)" -eq "$(jq '.managed_components.skills | length' CGC-MANIFEST.json)"
+          for skill_file in .claude/skills/*/SKILL.md; do
+            skill_dir="$(basename "$(dirname "$skill_file")")"
+            grep -Fxq "name: $skill_dir" "$skill_file"
+            [[ "$skill_dir" == cgc-* ]]
+          done
 
       - name: Run installer audit in isolated directory
         shell: bash
@@ -86,6 +92,16 @@ jobs:
           if ($manifest.managed_components.skills.Count -eq 0 -or $manifest.managed_components.agents.Count -eq 0) {
             throw 'Manifest must declare managed skills and agents.'
           }
+          foreach ($skillName in $manifest.managed_components.skills) {
+            if (-not $skillName.StartsWith('cgc-')) { throw "Skill name lacks cgc- prefix: $skillName" }
+            $skillFile = Join-Path (Join-Path $PWD '.claude/skills') (Join-Path $skillName 'SKILL.md')
+            if (-not (Test-Path -LiteralPath $skillFile -PathType Leaf)) { throw "Missing skill file: $skillFile" }
+            $skillContent = Get-Content -LiteralPath $skillFile -Raw
+            if ($skillContent -notmatch "(?m)^name: $([regex]::Escape($skillName))$") { throw "Skill frontmatter name mismatch: $skillName" }
+          }
+          $skillDirectories = @(Get-ChildItem -LiteralPath '.claude/skills' -Directory | ForEach-Object Name | Sort-Object)
+          $manifestSkills = @($manifest.managed_components.skills | Sort-Object)
+          if (Compare-Object $skillDirectories $manifestSkills) { throw 'Skill directories do not match package manifest.' }
 
       - name: Run installer audit in isolated directory
         shell: powershell
