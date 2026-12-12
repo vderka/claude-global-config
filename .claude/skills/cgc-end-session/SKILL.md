@@ -1,6 +1,6 @@
 ---
 name: cgc-end-session
-description: Captures the verified state of the current project, updates its handover context, identifies outstanding work and generates a concise session-resumption prompt. Run explicitly with /end-session.
+description: Captures the verified state of the current project, updates its handover context, identifies outstanding work and generates a concise session-resumption prompt. Run explicitly with /cgc-end-session.
 argument-hint: "[project] | [next-session objective]"
 disable-model-invocation: true
 metadata:
@@ -32,7 +32,7 @@ All user-facing communication and reports must be in Polish unless the user expl
 
 Determine the current date and working directory. Identify the project covered by the session using this order of precedence:
 
-1. Project explicitly supplied as an argument to `/end-session`.
+1. Project explicitly supplied as an argument to `/cgc-end-session`.
 2. Project directories and files actually inspected or modified during the session.
 3. Conversation context that can be mapped to an existing project directory.
 
