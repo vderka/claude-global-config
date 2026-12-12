@@ -71,7 +71,11 @@ foreach ($AgentFile in $ExpectedAgents) {
             foreach ($LegacySkillName in $LegacySkillNames) {
                 $LegacySource = [regex]::Replace(
                     $LegacySource,
-                    '(?m)^  - ' + [regex]::Escape($LegacySkillName) + '\\r?
+                    '(?m)^  - ' + [regex]::Escape($LegacySkillName) + '\r?$',
+                    '  - cgc-' + $LegacySkillName
+                )
+            }
+            $ExistingContent = [IO.File]::ReadAllText($TargetAgent)
             $CrLf = [string][char]13 + [char]10
             $NewLine = [string][char]10
             $LegacySource = $LegacySource.Replace($CrLf, $NewLine)
