@@ -71,10 +71,7 @@ foreach ($AgentFile in $ExpectedAgents) {
             foreach ($LegacySkillName in $LegacySkillNames) {
                 $LegacySource = [regex]::Replace(
                     $LegacySource,
-                    '(?m)^  - ' + [regex]::Escape($LegacySkillName) + '\r?$',
-                    '  - cgc-' + $LegacySkillName
-                )
-            }
+                    '(?m)^  - cgc-' + [regex]::Escape($LegacySkillName) + '\r?
             $ExistingContent = [IO.File]::ReadAllText($TargetAgent)
             $CrLf = [string][char]13 + [char]10
             $NewLine = [string][char]10
@@ -254,7 +251,7 @@ finally {
     Remove-Item -LiteralPath $Lock -Force -ErrorAction SilentlyContinue
 }
 ,
-                    '  - cgc-' + $LegacySkillName
+                    '  - ' + $LegacySkillName
                 )
             }
             $ExistingContent = [IO.File]::ReadAllText($TargetAgent)
