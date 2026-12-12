@@ -39,7 +39,7 @@ done
 # Resolve managed agent names from the package manifest. In addition to
 # current ownership metadata, accept an exact legacy CGC definition whose
 # only differences are the metadata block and pre-cgc skill names.
-mapfile -t EXPECTED_AGENTS < <(sed -n '/"agents"[[:space:]]*:[[:space:]]*\\[/,/\\]/p' "$ROOT/CGC-MANIFEST.json" | sed -n 's/^[[:space:]]*"\\([^"]*\\)"[[:space:]]*,*$/\\1/p')
+mapfile -t EXPECTED_AGENTS < <(sed -n '/"agents"[[:space:]]*:[[:space:]]*\\[/,/\\]/p' "$SCRIPT_DIR/CGC-MANIFEST.json" | sed -n 's/^[[:space:]]*"\\([^"]*\\)"[[:space:]]*,*$/\\1/p')
 normalize_legacy_agent() {
   sed '/^metadata:$/,/^  package: claude-global-config$/d' "$1" |
     sed -e 's/^  - cgc-backend$/  - backend/' \
@@ -60,7 +60,7 @@ for name in "${EXPECTED_AGENTS[@]}"; do
   [[ -f "$file" ]] || continue
   if grep -Fq 'owner: CGC' "$file" && grep -Fq 'package: claude-global-config' "$file"; then
     AGENTS+=("$name.md")
-  elif diff -q <(normalize_legacy_agent "$ROOT/.claude/agents/$name.md") "$file" >/dev/null; then
+  elif diff -q <(normalize_legacy_agent "$SCRIPT_DIR/.claude/agents/$name.md") "$file" >/dev/null; then
     AGENTS+=("$name.md")
   fi
 done
