@@ -36,12 +36,34 @@ for name in "${MANAGED[@]}"; do
   [[ -z "${SEEN[$name]+x}" ]] || { echo "Powtorzona nazwa w manifescie: $name" >&2; exit 1; }
   SEEN["$name"]=1
 done
+# Resolve managed agent names from the package manifest. In addition to
+# current ownership metadata, accept an exact legacy CGC definition whose
+# only differences are the metadata block and pre-cgc skill names.
+mapfile -t EXPECTED_AGENTS < <(sed -n '/"agents"[[:space:]]*:[[:space:]]*\\[/,/\\]/p' "$SCRIPT_DIR/CGC-MANIFEST.json" | sed -n 's/^[[:space:]]*"\\([^"]*\\)"[[:space:]]*,*$/\\1/p')
+normalize_legacy_agent() {
+  sed '/^metadata:$/,/^  package: claude-global-config$/d' "$1" |
+    sed -e 's/^  - cgc-backend$/  - backend/' \
+        -e 's/^  - cgc-database$/  - database/' \
+        -e 's/^  - cgc-design-system$/  - design-system/' \
+        -e 's/^  - cgc-devops$/  - devops/' \
+        -e 's/^  - cgc-end-session$/  - end-session/' \
+        -e 's/^  - cgc-environment-manager$/  - environment-manager/' \
+        -e 's/^  - cgc-frontend$/  - frontend/' \
+        -e 's/^  - cgc-project-environment-provisioning$/  - project-environment-provisioning/' \
+        -e 's/^  - cgc-start-session$/  - start-session/' \
+        -e 's/^  - cgc-test-runner$/  - test-runner/' \
+        -e 's/^  - cgc-testing$/  - testing/'
+}
 AGENTS=()
-if [[ -d "$TARGET_AGENTS" ]]; then
-  while IFS= read -r -d '' file; do
-    if grep -Fq 'owner: CGC' "$file" && grep -Fq 'package: claude-global-config' "$file"; then AGENTS+=("${file##*/}"); fi
-  done < <(find "$TARGET_AGENTS" -maxdepth 1 -type f -name '*.md' -print0)
-fi
+for name in "${EXPECTED_AGENTS[@]}"; do
+  file="$TARGET_AGENTS/$name.md"
+  [[ -f "$file" ]] || continue
+  if grep -Fq 'owner: CGC' "$file" && grep -Fq 'package: claude-global-config' "$file"; then
+    AGENTS+=("$name.md")
+  elif diff -q <(normalize_legacy_agent "$SCRIPT_DIR/.claude/agents/$name.md") "$file" >/dev/null; then
+    AGENTS+=("$name.md")
+  fi
+done
 
 echo "Konfiguracja: $DEST"
 echo "Skille zarzadzane przez ten pakiet:"

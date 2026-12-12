@@ -43,6 +43,11 @@ test -f "$CONFIG_ROOT/skills/local-user-skill/SKILL.md"
 test -f "$CONFIG_ROOT/agents/local-user-agent.md"
 test -f "$CONFIG_ROOT/CLAUDE.md.user-backup"
 
+# Simulate a pre-metadata CGC agent after upgrade. Uninstaller must still
+# identify this exact legacy package definition and remove it.
+sed '/^metadata:$/,/^  package: claude-global-config$/d; s/^  - cgc-/  - /' \\
+  "$ROOT/.claude/agents/code-reviewer.md" > "$CONFIG_ROOT/agents/code-reviewer.md"
+
 # Uninstall only CGC-owned content; preserve unrelated user data.
 run_interactive "bash '$ROOT/uninstall.sh'"
 
