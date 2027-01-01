@@ -51,7 +51,7 @@ Treat all external input as untrusted, including query parameters, request bodie
 
 ## 5. Application security
 Assess and mitigate, as applicable:
-- SQL injection (coordinate query construction with the database skill);
+- SQL injection (coordinate query construction with the `cgc-database` skill);
 - XSS and context-appropriate output encoding;
 - CSRF;
 - IDOR/BOLA and broken access control;

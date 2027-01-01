@@ -56,8 +56,8 @@ metadata:
 - Preserve project locale, UTF-8, translation conventions, date/number/currency formatting and established terminology.
 
 ## 7. Framework and dependency discipline
-- Follow the frontend skill for framework-specific implementation and version compatibility.
-- Use the latest stable Bootstrap release for new Bootstrap projects; inspect and preserve the installed version in existing projects unless an upgrade is requested.
+- Follow the `cgc-frontend` skill for framework-specific implementation and version compatibility.
+- Use Bootstrap only when the project requirements call for it. Inspect the project's installed version and preserve compatibility unless an upgrade is requested.
 - Prefer existing project dependencies and native platform features. Do not add a UI framework or component library without a clear benefit.
 - Keep third-party assets and fonts centralized; do not add page-specific CDN references when a shared asset pipeline exists.
 

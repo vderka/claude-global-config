@@ -104,7 +104,7 @@ Do not assume these patterns exist as shell commands, aliases or scripts. Inspec
 - Treat input as untrusted. Account for SQL injection, XSS, CSRF, IDOR, path traversal, command injection and session security.
 
 ## Code and tools
-- Follow project conventions. Defaults: PHP 8+, PDO and prepared statements for MariaDB/MySQL; the existing mechanism for SQL Server; vanilla JavaScript; Bootstrap 5.
+- Follow project conventions. Use the PHP/runtime requirements declared by the project, its existing database driver and data-access layer, vanilla JavaScript where appropriate, and the project's existing UI framework. Add or upgrade frameworks only when the task requires it.
 - Do not add jQuery unless an existing library requires it, for example an established DataTables integration.
 - Use the project's central library registry and shared components/CSS.
 - Use UTF-8 and `utf8mb4`.

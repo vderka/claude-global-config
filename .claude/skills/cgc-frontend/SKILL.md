@@ -1,6 +1,6 @@
 ---
 name: cgc-frontend
-description: Frontend implementation and review standards for semantic HTML, vanilla JavaScript, the latest stable Bootstrap release, CSS, accessible UI components, forms, client-side validation and asynchronous browser interactions.
+description: Frontend implementation and review standards for semantic HTML, JavaScript, the project's existing UI framework, CSS, accessible components, forms, client-side validation and asynchronous browser interactions.
 metadata:
   owner: CGC
   package: claude-global-config
@@ -14,7 +14,7 @@ metadata:
 - Prefer small, maintainable changes over broad rewrites.
 - Reuse existing components and utilities; avoid duplicate implementations.
 - Do not introduce a new framework or dependency without a clear requirement.
-- Follow the global `design-system` skill for shared tokens, templates, components and visual consistency.
+- Follow the `cgc-design-system` skill for shared tokens, templates, components and visual consistency.
 
 ## 2. HTML and accessibility
 - Use semantic HTML elements and meaningful document structure.
@@ -35,12 +35,12 @@ metadata:
 - Keep UI state predictable and avoid unnecessary DOM manipulation.
 
 ## 4. Bootstrap, CSS and responsive layout
-- Use the latest stable Bootstrap release for new projects and new Bootstrap integrations.
-- Check the current official Bootstrap documentation and use APIs, components and utility classes supported by that release; do not assume an older major version.
-- When modifying an existing project, inspect its installed Bootstrap version first. Preserve compatibility unless the task explicitly includes upgrading Bootstrap.
-- Prefer Bootstrap utility classes, components and existing design tokens.
-- Centralize shared styles and theme values; follow the `design-system` skill instead of adding page-specific copies.
-- Avoid custom CSS when the same result can be achieved with Bootstrap or existing styles.
+- Use Bootstrap when it is already part of the project or a clear requirement for a new project.
+- Check the current official documentation for the selected framework and use APIs, components and utility classes supported by the project's dependencies.
+- When modifying an existing project, inspect its installed framework version first. Preserve compatibility unless the task explicitly includes an upgrade.
+- Prefer utilities, components and design tokens from the framework already used by the project.
+- Centralize shared styles and theme values; follow the `cgc-design-system` skill instead of adding page-specific copies.
+- Avoid custom CSS when the same result can be achieved with the project's existing styles or framework.
 - Keep responsive behavior usable on mobile, tablet and desktop.
 - Avoid unnecessary overrides and overly specific selectors.
 - Do not introduce another CSS framework without architectural justification.
@@ -84,7 +84,7 @@ metadata:
 - Report which checks were actually performed.
 
 ## Core rule
-Keep the frontend accessible, consistent with the existing application and as simple as possible. Prefer shared design-system components, native browser capabilities and the latest stable Bootstrap release over unnecessary dependencies.
+Keep the frontend accessible, consistent with the existing application and as simple as possible. Prefer shared design-system components, native browser capabilities and existing project dependencies over unnecessary additions.
 ## Frontend performance
 - Measure real user-visible bottlenecks before optimizing; avoid speculative complexity.
 - Avoid unnecessary network requests, repeated DOM work, oversized assets and blocking scripts.
