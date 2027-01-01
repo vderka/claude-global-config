@@ -168,9 +168,9 @@ The uninstallers remove only manifest-listed skills and agent definitions explic
 ## Available skills
 
 - `cgc-design-system` - reusable design tokens, UI components, templates, visual consistency and role-aware interface patterns;
-- `cgc-backend` - PHP 8+, HTTP endpoints and APIs, business logic, validation, authentication, authorization and server-side security;
-- `cgc-frontend` - semantic HTML, vanilla JavaScript, the latest stable Bootstrap release, CSS, accessibility, forms and asynchronous browser interactions;
-- `cgc-database` - MariaDB, MySQL, Microsoft SQL Server and PDO, SQL safety, transactions, migrations, indexing and performance;
+- `cgc-backend` - PHP backend standards aligned with the project's supported runtime and architecture, HTTP APIs, business logic, validation, authentication, authorization and security;
+- `cgc-frontend` - semantic HTML, JavaScript, the existing UI framework, CSS, accessibility, forms and asynchronous browser interactions;
+- `cgc-database` - SQL database reviews covering data integrity, queries, indexes, transactions, migrations, locking and concurrency;
 - `cgc-devops` - Linux, SSH, networking, DNS, TLS, Docker, CI/CD, deployments, monitoring, backups and infrastructure reliability;
 - `cgc-testing` - proportional unit, integration, API, E2E and regression testing without unnecessary test-suite growth;
 - `cgc-end-session` - verifies work state, updates `PROJECT_CONTEXT.md`, maintains open tasks and generates a session-resumption prompt;

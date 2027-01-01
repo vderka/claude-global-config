@@ -166,9 +166,9 @@ Deinstalator usuwa wyłącznie skille wymienione w manifeście instalacyjnym ora
 ## 9. Dostępne skille
 
 - `cgc-design-system` – uniwersalny system projektowy, tokeny, wspólne komponenty, szablony, spójność UI oraz wzorce interfejsów zależne od ról i uprawnień;
-- `cgc-backend` – standardy PHP 8+, endpointów HTTP/API, logiki biznesowej, walidacji, uwierzytelniania, autoryzacji i bezpieczeństwa backendu;
-- `cgc-frontend` – standardy HTML, vanilla JavaScript, najnowszego stabilnego Bootstrap, CSS, dostępności, formularzy i interakcji asynchronicznych;
-- `cgc-database` – standardy MariaDB, MySQL, Microsoft SQL Server i PDO, bezpieczeństwa SQL, transakcji, migracji, indeksów i wydajności;
+- `cgc-backend` – standardy backendu PHP zgodne z wersją i architekturą projektu, endpointy HTTP/API, logika biznesowa, walidacja, uwierzytelnianie, autoryzacja i bezpieczeństwo;
+- `cgc-frontend` – semantyczny HTML, JavaScript, istniejący framework interfejsu, CSS, dostępność, formularze i interakcje asynchroniczne;
+- `cgc-database` – analiza baz SQL i problemów integralności danych, zapytania, indeksy, transakcje, migracje, blokady i współbieżność;
 - `cgc-devops` – Linux, SSH, sieci, DNS, TLS, Docker, CI/CD, wdrożenia, monitoring, kopie zapasowe i niezawodność infrastruktury;
 - `cgc-testing` – proporcjonalne testy jednostkowe, integracyjne, API, E2E i regresyjne bez niepotrzebnego rozbudowywania zestawu testów;
 - `cgc-end-session` – zapis i aktualizacja `PROJECT_CONTEXT.md` oraz przygotowanie przekazania pracy;
