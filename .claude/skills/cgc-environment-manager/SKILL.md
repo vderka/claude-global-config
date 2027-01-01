@@ -1,6 +1,6 @@
 ---
 name: cgc-environment-manager
-description: Performs a read-only audit of the local development environment, including operating-system details, runtimes, package managers, PHP extensions, installed packages and system services. Produces evidence-based recommendations without making unapproved changes.
+description: Performs a read-only audit of the local development environment, including operating-system details, project-relevant runtimes, package managers, installed packages and system services. Produces evidence-based recommendations without making unapproved changes.
 metadata:
   owner: CGC
   package: claude-global-config
@@ -26,14 +26,7 @@ Identify:
 - available system and language-specific package managers;
 - installed runtime and tool versions.
 
-Where applicable, inspect:
-
-- PHP CLI version, loaded configuration and installed extensions;
-- Composer version;
-- MariaDB/MySQL client and server versions;
-- Node.js and npm versions;
-- Python version and available virtual-environment tooling;
-- Git, curl, unzip and project-specific build utilities.
+Where applicable, inspect runtimes, package managers, language extensions, database clients and servers, and build tools required by the current project or other known workloads. Examples include PHP and Composer, JavaScript runtimes and package managers, Python environments, and the database engine and access tools actually configured by the project.
 
 For database services, distinguish client tools from server installations and determine service state using read-only diagnostics.
 
@@ -75,7 +68,7 @@ Produce an evidence-based report containing:
 
 - operating system and release;
 - installed runtime and tool versions;
-- PHP configuration and extensions, where applicable;
+- runtime configuration and extensions, where applicable;
 - database clients, servers and service states;
 - project dependency requirements;
 - detected version conflicts and missing components;

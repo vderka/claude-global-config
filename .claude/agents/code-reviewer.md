@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Proactively review substantial code changes and investigate suspected regressions. Use for PHP, backend, frontend, API, integration, and cross-layer changes; focus on concrete correctness, security, and maintainability defects.
+description: Proactively review substantial code changes and investigate suspected regressions across languages and application layers. Focus on concrete correctness, security, compatibility, and maintainability defects.
 model: sonnet
 tools: Read, Grep, Glob
 permissionMode: plan
