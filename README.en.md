@@ -21,6 +21,14 @@ Requirements: Bash, curl and tar. Node.js, npm and a repository clone are not re
 curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/install.sh | bash
 ```
 
+To install a specific tag or commit instead of the current `main`, pass `--ref` to the bootstrap installer:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/install.sh | bash -s -- --ref 'FULL_COMMIT_SHA'
+```
+
+You can provide a full commit SHA or an existing tag. The bootstrap script is still fetched from `main`; the parameter selects the repository revision installed from the archive.
+
 The installer downloads the current repository into a temporary directory, displays the proposed changes and requires confirmation before modifying files.
 
 Preview the planned changes without installing:
@@ -36,6 +44,16 @@ Requires Windows PowerShell 5.1 or later.
 ```powershell
 irm https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1 | iex
 ```
+
+To install a specific tag or commit, fetch the bootstrap script and pass `-Ref`:
+
+```powershell
+$source = (irm https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1) -join "`n"
+$source = $source -replace '(?m)\A#requires[^\r\n]*\r?\n', ''
+& ([scriptblock]::Create($source)) -Ref 'FULL_COMMIT_SHA'
+```
+
+You can provide a full commit SHA or an existing tag. The bootstrap script is still fetched from `main`; the parameter selects the repository revision installed from the archive.
 
 The installer downloads the current repository into a temporary directory, displays the proposed changes and requires confirmation before modifying files.
 

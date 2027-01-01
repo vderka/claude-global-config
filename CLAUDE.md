@@ -41,6 +41,12 @@ Review and advisor agents are read-only: they have read tools and `permissionMod
 - Prefer small, safe changes. Do not rebuild working solutions without justification.
 - Do not guess configuration, paths, aliases, hosts or script behavior. Verify them first.
 
+## Source-code language and identifiers
+- Use English for all source-code identifiers and names: files, directories, modules, packages, classes, interfaces, types, methods, functions, parameters, variables, properties, fields, constants, enum members, test names and fixtures.
+- Use English for public API names, CLI commands and options, configuration keys, serialized data keys, database objects and generated artifact names, unless an external contract requires a specific existing name.
+- In source code, use English for identifiers, docstrings and string literals. Polish is allowed only in comments. Keep localized user-facing text in the project's localization mechanism.
+- Preserve externally defined names and compatibility contracts verbatim; do not translate them.
+
 ## Overriding consent rule
 - Never initiate commits, pushes, deployments, data deletion or operations that change server or database state on your own initiative.
 - Before every state-changing operation, show the exact environment/host, objective, command or change content, scope, expected effect and risk.

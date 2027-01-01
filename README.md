@@ -21,6 +21,14 @@ Wymagane są Bash, curl i tar. Instalacja nie wymaga Node.js, npm ani klonowania
 curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/install.sh | bash
 ```
 
+Aby pobrać konkretny tag lub commit zamiast bieżącego `main`, przekaż `--ref` instalatorowi:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vderka/claude-global-config/main/install.sh | bash -s -- --ref 'FULL_COMMIT_SHA'
+```
+
+Możesz też podać pełny SHA commita. Skrypt bootstrap nadal pobiera się z `main`; parametr wybiera wersję repozytorium instalowaną z archiwum.
+
 Instalator pobiera aktualne repozytorium do katalogu tymczasowego, prezentuje plan zmian i wymaga potwierdzenia przed modyfikacją plików.
 
 Podgląd planowanych zmian bez instalowania:
@@ -36,6 +44,16 @@ Wymagany jest Windows PowerShell 5.1 lub nowszy.
 ```powershell
 irm https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1 | iex
 ```
+
+Aby zainstalować konkretny tag lub commit, pobierz skrypt bootstrap i przekaż parametr `-Ref`:
+
+```powershell
+$source = (irm https://raw.githubusercontent.com/vderka/claude-global-config/main/install.ps1) -join "`n"
+$source = $source -replace '(?m)\A#requires[^\r\n]*\r?\n', ''
+& ([scriptblock]::Create($source)) -Ref 'FULL_COMMIT_SHA'
+```
+
+Możesz też podać pełny SHA commita. Skrypt bootstrap nadal pobiera się z `main`; parametr wybiera wersję repozytorium instalowaną z archiwum.
 
 Instalator pobiera aktualne repozytorium do katalogu tymczasowego, prezentuje plan zmian i wymaga potwierdzenia przed modyfikacją plików. Polecenie działa bez ręcznej zmiany `ExecutionPolicy`.
 

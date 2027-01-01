@@ -9,11 +9,23 @@ if [[ -f "$SCRIPT_PATH" ]]; then SCRIPT_DIR="$(cd -- "$(dirname -- "$SCRIPT_PATH
 if [[ -z "$SCRIPT_DIR" || ! -d "$SCRIPT_DIR/.claude/skills" || ! -f "$SCRIPT_DIR/CGC-MANIFEST.json" ]]; then
   command -v curl >/dev/null 2>&1 || { echo "Wymagany jest curl." >&2; exit 1; }
   command -v tar >/dev/null 2>&1 || { echo "Wymagany jest tar." >&2; exit 1; }
+  REF="main"
+  while (($#)); do
+    case "$1" in
+      --ref)
+        (($# >= 2)) || { echo "Brak wartosci dla --ref." >&2; exit 2; }
+        REF="$2"
+        shift 2
+        ;;
+      *) echo "Nieznany argument: $1" >&2; exit 2 ;;
+    esac
+  done
+  [[ "$REF" =~ ^[A-Za-z0-9._/-]+$ && "$REF" != -* && "$REF" != *..* ]] || { echo "Nieprawidlowa wartosc --ref." >&2; exit 2; }
   TMP_DIR="$(mktemp -d)"
   trap 'rm -rf -- "$TMP_DIR"' EXIT
   ARCHIVE="$TMP_DIR/repository.tar.gz"
   echo "Pobieranie Claude Global Config z GitHuba..."
-  curl -fsSL "https://github.com/vderka/claude-global-config/archive/refs/heads/main.tar.gz" -o "$ARCHIVE"
+  curl -fsSL "https://github.com/vderka/claude-global-config/archive/${REF}.tar.gz" -o "$ARCHIVE"
   tar -xzf "$ARCHIVE" --strip-components=1 -C "$TMP_DIR"
   bash "$TMP_DIR/uninstall.sh"
   exit $?
