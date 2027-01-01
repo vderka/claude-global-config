@@ -1,6 +1,6 @@
 #requires -Version 5.1
 [CmdletBinding()]
-param([string]$BootstrapRoot)
+param([string]$BootstrapRoot, [string]$Ref = 'main')
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2
 if ($PSVersionTable.PSVersion -lt [version]'5.1') { throw 'Wymagany jest Windows PowerShell 5.1 lub nowszy.' }
@@ -12,13 +12,14 @@ if (-not $SourceCandidate -or -not (Test-Path -LiteralPath $SourceCandidate -Pat
     try {
         New-Item -ItemType Directory -Path $TempRoot -Force | Out-Null
         $ProgressPreference = 'SilentlyContinue'
-        Invoke-WebRequest -Uri 'https://github.com/vderka/claude-global-config/archive/refs/heads/main.zip' -OutFile $Archive -UseBasicParsing
+        if ($Ref -notmatch '^[A-Za-z0-9._/-]+$' -or $Ref.StartsWith('-') -or $Ref.Contains('..')) { throw 'Nieprawidlowa wartosc -Ref.' }
+        Invoke-WebRequest -Uri ("https://github.com/vderka/claude-global-config/archive/{0}.zip" -f $Ref) -OutFile $Archive -UseBasicParsing
         Expand-Archive -LiteralPath $Archive -DestinationPath $TempRoot -Force
-        $BootstrappedScript = Join-Path $TempRoot 'claude-global-config-main\uninstall.ps1'
+        $BootstrappedScript = Get-ChildItem -LiteralPath $TempRoot -Directory | ForEach-Object { Join-Path $_.FullName 'uninstall.ps1' } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
         if (-not (Test-Path -LiteralPath $BootstrappedScript -PathType Leaf)) { throw 'Nie znaleziono uninstall.ps1 w pobranym archiwum.' }
         $BootstrappedContent = [IO.File]::ReadAllText($BootstrappedScript)
         $BootstrappedContent = [regex]::Replace($BootstrappedContent, '\A#requires[^\r\n]*(?:\r?\n)?', '')
-        $BootstrapParameters = @{ BootstrapRoot = (Split-Path -Parent $BootstrappedScript) }
+        $BootstrapParameters = @{ BootstrapRoot = (Split-Path -Parent $BootstrappedScript); Ref = $Ref }
         & ([scriptblock]::Create($BootstrappedContent)) @BootstrapParameters
     }
     finally { if (Test-Path -LiteralPath $TempRoot) { Remove-Item -LiteralPath $TempRoot -Recurse -Force -ErrorAction SilentlyContinue } }

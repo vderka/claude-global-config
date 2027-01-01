@@ -38,6 +38,13 @@ jobs:
             grep -Fxq "name: $skill_dir" "$skill_file"
             [[ "$skill_dir" == cgc-* ]]
           done
+          mapfile -t manifest_agents < <(jq -r '.managed_components.agents[]' CGC-MANIFEST.json | sort)
+          mapfile -t source_agents < <(find .claude/agents -maxdepth 1 -type f -name '*.md' -printf '%f\n' | sed 's/\.md$//' | sort)
+          [[ "${manifest_agents[*]}" == "${source_agents[*]}" ]]
+          for agent_file in .claude/agents/*.md; do
+            grep -Fxq '  owner: CGC' "$agent_file"
+            grep -Fxq '  package: claude-global-config' "$agent_file"
+          done
 
       - name: Run installer audit in isolated directory
         shell: bash
@@ -102,6 +109,50 @@ jobs:
           $skillDirectories = @(Get-ChildItem -LiteralPath '.claude/skills' -Directory | ForEach-Object Name | Sort-Object)
           $manifestSkills = @($manifest.managed_components.skills | Sort-Object)
           if (Compare-Object $skillDirectories $manifestSkills) { throw 'Skill directories do not match package manifest.' }
+          $agentFiles = @(Get-ChildItem -LiteralPath '.claude/agents' -File -Filter '*.md' | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($_.Name) } | Sort-Object)
+          $manifestAgents = @($manifest.managed_components.agents | Sort-Object)
+          if (Compare-Object $agentFiles $manifestAgents) { throw 'Agent files do not match package manifest.' }
+          foreach ($agentName in $manifestAgents) {
+            $agentFile = Join-Path '.claude/agents' ($agentName + '.md')
+            $agentContent = Get-Content -LiteralPath $agentFile -Raw
+            if ($agentContent -notmatch '(?m)^  owner: CGC\r?$' -or $agentContent -notmatch '(?m)^  package: claude-global-config\r?$') {
+              throw "Missing CGC ownership metadata: $agentName"
+            }
+          }
+
+      - name: Run install and uninstall lifecycle smoke test
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Read-Host { param([string]$Prompt) return 't' }
+          $tempRoot = Join-Path ([IO.Path]::GetTempPath()) ("cgc-lifecycle-" + [guid]::NewGuid().ToString('N'))
+          $configRoot = Join-Path $tempRoot 'claude-config'
+          New-Item -ItemType Directory -Path (Join-Path $configRoot 'skills/local-user-skill') -Force | Out-Null
+          New-Item -ItemType Directory -Path (Join-Path $configRoot 'agents') -Force | Out-Null
+          Set-Content -LiteralPath (Join-Path $configRoot 'skills/local-user-skill/SKILL.md') -Value '# Local user skill'
+          Set-Content -LiteralPath (Join-Path $configRoot 'agents/local-user-agent.md') -Value '# Local user agent'
+          Set-Content -LiteralPath (Join-Path $configRoot 'CLAUDE.md') -Value '# User instructions'
+          try {
+            $env:CLAUDE_CONFIG_DIR = $configRoot
+            & (Join-Path $PWD 'install.ps1')
+            if (-not (Test-Path -LiteralPath (Join-Path $configRoot 'skills/cgc-backend/SKILL.md'))) { throw 'Managed skill was not installed.' }
+            if (-not (Test-Path -LiteralPath (Join-Path $configRoot 'agents/code-reviewer.md'))) { throw 'Managed agent was not installed.' }
+            if (-not (Test-Path -LiteralPath (Join-Path $configRoot 'skills/local-user-skill/SKILL.md'))) { throw 'Unmanaged skill was not preserved.' }
+            if (-not (Test-Path -LiteralPath (Join-Path $configRoot 'agents/local-user-agent.md'))) { throw 'Unmanaged agent was not preserved.' }
+            & (Join-Path $PWD 'uninstall.ps1')
+            if (Test-Path -LiteralPath (Join-Path $configRoot 'skills/cgc-backend')) { throw 'Managed skill remained after uninstall.' }
+            if (Test-Path -LiteralPath (Join-Path $configRoot 'agents/code-reviewer.md')) { throw 'Managed agent remained after uninstall.' }
+            if (-not (Test-Path -LiteralPath (Join-Path $configRoot 'skills/local-user-skill/SKILL.md'))) { throw 'Unmanaged skill was removed.' }
+            if (-not (Test-Path -LiteralPath (Join-Path $configRoot 'agents/local-user-agent.md'))) { throw 'Unmanaged agent was removed.' }
+            if (-not (Test-Path -LiteralPath (Join-Path $configRoot 'CLAUDE.md'))) { throw 'User CLAUDE.md was removed.' }
+            # robocopy returns 1 when it copied files successfully; clear its native exit code for GitHub Actions.
+            $global:LASTEXITCODE = 0
+          }
+          finally {
+            Remove-Item Env:\CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue
+            Remove-Item Function:\Read-Host -ErrorAction SilentlyContinue
+            if (Test-Path -LiteralPath $tempRoot) { Remove-Item -LiteralPath $tempRoot -Recurse -Force }
+          }
 
       - name: Run installer audit in isolated directory
         shell: powershell

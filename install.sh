@@ -11,10 +11,23 @@ if [[ -z "$SCRIPT_DIR" || ! -d "$SCRIPT_DIR/.claude/skills" || ! -f "$SCRIPT_DIR
   set -Eeuo pipefail
   command -v curl >/dev/null 2>&1 || { echo "Wymagany jest curl." >&2; exit 1; }
   command -v tar >/dev/null 2>&1 || { echo "Wymagany jest tar." >&2; exit 1; }
+  REF="main"
+  BOOTSTRAP_ARGS=()
+  while (($#)); do
+    case "$1" in
+      --ref)
+        (($# >= 2)) || { echo "Brak wartosci dla --ref." >&2; exit 2; }
+        REF="$2"
+        shift 2
+        ;;
+      *) BOOTSTRAP_ARGS+=("$1"); shift ;;
+    esac
+  done
+  [[ "$REF" =~ ^[A-Za-z0-9._/-]+$ && "$REF" != -* && "$REF" != *..* ]] || { echo "Nieprawidlowa wartosc --ref." >&2; exit 2; }
   TMP_DIR="$(mktemp -d)"
   cleanup_download() { rm -rf -- "$TMP_DIR"; }
   trap cleanup_download EXIT
-  ARCHIVE_URL="https://github.com/vderka/claude-global-config/archive/refs/heads/main.tar.gz"
+  ARCHIVE_URL="https://github.com/vderka/claude-global-config/archive/${REF}.tar.gz"
   echo "Pobieranie Claude Global Config z GitHuba..."
   ARCHIVE_FILE="$TMP_DIR/claude-global-config.tar.gz"
   curl -fsSL "$ARCHIVE_URL" -o "$ARCHIVE_FILE"
@@ -23,7 +36,7 @@ if [[ -z "$SCRIPT_DIR" || ! -d "$SCRIPT_DIR/.claude/skills" || ! -f "$SCRIPT_DIR
     echo "Pobrany install.sh ma niepoprawna skladnie Bash. Przerwano przed instalacja." >&2
     exit 1
   fi
-  bash "$TMP_DIR/install.sh" "$@"
+  bash "$TMP_DIR/install.sh" "${BOOTSTRAP_ARGS[@]}"
   exit $?
 fi
 set -Eeuo pipefail
@@ -53,8 +66,9 @@ prompt() {
 
 usage() {
   cat <<'EOF'
-Uzycie: ./install.sh [--audit]
+Uzycie: ./install.sh [--audit] [--ref REF]
   --audit  Tylko odczyt; pokazuje plan bez zmian na dysku.
+  --ref    Branch, tag lub commit do pobrania podczas instalacji bootstrap.
 EOF
 }
 for arg in "$@"; do
