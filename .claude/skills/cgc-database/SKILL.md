@@ -1,6 +1,6 @@
 ---
 name: cgc-database
-description: Database engineering for SQL schema design, MariaDB, MySQL and Microsoft SQL Server, query writing and optimization, indexing, transactions, migrations, data integrity, production data diagnostics and database operations.
+description: Proactively review database-related work and investigate SQL or data-integrity problems. Use for MariaDB, MySQL, SQL Server, PDO, schemas, indexes, query plans, transactions, migrations, locking, and concurrency.
 metadata:
   owner: CGC
   package: claude-global-config
