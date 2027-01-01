@@ -1,6 +1,6 @@
 ---
 name: cgc-database
-description: Proactively review database-related work and investigate SQL or data-integrity problems. Use for MariaDB, MySQL, SQL Server, PDO, schemas, indexes, query plans, transactions, migrations, locking, and concurrency.
+description: Proactively review database-related work and investigate data integrity, query correctness and performance, transaction, migration, and persistence concerns. Use when tasks involve data models, database access, schemas, indexes, query plans, consistency, or concurrency across the project's actual data platform.
 metadata:
   owner: CGC
   package: claude-global-config
