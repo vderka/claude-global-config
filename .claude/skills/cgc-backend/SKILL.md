@@ -1,6 +1,6 @@
 ---
 name: cgc-backend
-description: PHP backend engineering standards for PHP 8+, HTTP endpoints, APIs, business logic, validation, authentication, authorization, error handling and secure server-side application development.
+description: PHP backend engineering standards for supported PHP runtimes, HTTP endpoints, APIs, business logic, validation, authentication, authorization, error handling and secure server-side application development.
 metadata:
   owner: CGC
   package: claude-global-config
@@ -17,7 +17,7 @@ metadata:
 - Avoid unnecessary abstractions, hidden global state and side effects.
 
 ## 2. PHP implementation
-- Use PHP 8+ or the version declared by the project.
+- Use the PHP version and language features declared and supported by the project.
 - Follow existing namespaces, autoloading, dependency injection and formatting conventions.
 - Prefer small, cohesive functions and classes with explicit inputs and outputs.
 - Handle exceptions at appropriate application boundaries; do not suppress errors indiscriminately.
