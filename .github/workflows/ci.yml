@@ -145,6 +145,8 @@ jobs:
             if (-not (Test-Path -LiteralPath (Join-Path $configRoot 'skills/local-user-skill/SKILL.md'))) { throw 'Unmanaged skill was removed.' }
             if (-not (Test-Path -LiteralPath (Join-Path $configRoot 'agents/local-user-agent.md'))) { throw 'Unmanaged agent was removed.' }
             if (-not (Test-Path -LiteralPath (Join-Path $configRoot 'CLAUDE.md'))) { throw 'User CLAUDE.md was removed.' }
+            # robocopy returns 1 when it copied files successfully; clear its native exit code for GitHub Actions.
+            $global:LASTEXITCODE = 0
           }
           finally {
             Remove-Item Env:\CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue
